@@ -105,6 +105,8 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (res) {
         if (res.status === 200 && res.j.ok) {
+          // ONE ANSWER FOR EVERYONE (founder, 29 Nov 2026, after the security review): the page never says whether an
+          // email or number is known. With the right word the server emails the address typed what applies to it.
           form.hidden = true;
           done.hidden = false;
           done.focus();
