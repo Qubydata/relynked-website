@@ -141,7 +141,7 @@ ok((html.match(/<ol class="ob-steps"[\s\S]*?<\/ol>/)?.[0].match(/<li>/g) || []).
 ok(html.includes('<label for="phone">WhatsApp number you will test with</label>') && html.includes('aria-describedby="phone-help phone-err"') && html.includes("We match your test shops and chats to this number."), "the sign up asks for the WhatsApp number they will TEST with, and says why (testers are matched by it)");
 for (const n of ["name", "email", "phone", "phoneType", "city", "ranBusiness", "businessKind", "pidginComfort", "otherLanguages", "consent"]) ok(html.includes(`name="${n}"`) && js.includes(`"${n}"`), `the form asks ${n} and the script sends it`);
 ok((html.match(/name="pidginComfort"/g) || []).length === 4, "Pidgin comfort: four options");
-ok(html.includes("Thanks, you're in the list.") && html.includes("We'll email you your role, tasks and codes."), "the success line");
+ok(html.includes("Thanks. Check your email.") && html.includes("We'll email you your role, tasks and codes."), "the success line, the same for everyone (founder, 29 Nov 2026, after the security review)");
 ok((css.match(/var\(--lime\)/g) || []).length === 0 && html.includes('class="btn lime ob-send"'), "lime is used once, on the Submit button (the site's .btn.lime)");
 const ids = [...html.matchAll(/<input[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== "website" && id !== "consent");
 ok(ids.every((id) => html.includes(`for="${id}"`)), "every text field has a real label", ids.filter((id) => !html.includes(`for="${id}"`)).join(","));
