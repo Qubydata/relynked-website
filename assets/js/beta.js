@@ -12,6 +12,13 @@
   var status = document.getElementById("status");
   var send = document.getElementById("send");
 
+  // What the page says after a sign up, by the server's state. No dashes.
+  var DONE_WORDS = {
+    already: ["You are already registered.", "Check your email for your tasks and codes."],
+    moved: ["You already have a Relynked account.", "It is now on the tester plan (Business Pro, free until 15 December)."],
+    not_moved: ["Thanks, you're in the list.", "We could not move your account automatically. We will contact you."]
+  };
+
   var invite = "";
   try { invite = new URLSearchParams(window.location.search).get("k") || ""; } catch (e) { invite = ""; }
   var invited = /^[A-Za-z0-9]{8,40}$/.test(invite);
@@ -105,6 +112,13 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (res) {
         if (res.status === 200 && res.j.ok) {
+          // THE SERVER'S STATE (founder, 29 Nov 2026; relynked 0627), only ever sent with the right invite word:
+          // already registered, an existing account moved onto the tester plan, or one that could not be moved.
+          var words = DONE_WORDS[res.j.state];
+          if (words) {
+            document.getElementById("done-title").textContent = words[0];
+            document.getElementById("done-text").textContent = words[1];
+          }
           form.hidden = true;
           done.hidden = false;
           done.focus();
