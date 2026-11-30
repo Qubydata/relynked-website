@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 195 172" data-tier="standard">
+<!-- Standard: the app's own plan drawing, exported 1:1 from the Relynked owner app (Qubydata/Remy, integration/assistant-first,
+     src/next/ui/DoodleBackdrop.tsx PlanCrown) with react-dom/server renderToStaticMarkup, 30 Nov 2026. The sparkle is
+     part of the drawing. Line in currentColor inside <g class="ink">, so the site's CSS colours it (--doodle-ink). -->
+<g class="mark" fill="currentColor"></g>
+<g class="ink" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-10 113 111) translate(14 12) scale(0.6)" stroke-width="11"><path d="M82 250L74 214L44 133L111 160L165 78L225 153L292 122L256 250"></path><path d="M171 141L184 163L171 185L158 163Z"></path><path d="M79 219Q165 201 261 219M83 249Q165 232 256 249"></path></g><path d="M68 14L74 36M34 33L48.5 46M14 62L35 68.5"></path></g>
+</svg>
