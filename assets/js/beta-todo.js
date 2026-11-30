@@ -133,9 +133,12 @@
           token = r.json.token;
           store.set("t", token);
         }
-        // A spent or old code: a token this phone already has still opens the list.
+        // A spent or old code: a token this phone already has still opens the list. Another tab may have traded this
+        // same code first (review of #388, as the check-in page): read again what it saved before saying the link is dead.
+        if (!token) token = store.get("t");
         if (token) load(); else badLink();
       }, function () {
+        if (!token) token = store.get("t");
         if (token) load(); else offline(false);
       });
     } else load();
@@ -277,13 +280,17 @@
     var wrap = el("div", "how");
     var ph = el("div", "ph");
     ph.setAttribute("aria-hidden", "true");
+    ["a", "v1", "v2"].forEach(function (c) { ph.appendChild(el("span", "sbtn " + c)); });
+    ph.appendChild(el("span", "sbtn r p"));
     var scr = el("div", "scr" + (still ? " still" : ""));
+    var ui = el("div", "ui");
+    scr.appendChild(ui);
     ph.appendChild(scr);
     wrap.appendChild(ph);
     var ol = el("ol", "steps");
     sc.steps.forEach(function (s) { ol.appendChild(el("li", "", s)); });
     wrap.appendChild(ol);
-    var player = makePlayer(sc, ph, scr, ol);
+    var player = makePlayer(sc, ph, ui, ol);
     wrap._player = player;
     players.push(player);
     player.paint();
@@ -335,21 +342,22 @@
       /* Words typed in at a natural speed (about 16 a second); instant when still. */
       k.type = function (t0, target, text, ms) {
         ms = ms || 60;
-        if (instant) { target.textContent = text; target.classList.add("typed"); return; }
-        k.at(t0, function () { target.textContent = ""; target.classList.add("typed"); var c = el("span", "caret"); target.appendChild(c); });
+        if (instant) { target.textContent = text; target.classList.add("typed"); if (target._onText) target._onText(!!text); return; }
+        k.at(t0, function () { target.textContent = ""; target.classList.add("typed"); var c = el("span", "caret"); target.appendChild(c); if (target._onText) target._onText(true); });
         for (var i = 1; i <= text.length; i++) (function (i) {
           k.at(t0 + i * ms, function () { target.textContent = text.slice(0, i); target.appendChild(el("span", "caret")); });
         })(i);
         k.at(t0 + text.length * ms + 120, function () { var c = target.querySelector(".caret"); if (c) c.remove(); });
         return t0 + text.length * ms;
       };
-      k.clear = function (target, placeholder) { target.textContent = placeholder || ""; target.classList.remove("typed"); };
+      k.clear = function (target, placeholder) { target.textContent = placeholder || ""; target.classList.remove("typed"); if (target._onText) target._onText(false); };
       return k;
     }
     function build(instant) {
       timers.forEach(clearTimeout);
       timers = [];
       scr.textContent = "";
+      chrome(scr);
       ph.querySelectorAll(".rip").forEach(function (r) { r.remove(); });
       var k = kit(instant);
       sc.run(k);
@@ -376,28 +384,63 @@
     });
     return parent;
   }
-  var SEND = "M3 20.5v-6.2l9-2.3-9-2.3V3.5l19 8.5z";
-  function goBtn() {
-    var g = el("span", "go");
+  /* A small SVG from shapes: [[tag, {attr: value}], ...]. */
+  function svg(vb, w, h, cls, shapes) {
     var NS = "http://www.w3.org/2000/svg";
-    var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24");
-    var p = document.createElementNS(NS, "path"); p.setAttribute("d", SEND); s.appendChild(p); g.appendChild(s);
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", vb);
+    if (w) { s.setAttribute("width", String(w)); s.setAttribute("height", String(h)); }
+    if (cls) s.setAttribute("class", cls);
+    shapes.forEach(function (sh) {
+      var e = document.createElementNS(NS, sh[0]);
+      Object.keys(sh[1]).forEach(function (a) { e.setAttribute(a, sh[1][a]); });
+      s.appendChild(e);
+    });
+    return s;
+  }
+  /* The phone's own chrome, drawn over every screen: the iOS status bar (time; signal, wifi, battery), the Dynamic
+     Island, the home indicator. */
+  function chrome(scr) {
+    var sb = el("div", "sb");
+    sb.appendChild(el("span", "", "9:41"));
+    var ic = el("span", "ic");
+    ic.appendChild(svg("0 0 17 11", 11, 7, "", [["rect", { x: "0", y: "7", width: "3", height: "4", rx: ".8" }], ["rect", { x: "4.6", y: "5", width: "3", height: "6", rx: ".8" }], ["rect", { x: "9.2", y: "2.6", width: "3", height: "8.4", rx: ".8" }], ["rect", { x: "13.8", y: "0", width: "3", height: "11", rx: ".8" }]]));
+    ic.appendChild(svg("0 0 16 11.5", 10, 7, "", [["path", { d: "M8 2.3c2.5 0 4.7 1 6.4 2.6l1.2-1.3C13.6 1.7 10.9.5 8 .5S2.4 1.7.4 3.6l1.2 1.3C3.3 3.3 5.5 2.3 8 2.3zM8 5.8c1.5 0 2.8.6 3.9 1.5l1.2-1.3C11.8 4.8 10 4 8 4S4.2 4.8 2.9 6l1.2 1.3C5.2 6.4 6.5 5.8 8 5.8zM8 9.2c.6 0 1.1.2 1.5.6L8 11.5 6.5 9.8c.4-.4.9-.6 1.5-.6z" }]]));
+    ic.appendChild(svg("0 0 25 12", 16, 8, "", [["rect", { x: ".5", y: ".5", width: "21", height: "11", rx: "3.2", fill: "none", stroke: "#000", "stroke-opacity": ".4" }], ["rect", { x: "2", y: "2", width: "16", height: "8", rx: "2" }], ["path", { d: "M23 4v4c.8-.3 1.4-1.1 1.4-2S23.8 4.3 23 4z", "fill-opacity": ".45" }]]));
+    sb.appendChild(ic);
+    scr.appendChild(sb);
+    scr.appendChild(el("span", "island"));
+    scr.appendChild(el("span", "hi"));
+  }
+  function goBtn(input) {
+    var g = el("span", "go");
+    g.appendChild(svg("0 0 24 24", 0, 0, "mic", [["rect", { x: "9", y: "3", width: "6", height: "11", rx: "3" }], ["path", { d: "M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" }]]));
+    g.appendChild(svg("0 0 24 24", 0, 0, "snd", [["path", { d: "M12 4l7 7-1.6 1.6-4.3-4.3V20h-2.2V8.3l-4.3 4.3L5 11z" }]]));
+    input._onText = function (has) { g.classList.toggle("send", has); };
     return g;
   }
   var SCREEN = {
     wa: function (o) {
       var s = el("div", "sc");
       var h = el("div", "wa-h");
+      h.appendChild(svg("0 0 8 13", 0, 0, "bk", [["path", { d: "M6.5 1.2L1.6 6.5l4.9 5.3" }]]));
       var av = el("span", "av"); av.appendChild(el("i"));
       h.appendChild(av);
-      var t = el("div"); t.appendChild(el("b", "", o.title || "Relynked")); t.appendChild(el("small", "", o.sub || "Business account"));
+      var t = el("div", "nm"); t.appendChild(el("b", "", o.title || "Relynked")); t.appendChild(el("small", "", o.sub || "Business account"));
       h.appendChild(t);
+      var acts = el("span", "acts");
+      acts.appendChild(svg("0 0 24 24", 0, 0, "", [["rect", { x: "2.5", y: "6", width: "13", height: "12", rx: "3" }], ["path", { d: "M15.5 10.5l6-3.5v10l-6-3.5" }]]));
+      acts.appendChild(svg("0 0 24 24", 0, 0, "", [["path", { d: "M5 3.5h4l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5l1.5-2.5 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z" }]]));
+      h.appendChild(acts);
       s.appendChild(h);
       var b = el("div", "wa-b"); s.appendChild(b);
       var i = el("div", "wa-i");
+      i.appendChild(svg("0 0 12 12", 0, 0, "plus", [["path", { d: "M6 1v10M1 6h10" }]]));
       var f = el("span", "fld", "Message");
       i.appendChild(f);
-      var go = goBtn(); i.appendChild(go);
+      var cam = svg("0 0 24 20", 0, 0, "cam", [["path", { d: "M2 6.5A2.5 2.5 0 0 1 4.5 4h2.2L8.5 1.5h7L17.3 4h2.2A2.5 2.5 0 0 1 22 6.5v9a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 15.5z" }], ["circle", { cx: "12", cy: "10.5", r: "3.8" }]]);
+      i.appendChild(cam);
+      var go = goBtn(f); i.appendChild(go);
       s.appendChild(i);
       var api = { el: s, body: b, input: f, go: go, sub: t.lastChild };
       api.say = function (side, parts, time) {
@@ -661,7 +704,7 @@
         w.body.appendChild(v);
       });
       k.at(2000, function () { w.say("in", ["Yes sir, we have it in black and brown."]); });
-      k.at(2500, function () { k.step(1); k.tap(w.input); });
+      k.at(2500, function () { k.step(1); k.tap(w.el.querySelector(".cam")); });
       k.at(2800, function () { var p = el("div", "bb out pic"); p.appendChild(el("div", "img")); w.body.appendChild(p); });
       k.at(3150, function () { k.step(2); w.say("out", ["Do you have this?"]); });
       k.at(3650, function () { w.say("in", ["Yes sir, it is \u20a618,000. Should I add it?"]); });
@@ -764,10 +807,10 @@
       k.at(3100, function () { a.rb("Thank you. That is today's check-in."); });
     } },
 
-    final_report: { ms: 5000, steps: ["On the last day, open your check-in link", "Answer the final questions, mostly taps", "Come back here and tap I did this"], run: function (k) {
+    final_report: { ms: 5000, steps: ["On the last day, open your check-in link", "Answer every final question, mostly taps", "This task ticks itself when you finish"], run: function (k) {
       var a = k.screen("app", { title: "Final questions", end: true });
       var td = k.screen("app", { title: "Your to-do list" });
-      var c = td.card(); var t = el("b", "", "16  Send your final report"); row(c, t, null); var did = ab("lime", "I did this"); c.appendChild(did);
+      var c = td.card(); var t = el("b", "", "16  Send your final report"); row(c, t, null); var cnt = el("p", "mut", "11 of 12 questions answered"); c.appendChild(cnt);
       var rc, ch;
       k.at(0, function () { k.show(a); k.step(0); a.rb("How easy was it to add your items?"); rc = a.card(); var r = el("div", "row"); for (var i = 1; i <= 5; i++) r.appendChild(ab("ghost", String(i))); rc.appendChild(r); });
       k.at(600, function () { k.step(1); k.tap(rc.querySelectorAll(".ab")[3]); });
@@ -776,8 +819,7 @@
       k.at(1750, function () { k.tap(ch.querySelector(".ab")); });
       k.at(1900, function () { ch.querySelector(".ab").className = "ab"; a.rb("Thank you. Your answers are saved."); });
       k.at(2600, function () { k.show(td); k.step(2); });
-      k.at(3100, function () { k.tap(did); });
-      k.at(3250, function () { did.remove(); t.style.textDecoration = "line-through"; t.style.color = "#5f676b"; c.appendChild(tick()); });
+      k.at(3100, function () { cnt.textContent = "12 of 12 questions answered"; t.style.textDecoration = "line-through"; t.style.color = "#5f676b"; c.appendChild(tick()); });
     } }
   };
 

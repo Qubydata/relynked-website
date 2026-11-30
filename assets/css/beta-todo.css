@@ -105,9 +105,23 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .steps li.on{color:var(--t1);font-weight:650}
 .steps li.on::before{background:var(--forest);color:var(--lime)}
 
-.ph{position:relative;flex:none;width:136px;height:246px;border-radius:22px;background:#111;padding:5px;box-shadow:0 10px 24px rgba(15,20,18,.16)}
-.ph::before{content:"";position:absolute;top:8px;left:50%;width:34px;height:5px;margin-left:-17px;border-radius:4px;background:#000;z-index:5}
-.scr{position:relative;width:100%;height:100%;border-radius:17px;overflow:hidden;background:#fff;font-size:8.5px;line-height:1.3;color:#111;contain:layout paint}
+/* The phone: an iPhone's portrait screen, 390 x 844 (1 : 2.164), drawn in CSS. The screen is laid out once at 150 x 324.6
+   and scaled with the phone, as a screenshot shrinks, never reflowed. Thin even bezel, large corners, a Dynamic Island,
+   side buttons, an iOS status bar. No logo, no device image. */
+.ph{--pw:128px;--k:.8067;position:relative;flex:none;width:var(--pw);height:269px;border-radius:25px;padding:3.5px;background:#0c0c0d;box-shadow:0 0 0 1.1px #8d9095,0 0 0 2.2px #2a2b2e,0 12px 26px rgba(15,20,18,.18)}
+.ph .sbtn{position:absolute;width:2px;background:linear-gradient(90deg,#4a4c50,#9a9da2);border-radius:2px 0 0 2px}
+.ph .sbtn.r{border-radius:0 2px 2px 0;background:linear-gradient(90deg,#9a9da2,#4a4c50)}
+.ph .sbtn.a{left:-3.6px;top:46px;height:11px}
+.ph .sbtn.v1{left:-3.6px;top:66px;height:20px}
+.ph .sbtn.v2{left:-3.6px;top:91px;height:20px}
+.ph .sbtn.p{right:-3.6px;top:74px;height:30px}
+.ui{position:absolute;left:0;top:0;width:150px;height:324.6px;transform-origin:0 0;transform:scale(var(--k));font-size:8.5px;line-height:1.3;color:#111}
+.sb{position:absolute;z-index:7;top:0;left:0;right:0;height:23px;display:flex;align-items:center;justify-content:space-between;padding:1px 13px 0 19px;font-size:8px;font-weight:700;letter-spacing:-.01em;color:#000;pointer-events:none}
+.sb .ic{display:flex;align-items:center;gap:3px}
+.sb svg{display:block;fill:#000}
+.island{position:absolute;z-index:8;top:5.5px;left:50%;width:44px;height:13px;margin-left:-22px;border-radius:7px;background:#000}
+.hi{position:absolute;z-index:8;bottom:3.5px;left:50%;width:50px;height:2.6px;margin-left:-25px;border-radius:2px;background:#0c0c0d}
+.scr{position:relative;width:100%;height:100%;border-radius:21.5px;overflow:hidden;background:#fff;contain:layout paint}
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;transition:transform 380ms var(--ease),opacity 380ms var(--ease)}
 .sc.off{transform:translateX(100%);opacity:0}
 .sc.left{transform:translateX(-28%);opacity:0}
@@ -119,11 +133,15 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .pressed{transform:scale(.94);transition:transform 120ms var(--ease)}
 
 /* WhatsApp screens */
-.wa-h{flex:none;display:flex;align-items:center;gap:5px;padding:15px 7px 6px;background:var(--wa-head);color:#fff}
-.wa-h .av{width:16px;height:16px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-.wa-h .av i{display:block;width:8px;height:3px;border-radius:2px;background:var(--forest);box-shadow:0 4px 0 #c9dc3c}
-.wa-h b{display:block;font-size:9px;font-weight:700}
-.wa-h small{display:block;font-size:7px;opacity:.85}
+.wa-h{flex:none;display:flex;align-items:center;gap:4px;padding:24px 7px 5px 4px;background:#f6f6f6;color:#000;border-bottom:.6px solid #d5d5d7}
+.wa-h .bk{flex:none;width:8px;height:13px;fill:none;stroke:#007aff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wa-h .nm{flex:1;min-width:0}
+.wa-h .acts{display:flex;gap:7px;flex:none}
+.wa-h .acts svg{width:11px;height:11px;fill:none;stroke:#007aff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wa-h .av{width:17px;height:17px;border-radius:50%;background:var(--forest);display:grid;place-items:center;flex:none}
+.wa-h .av i{display:block;width:8px;height:2.6px;border-radius:2px;background:#fff;box-shadow:0 3.6px 0 var(--lime);margin-top:-3px}
+.wa-h b{display:block;font-size:8.6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-h small{display:block;font-size:6.6px;color:#8a8a8e}
 .wa-b{flex:1;overflow:hidden;background:var(--wa-wall);padding:6px 5px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px}
 .bb{max-width:86%;padding:4px 6px 5px;border-radius:7px;background:#fff;box-shadow:0 1px .5px rgba(0,0,0,.12);font-size:8px;line-height:1.3;white-space:pre-line;transform-origin:left bottom;animation:pop 260ms var(--ease) both}
 .bb.out{align-self:flex-end;background:var(--wa-out);transform-origin:right bottom}
@@ -137,20 +155,27 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .bb.pic{padding:3px}
 .bb.pic .img{width:70px;height:52px;border-radius:5px;background:linear-gradient(135deg,#f2c46d,#e08a3c 55%,#b8562b);position:relative}
 .bb.pic .img::after{content:"";position:absolute;left:18px;top:14px;width:32px;height:20px;border-radius:50% 50% 40% 40%;background:#fff3;box-shadow:inset 0 -5px 0 #0002}
-.wa-i{flex:none;display:flex;align-items:center;gap:4px;padding:4px 5px 7px;background:var(--wa-wall)}
-.wa-i .fld{flex:1;min-height:17px;border-radius:9px;background:#fff;padding:3px 7px;font-size:8px;color:#8696a0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.wa-i{flex:none;display:flex;align-items:center;gap:5px;padding:5px 6px 12px;background:#f6f6f6;border-top:.6px solid #d5d5d7}
+.wa-i .plus{flex:none;width:11px;height:11px;fill:none;stroke:#007aff;stroke-width:2;stroke-linecap:round}
+.wa-i .fld{flex:1;min-height:17px;border-radius:9px;background:#fff;border:.6px solid #d5d5d7;padding:3px 7px;font-size:8px;color:#b0b0b4;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
 .wa-i .fld.typed{color:#111}
-.wa-i .go{flex:none;width:18px;height:18px;border-radius:50%;background:var(--wa-head);display:grid;place-items:center}
-.wa-i .go svg{width:9px;height:9px;fill:#fff}
+.wa-i .go{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;background:transparent;transition:background 150ms var(--ease)}
+.wa-i .go .mic{width:11px;height:11px;fill:none;stroke:#007aff;stroke-width:1.8;stroke-linecap:round}
+.wa-i .go .snd{display:none;width:9px;height:9px;fill:#fff}
+.wa-i .go.send{background:#007aff}
+.wa-i .go.send .mic{display:none}
+.wa-i .go.send .snd{display:block}
+.wa-i .cam{flex:none;width:12px;height:11px;fill:none;stroke:#007aff;stroke-width:1.7;stroke-linejoin:round}
+
 .caret{display:inline-block;width:1px;height:9px;background:#00a884;margin-left:1px;animation:blink 1s step-end infinite}
 @keyframes blink{50%{opacity:0}}
 .pop{position:absolute;z-index:8;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:4px 8px;font-size:8px;font-weight:600;animation:pop 200ms var(--ease) both}
-.toast{position:absolute;z-index:8;left:50%;bottom:30px;transform:translateX(-50%);background:#333;color:#fff;border-radius:10px;padding:3px 8px;font-size:7.5px;white-space:nowrap;animation:pop 200ms var(--ease) both}
-.rec{position:absolute;left:5px;right:28px;bottom:7px;height:17px;border-radius:9px;background:#fff;display:flex;align-items:center;gap:4px;padding:0 7px;font-size:8px;color:#d33;z-index:6}
+.toast{position:absolute;z-index:8;left:50%;bottom:36px;transform:translateX(-50%);background:#333;color:#fff;border-radius:10px;padding:3px 8px;font-size:7.5px;white-space:nowrap;animation:pop 200ms var(--ease) both}
+.rec{position:absolute;left:20px;right:26px;bottom:12px;height:17px;border-radius:9px;background:#fff;display:flex;align-items:center;gap:4px;padding:0 7px;font-size:8px;color:#d33;z-index:6}
 .rec i{width:6px;height:6px;border-radius:50%;background:#e53935;animation:blink 1s step-end infinite}
 
 /* Email screens */
-.em-h{flex:none;padding:16px 8px 6px;font-size:8px;font-weight:700;border-bottom:1px solid #eee;display:flex;gap:5px;align-items:center}
+.em-h{flex:none;padding:25px 8px 6px;font-size:8px;font-weight:700;border-bottom:1px solid #eee;display:flex;gap:5px;align-items:center}
 .em-h .dot{width:14px;height:14px;border-radius:50%;background:var(--forest);flex:none}
 .em-b{flex:1;padding:8px;font-size:8px;line-height:1.4;color:#333;display:flex;flex-direction:column;gap:5px}
 .em-b .sub{font-size:9.5px;font-weight:700;color:#111}
@@ -158,7 +183,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 
 /* Relynked app screens */
 .ap{background:var(--bg)}
-.ap-h{flex:none;display:flex;align-items:center;gap:5px;padding:15px 8px 6px;background:rgba(255,255,255,.75);border-bottom:1px solid rgba(15,20,18,.07)}
+.ap-h{flex:none;display:flex;align-items:center;gap:5px;padding:25px 8px 6px;background:rgba(255,255,255,.75);border-bottom:1px solid rgba(15,20,18,.07)}
 .ap-h b{font-size:9.5px;font-weight:700;letter-spacing:-.02em}
 .ap-h .orb{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b6f55,var(--forest));box-shadow:inset 0 0 0 2px rgba(220,239,78,.4)}
 .ap-b{flex:1;overflow:hidden;padding:7px;display:flex;flex-direction:column;gap:5px}
@@ -176,11 +201,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .lab{font-size:7px;font-weight:700;color:var(--t2);margin-bottom:-2px}
 .rb{align-self:flex-start;max-width:90%;background:var(--fill);border-radius:9px;padding:5px 7px;font-size:8px;white-space:pre-line;animation:pop 260ms var(--ease) both}
 .ob{align-self:flex-end;max-width:86%;background:var(--forest);color:#fff;border-radius:9px;padding:5px 7px;font-size:8px;animation:pop 260ms var(--ease) both}
-.pill{flex:none;margin:0 6px 8px;height:22px;border-radius:12px;background:var(--forest);display:flex;align-items:center;gap:4px;padding:0 4px 0 9px;color:rgba(255,255,255,.65);font-size:8px;overflow:hidden;white-space:nowrap}
+.pill{flex:none;margin:0 6px 13px;height:22px;border-radius:12px;background:var(--forest);display:flex;align-items:center;gap:4px;padding:0 4px 0 9px;color:rgba(255,255,255,.65);font-size:8px;overflow:hidden;white-space:nowrap}
 .pill.typed{color:#fff}
 .pill .snd{margin-left:auto;flex:none;width:15px;height:15px;border-radius:50%;background:var(--lime)}
 .pill .cam{flex:none;width:12px;height:10px;border-radius:3px;border:1.5px solid rgba(255,255,255,.7);margin-left:auto}
-.tabs{flex:none;display:flex;justify-content:space-between;padding:4px 5px 7px;background:#fff;border-top:1px solid var(--line);font-size:5.6px;color:var(--t2);font-weight:600;white-space:nowrap;letter-spacing:-.01em}
+.tabs{flex:none;display:flex;justify-content:space-between;padding:4px 6px 11px;background:#fff;border-top:1px solid var(--line);font-size:5.6px;color:var(--t2);font-weight:600;white-space:nowrap;letter-spacing:-.01em}
 .tabs span.on{color:var(--forest);font-weight:800}
 .tog{width:18px;height:10px;border-radius:6px;background:#cfd4d4;position:relative;transition:background 200ms var(--ease);flex:none}
 .tog::after{content:"";position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:#fff;transition:transform 200ms var(--ease)}
@@ -219,8 +244,12 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 
 @media (min-width:720px){
   .td-wrap{padding-top:26px}
-  .ph{width:150px;height:272px}
-  .scr{font-size:9px}
+  .ph{--pw:160px;--k:1.0133;width:160px;height:337px;border-radius:30px;padding:4px}
+  .scr{border-radius:26px}
+  .ph .sbtn.a{top:58px;height:13px}
+  .ph .sbtn.v1{top:82px;height:25px}
+  .ph .sbtn.v2{top:113px;height:25px}
+  .ph .sbtn.p{top:92px;height:38px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
