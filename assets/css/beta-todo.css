@@ -115,10 +115,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .ph .sbtn.v2{left:-3.6px;top:91px;height:20px}
 .ph .sbtn.p{right:-3.6px;top:74px;height:30px}
 .ui{position:absolute;left:0;top:0;width:150px;height:324.6px;transform-origin:0 0;transform:scale(var(--k));font-size:8.5px;line-height:1.3;color:#111}
-.sb{position:absolute;z-index:7;top:0;left:0;right:0;height:23px;display:flex;align-items:center;justify-content:space-between;padding:1px 13px 0 19px;font-size:8px;font-weight:700;letter-spacing:-.01em;color:#000;pointer-events:none}
+.sb{position:absolute;z-index:7;top:0;left:0;right:0;height:18px;display:flex;align-items:center;justify-content:space-between;padding:1px 13px 0 19px;font-size:8px;font-weight:700;letter-spacing:-.01em;color:#000;pointer-events:none}
 .sb .ic{display:flex;align-items:center;gap:3px}
 .sb svg{display:block;fill:#000}
-.island{position:absolute;z-index:8;top:5.5px;left:50%;width:44px;height:13px;margin-left:-22px;border-radius:7px;background:#000}
+.island{position:absolute;z-index:8;top:3.5px;left:50%;width:42px;height:12px;margin-left:-21px;border-radius:7px;background:#000}
 .hi{position:absolute;z-index:8;bottom:3.5px;left:50%;width:50px;height:2.6px;margin-left:-25px;border-radius:2px;background:#0c0c0d}
 .scr{position:relative;width:100%;height:100%;border-radius:21.5px;overflow:hidden;background:#fff;contain:layout paint}
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;transition:transform 380ms var(--ease),opacity 380ms var(--ease)}
@@ -269,3 +269,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .td-num .row2{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
 .linkbtn{border:0;background:none;padding:6px 0;color:var(--forest);font-weight:700;font-size:13.5px;text-decoration:underline;text-decoration-color:rgba(11,61,46,.35);text-underline-offset:3px}
 .linkbtn[disabled]{opacity:.5}
+
+/* The real app, frame by frame: screenshots stacked under the status bar, crossfading */
+.shots{position:absolute;left:0;top:18.1px;width:150px;height:306.5px;background:#f6f7f7}
+.shot{position:absolute;inset:0;width:150px;height:306.5px;opacity:0;transition:opacity 320ms var(--ease)}
+.shot.on{opacity:1}
+.ui .rip{z-index:9}

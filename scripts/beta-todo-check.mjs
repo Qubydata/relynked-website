@@ -73,7 +73,19 @@ ok(!/\b(bonus|earn|salary)\b/i.test(page + js), "nothing about tester pay on the
 const kb = (page.length + js.length + css.length) / 1024;
 ok(kb < 90, `light on data: page, script and styles ${kb.toFixed(1)} KB before compression`);
 const keys = ["sign_in", "create_business", "add_items", "three_ways", "shop_details", "shop_page", "message_shop", "place_order", "voice_photo", "change_mind", "handover", "ask_remy", "orders", "once", "checkin", "final_report"];
-ok(keys.every((k) => new RegExp(`\\n    ${k}: \\{ ms: (\\d+)`).test(js)), "a loop for each of the 16 tasks");
+// Real app screenshots for every task done in the app, the check-in and the final questions; drawn WhatsApp loops for
+// the 4 customer tasks (founder, 30 Nov 2026: "we need 1:1").
+const shots = JSON.parse(/var SHOTS = (\{.*?\});\n/s.exec(js)[1]);
+const drawn = ["message_shop", "place_order", "voice_photo", "change_mind"];
+ok(keys.every((k) => (k in shots) !== drawn.includes(k)) && drawn.every((k) => new RegExp(`\\n    ${k}: \\{ ms: (\\d+)`).test(js)), "a loop for each of the 16 tasks: 12 from real app screenshots, 4 drawn WhatsApp loops");
+let biggest = 0;
+for (const [k, v] of Object.entries(shots)) {
+  const files = v.frames.map((f) => join(root, "assets/beta/todo", k, f[0] + ".webp"));
+  const kb = files.reduce((t, f) => t + readFileSync(f).length, 0) / 1024;
+  biggest = Math.max(biggest, kb);
+  ok(files.length >= 3 && files.length <= 7 && kb < 150 && v.frames.every((f) => f[1] === null || (f[1] >= 0 && f[1] <= 100 && f[2] >= 0 && f[2] <= 100)), `${k}: ${files.length} real frames, ${kb.toFixed(1)} KB, taps inside the screen`);
+}
+ok(/loading = "lazy"/.test(js) && /data-src/.test(js), "only the first frame of a task loads until it scrolls into view");
 // The pace (founder, 30 Nov 2026: "animations move too fast"): about twice as slow, steps held, a pause on the result.
 const pace = /var SLOW = ([\d.]+), STEP_HOLD = (\d+), PAUSE = (\d+), LOOP_MIN = (\d+), LOOP_MAX = (\d+);/.exec(js);
 ok(!!pace && +pace[1] >= 1.8 && +pace[1] <= 2.5 && +pace[2] >= 1500 && +pace[3] >= 2000 && +pace[3] <= 3000 && +pace[4] === 8000 && +pace[5] === 12000, "loops about twice as slow: steps held 1.5 s or more, 2 to 3 s on the result, 8 to 12 s in all");

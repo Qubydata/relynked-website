@@ -437,7 +437,7 @@
       row.appendChild(b);
       li.appendChild(row);
     }
-    if (!it.done && SCENES[it.key]) li.appendChild(howTo(it.key, it.how === "tap"));
+    if (!it.done && (SHOTS[it.key] || SCENES[it.key])) li.appendChild(howTo(it.key, it.how === "tap"));
     return li;
   }
 
@@ -470,7 +470,89 @@
   var players = [];
   function stopAll() { players.forEach(function (p) { p.stop(); }); players = []; if (io) io.disconnect(); }
 
+  /* ── THE REAL APP, FRAME BY FRAME (founder, 30 Nov 2026: "we need 1:1 so it is easy to identify for the testers").
+     For every task done in the Relynked app (and the check-in), the loop is a sequence of real screenshots of the app,
+     walked with an invented test shop (Mama Put Grill, Ikeja) at 390 x 797, shown inside the same phone. Each frame
+     holds SHOT_HOLD, a ripple is drawn where the real button was (its box measured when the screen was captured), the
+     frames crossfade, and the result holds SHOT_RESULT. WebP sized for the phone (about 2x); only the first frame
+     loads until the task scrolls into view (and only it is shown for reduced motion). Customer side tasks on WhatsApp
+     stay drawn (SCENES below), as our app cannot capture WhatsApp. Generated: assets/beta/todo/<task>/<n>.webp. */
+  var SHOT_HOLD = 1700, SHOT_RESULT = 2500, SHOT_TOP = 18.1, SHOT_H = 306.5;
+  var SHOTS = {"sign_in":{"steps":["Open app.relynked.com in Chrome","Type your WhatsApp number, tap Send code","Type the code WhatsApp sends you, then your PIN"],"frames":[[1,64.6,47.9,0],[2,50.0,56.6,1],[3,50.0,18.8,2],[4,null,null,2],[5,null,null,2]]},"create_business":{"steps":["Remy asks your business name","Tap what you sell, type where you are","Choose a 6 digit PIN, twice"],"frames":[[1,43.3,84.7,0],[2,91.3,84.7,0],[3,22.6,77.2,1],[4,91.3,84.7,1],[5,55.6,80.8,2],[6,55.6,72.6,2],[7,null,null,2]]},"add_items":{"steps":["Home, then Stock, then +","Add stock: type the name and price","Add a photo, then Save"],"frames":[[1,85.4,59.0,0],[2,90.5,84.1,0],[3,76.7,70.3,0],[4,50.0,34.6,1],[5,17.4,17.7,1],[6,88.2,3.5,2],[7,null,null,2]]},"three_ways":{"steps":["Type it to Remy: Add fried rice, 2500","Tap Confirm on the card","Or tap +, send a photo of your price list (or photos from your gallery)"],"frames":[[1,61.8,59.0,0],[2,89.2,95.5,0],[3,27.7,67.3,1],[4,10.8,95.5,2],[5,26.9,85.1,2],[6,89.2,95.5,2],[7,null,null,2]]},"shop_details":{"steps":["Services, your business, then Business hours","How customers get it: delivery and pickup","Payments, then Your account: add your bank"],"frames":[[1,53.6,19.2,0],[2,53.6,16.7,0],[3,null,null,0],[4,53.6,24.7,1],[5,null,null,1],[6,53.6,16.7,2],[7,null,null,2]]},"shop_page":{"steps":["Settings, then Edit page","Pick the look of your page","Back in Settings, tap Copy link and share it"],"frames":[[1,33.3,97.4,0],[2,56.9,13.9,1],[3,8.5,3.5,1],[4,80.8,97.4,2],[5,null,null,2]]},"ask_remy":{"steps":["Home, then Ask Remy","Type or say what you want","Remy answers. Ask 5 things every day"],"frames":[[1,61.8,59.0,0],[2,50.0,95.6,1],[3,89.2,95.5,1],[4,null,null,2]]},"handover":{"steps":["Home, then Need a person","Open the chat Remy handed over","Type your reply and send it"],"frames":[[1,85.4,48.6,0],[2,42.3,15.9,1],[3,44.1,96.0,2],[4,92.1,96.0,2],[5,null,null,2]]},"orders":{"steps":["Home, then Orders","Tap an order, then Ready when it is ready","To cancel: Cancel or change, then say why"],"frames":[[1,14.6,47.6,0],[2,51.0,37.3,1],[3,18.2,69.3,1],[4,51.0,23.1,2],[5,60.8,55.1,2],[6,61.0,55.6,2],[7,null,null,2]]},"once":{"steps":["Ask Remy: an item is finished, a new price","Check the cards Remy shows","Services, your business, Payments, Your account"],"frames":[[1,61.8,59.0,0],[2,89.2,95.5,0],[3,null,null,1],[4,53.6,45.5,2],[5,53.6,16.7,2],[6,null,null,2]]},"checkin":{"steps":["Open your check-in link","Tap Done, Didn't work or Got stuck","Each tap is saved at once"],"frames":[[1,25.9,42.0,0],[2,25.9,51.4,1],[3,25.9,71.3,1],[4,null,null,2]]},"final_report":{"steps":["On the last day, open your check-in link","Answer the final questions, mostly taps","This task ticks itself when you finish"],"frames":[[1,81.3,38.1,1],[2,19.7,55.3,1],[3,null,null,2]]}};
+  function howToShots(key, tapMode) {
+    var sh = SHOTS[key];
+    var steps = sh.steps.slice();
+    if (key === "final_report" && tapMode) steps[2] = "Come back here and tap I did this";
+    var wrap = el("div", "how");
+    var ph = el("div", "ph");
+    ph.setAttribute("aria-hidden", "true");
+    ["a", "v1", "v2"].forEach(function (c) { ph.appendChild(el("span", "sbtn " + c)); });
+    ph.appendChild(el("span", "sbtn r p"));
+    var scr = el("div", "scr" + (still ? " still" : ""));
+    var ui = el("div", "ui");
+    scr.appendChild(ui);
+    ph.appendChild(scr);
+    wrap.appendChild(ph);
+    var ol = el("ol", "steps");
+    steps.forEach(function (t) { ol.appendChild(el("li", "", t)); });
+    wrap.appendChild(ol);
+    chrome(ui);
+    var box = el("div", "shots");
+    ui.appendChild(box);
+    var imgs = sh.frames.map(function (f, i) {
+      var im = el("img", "shot" + (i === 0 ? " on" : ""));
+      im.alt = "";
+      im.decoding = "async";
+      im.width = 300; im.height = 613;
+      im.setAttribute("data-src", "/assets/beta/todo/" + key + "/" + f[0] + ".webp");
+      if (i === 0) { im.loading = "lazy"; im.src = im.getAttribute("data-src"); }
+      box.appendChild(im);
+      return im;
+    });
+    var lis = ol.children;
+    function stepOn(n) { for (var i = 0; i < lis.length; i++) lis[i].classList.toggle("on", i === n); }
+    stepOn(sh.frames[0][3]);
+    var timers = [], playing = false;
+    function show(i) {
+      imgs.forEach(function (im, j) { im.classList.toggle("on", j === i); });
+      stepOn(sh.frames[i][3]);
+    }
+    function ripple(f) {
+      if (f[1] === null) return;
+      var r = el("span", "rip");
+      r.style.left = (f[1] * 1.5) + "px";
+      r.style.top = (SHOT_TOP + f[2] * SHOT_H / 100) + "px";
+      ui.appendChild(r);
+      setTimeout(function () { r.remove(); }, 600);
+    }
+    function loop() {
+      if (!playing) return;
+      show(0);
+      var t = 0;
+      sh.frames.forEach(function (f, i) {
+        if (i > 0) timers.push(setTimeout(function () { show(i); }, t));
+        var last = i === sh.frames.length - 1;
+        if (!last) timers.push(setTimeout(function () { ripple(f); }, t + SHOT_HOLD - 560));
+        t += last ? SHOT_RESULT : SHOT_HOLD;
+      });
+      timers.push(setTimeout(loop, t));
+    }
+    wrap._player = {
+      paint: function () {},
+      play: function () {
+        if (playing || still) return;
+        playing = true;
+        imgs.forEach(function (im) { if (!im.getAttribute("src")) im.src = im.getAttribute("data-src"); });
+        loop();
+      },
+      stop: function () { playing = false; timers.forEach(clearTimeout); timers = []; show(0); }
+    };
+    players.push(wrap._player);
+    return wrap;
+  }
+
   function howTo(key, tapMode) {
+    if (SHOTS[key]) return howToShots(key, tapMode);
     var sc = SCENES[key];
     // Item 16 on its tap (no final questions found, or the server without the auto tick): the last step is the tap.
     if (tapMode && sc.tapSteps) sc = { ms: sc.ms, steps: sc.tapSteps, run: function (k) { k.tapMode = true; SCENES[key].run(k); } };
@@ -728,150 +810,6 @@
 
   /* ── The 16 loops: where it comes from, the exact taps, the result. Copy as the app and Remy write it. ───── */
   var SCENES = {
-    sign_in: { ms: 4800, steps: ["Open app.relynked.com in Chrome", "Type your WhatsApp number and tap Send code", "Type the code WhatsApp sends you"], run: function (k) {
-      var a = k.screen("app", { title: "Sign in" });
-      a.body.appendChild(el("p", "", "Welcome to Relynked"));
-      var num = typed(field(a.body, "Your WhatsApp number", "0803 123 4567"));
-      num.classList.add("ph-l");
-      var send = ab("", "Send code"); a.body.appendChild(send);
-      var w = k.screen("wa", { title: "Relynked" });
-      var c = k.screen("app", { title: "Enter the code" });
-      c.body.appendChild(el("p", "mut", "We sent it to WhatsApp"));
-      var pin = el("div", "pin"); for (var i = 0; i < 6; i++) pin.appendChild(el("i")); c.body.appendChild(pin);
-      var h = k.screen("app", { title: "Home", tabs: "Home" });
-      k.at(0, function () { k.show(a); k.step(0); });
-      k.at(250, function () { k.step(1); typed(num); });
-      var t = k.type(300, num, "0803 555 0142", 55);
-      k.at(t + 200, function () { k.tap(send); });
-      k.at(t + 420, function () { k.show(w); k.step(2); });
-      k.at(t + 700, function () { w.say("in", [{ b: "123456" }, " is your verification code. For your security, do not share this code."]); });
-      k.at(t + 1500, function () { k.show(c); });
-      for (var j = 0; j < 6; j++) (function (j) { k.at(t + 1650 + j * 110, function () { pin.children[j].classList.add("f"); }); })(j);
-      k.at(t + 2500, function () {
-        k.show(h);
-        var cd = h.card(); row(cd, el("b", "", "Good afternoon, Ada"), tick());
-        cd.appendChild(el("p", "mut", "You are signed in."));
-      });
-    } },
-
-    create_business: { ms: 5000, steps: ["Remy asks your business name, what you sell and where", "Answer each one", "Choose a 4 digit PIN"], run: function (k) {
-      var a = k.screen("app", { title: "Set up", pill: "Type your answer", end: true });
-      k.at(0, function () { k.show(a); k.step(0); a.rb("What is your business called?"); });
-      var t = k.type(350, a.pillText, "Ada Chops", 60);
-      k.at(t + 150, function () { k.tap(a.send); });
-      k.at(t + 300, function () { k.clear(a.pillText, "Type your answer"); a.ob("Ada Chops"); a.rb("What do you sell?"); k.step(1); });
-      var chips;
-      k.at(t + 500, function () { chips = a.card(); var r = el("div", "row"); r.appendChild(ab("ghost", "Food")); r.appendChild(ab("ghost", "Fashion")); r.appendChild(ab("ghost", "Phones")); chips.appendChild(r); });
-      k.at(t + 950, function () { k.tap(chips.querySelector(".ab")); });
-      k.at(t + 1100, function () { chips.remove(); a.ob("Food"); a.rb("Where is your shop?"); });
-      var t2 = k.type(t + 1250, a.pillText, "Yaba, Lagos", 55);
-      k.at(t2 + 150, function () { k.tap(a.send); });
-      var pin;
-      k.at(t2 + 300, function () { k.clear(a.pillText, "Type your answer"); a.ob("Yaba, Lagos"); a.rb("Choose a 4 digit PIN"); k.step(2); var c = a.card(); pin = el("div", "pin"); for (var i = 0; i < 4; i++) pin.appendChild(el("i")); c.appendChild(pin); });
-      for (var j = 0; j < 4; j++) (function (j) { k.at(t2 + 550 + j * 130, function () { pin.children[j].classList.add("f"); }); })(j);
-      k.at(t2 + 1250, function () { var c = a.card(); row(c, el("b", "", "Ada Chops is ready"), tick()); });
-    } },
-
-    add_items: { ms: 4800, steps: ["Open Services, then Stock", "Tap New item, type the name and price", "Add a photo, then Save"], run: function (k) {
-      var l = k.screen("app", { title: "Stock", tabs: "Services" });
-      var newBtn = ab("", "+ New item");
-      var c0 = l.card(); row(c0, el("b", "", "6 items"), newBtn);
-      [["Jollof Rice", "\u20a62,500"], ["Chapman", "\u20a61,500"]].forEach(function (x) { var c = l.card(); row(c, x[0], el("span", "mut", x[1])); });
-      var f = k.screen("app", { title: "New item" });
-      var name = field(f.body, "Name", "What is it called?");
-      var price = field(f.body, "Price", "\u20a6");
-      var photo = el("div", "ban"); photo.style.height = "38px"; photo.style.border = "1.5px dashed #c1c2c2"; photo.style.display = "grid"; photo.style.placeItems = "center"; photo.appendChild(el("span", "mut", "Add photo or video"));
-      f.body.appendChild(photo);
-      var save = ab("", "Save"); f.body.appendChild(save);
-      k.at(0, function () { k.show(l); k.step(0); });
-      k.at(500, function () { k.tap(newBtn); });
-      k.at(700, function () { k.show(f); k.step(1); typed(name); });
-      var t = k.type(800, name, "Fried Rice", 55);
-      k.at(t + 100, function () { typed(price); });
-      var t2 = k.type(t + 150, price, "\u20a62,500", 70);
-      k.at(t2 + 250, function () { k.tap(photo); k.step(2); });
-      k.at(t2 + 450, function () { photo.textContent = ""; photo.style.border = "0"; photo.style.background = "linear-gradient(135deg,#f2c46d,#d9813a)"; });
-      k.at(t2 + 900, function () { k.tap(save); });
-      k.at(t2 + 1100, function () {
-        k.show(l);
-        c0.firstChild.firstChild.textContent = "7 items";
-        var c = el("div", "card"); row(c, el("b", "", "Fried Rice"), el("span", "mut", "\u20a62,500"));
-        l.body.insertBefore(c, c0.nextSibling);
-        c.appendChild(el("p", "mut", "7 of 10 with prices"));
-      });
-    } },
-
-    three_ways: { ms: 5000, steps: ["Type it to Remy: Add fried rice 2500", "Or send a photo of your price list", "Or send photos from your gallery"], run: function (k) {
-      var a = k.screen("app", { title: "Ask Remy", pill: true, cam: true, end: true });
-      k.at(0, function () { k.show(a); k.step(0); });
-      var t = k.type(200, a.pillText, "Add fried rice 2500", 50);
-      k.at(t + 120, function () { k.tap(a.send); });
-      var card;
-      k.at(t + 250, function () { k.clear(a.pillText, "Message Remy"); a.ob("Add fried rice 2500"); });
-      k.at(t + 600, function () { card = a.card(); card.appendChild(el("p", "mut", "New item")); var add = ab("lime", "Add"); row(card, el("b", "", "Fried Rice  \u20a62,500"), add); });
-      k.at(t + 1050, function () { k.tap(card.querySelector(".ab")); });
-      k.at(t + 1200, function () { card.querySelector(".ab").replaceWith(tick()); });
-      k.at(t + 1450, function () { k.step(1); k.tap(a.cam); });
-      k.at(t + 1700, function () { var o = el("div", "ob"); o.style.background = "transparent"; o.style.padding = "0"; o.appendChild(el("div", "paper")); var pp = o.firstChild; for (var i = 0; i < 6; i++) pp.appendChild(el("i")); a.body.appendChild(o); });
-      k.at(t + 2150, function () { var c = a.card(); row(c, el("b", "", "I read 4 items"), ab("lime", "Add all")); });
-      k.at(t + 2700, function () {
-        k.step(2);
-        var g = a.card(); var th = el("div", "thumbs"); for (var i = 0; i < 3; i++) th.appendChild(el("i", "sel")); g.appendChild(th);
-      });
-      k.at(t + 3150, function () { a.rb("3 photos, sorted into 3 items. Save them?"); });
-    } },
-
-    shop_details: { ms: 5000, steps: ["Open Settings, then Business", "Set opening hours, delivery areas and pickup", "Add the bank account customers pay into"], run: function (k) {
-      var s = k.screen("app", { title: "Business", tabs: "Settings" });
-      function line(label) { var c = s.card(); var r = row(c, el("b", "", label), null); return { c: c, r: r }; }
-      var hours = line("Opening hours"); var ht = el("span", "tog"); hours.r.appendChild(ht);
-      var del = line("Delivery areas"); var da = ab("ghost", "Add"); del.r.appendChild(da);
-      var pick = line("Pickup"); var pt = el("span", "tog"); pick.r.appendChild(pt);
-      var bank = line("Bank account"); var ba = ab("ghost", "Add"); bank.r.appendChild(ba);
-      var b = k.screen("app", { title: "Bank account" });
-      var bn = field(b.body, "Bank", "Choose your bank");
-      var an = field(b.body, "Account number", "10 digits");
-      var sv = ab("", "Save"); b.body.appendChild(sv);
-      k.at(0, function () { k.show(s); k.step(0); });
-      k.at(400, function () { k.step(1); k.tap(ht); });
-      k.at(550, function () { ht.classList.add("on"); hours.c.appendChild(el("p", "mut", "Mon to Sat, 8am to 8pm")); });
-      k.at(1050, function () { k.tap(da); });
-      k.at(1200, function () { da.replaceWith(el("span", "mut", "Yaba \u20a61,500")); });
-      k.at(1650, function () { k.tap(pt); });
-      k.at(1800, function () { pt.classList.add("on"); });
-      k.at(2250, function () { k.step(2); k.tap(ba); });
-      k.at(2450, function () { k.show(b); typed(bn); bn.textContent = "GTBank"; typed(an); });
-      var t = k.type(2600, an, "0123456789", 55);
-      k.at(t + 150, function () { b.body.appendChild(el("p", "mut", "ADA CHOPS")); });
-      k.at(t + 450, function () { k.tap(sv); });
-      k.at(t + 650, function () { k.show(s); var r = bank.r; r.lastChild.replaceWith(el("span", "mut", "GTBank \u2022\u20226789")); bank.c.appendChild(tick()); });
-    } },
-
-    shop_page: { ms: 5000, steps: ["Open Settings, then Edit page", "Pick a banner and a colour, turn your page on", "Tap Share your page and send the link"], run: function (k) {
-      var e = k.screen("app", { title: "Edit page" });
-      var ban = el("div", "ban"); e.body.appendChild(ban);
-      e.body.appendChild(el("p", "lab", "Banner"));
-      var bs = el("div", "sw"); ["linear-gradient(135deg,#0b3d2e,#3f8f63)", "linear-gradient(135deg,#f2c46d,#d9813a)", "linear-gradient(135deg,#c9c4f2,#6e64c8)"].forEach(function (g) { var i = el("i"); i.style.background = g; i.style.borderRadius = "4px"; i.style.width = "20px"; bs.appendChild(i); });
-      e.body.appendChild(bs);
-      e.body.appendChild(el("p", "lab", "Colour"));
-      var cs = el("div", "sw"); ["#0b3d2e", "#8e2c48", "#1f5fae", "#d9813a"].forEach(function (c) { var i = el("i"); i.style.background = c; cs.appendChild(i); });
-      e.body.appendChild(cs);
-      var on = e.card(); var tg = el("span", "tog"); row(on, el("b", "", "Page on"), tg);
-      var share = ab("lime", "Share your page"); e.body.appendChild(share);
-      var w = k.screen("wa", { title: "Chioma", sub: "online" });
-      k.at(0, function () { k.show(e); k.step(0); });
-      k.at(450, function () { k.step(1); k.tap(bs.children[1]); });
-      k.at(600, function () { bs.children[1].classList.add("sel"); ban.style.background = bs.children[1].style.background; });
-      k.at(1100, function () { k.tap(cs.children[1]); });
-      k.at(1250, function () { cs.children[1].classList.add("sel"); share.style.background = "#8e2c48"; share.style.color = "#fff"; });
-      k.at(1700, function () { k.tap(tg); });
-      k.at(1850, function () { tg.classList.add("on"); });
-      k.at(2300, function () { k.step(2); k.tap(share); });
-      k.at(2550, function () { k.show(w); w.input.textContent = "See my shop: relynked.com/adachops"; w.input.classList.add("typed"); });
-      k.at(3000, function () { k.tap(w.go); });
-      k.at(3150, function () { w.input.textContent = "Message"; w.input.classList.remove("typed"); w.say("out", ["See my shop: relynked.com/adachops"]); });
-    } },
-
     message_shop: { ms: 5000, steps: ["Copy the shop's code from your email or the Relynked chat", "Open Relynked on WhatsApp, paste the code and send", "Remy says you are now chatting with that shop"], run: function (k) {
       var m = k.screen("mail", { subject: "Your shops for today" });
       m.body.appendChild(el("p", "", "Shops to buy from:"));
@@ -943,107 +881,6 @@
       k.at(t2 + 100, function () { k.step(2); k.tap(w.go); });
       k.at(t2 + 250, function () { k.clear(w.input, "Message"); w.say("out", ["Yes"]); });
       k.at(t2 + 700, function () { w.say("in", ["Done ma, I have added 1 can of Coke. Your total is now \u20a65,600."]); });
-    } },
-
-    handover: { ms: 5000, steps: ["Open Needs you on Home", "Read what the customer asked and reply", "Tap Mark done"], run: function (k) {
-      var h = k.screen("app", { title: "Home", tabs: "Home" });
-      var c = h.card(); row(c, el("b", "", "Needs you"), ab("red", "1"));
-      c.appendChild(el("p", "mut", "Tunde wants to pay half now"));
-      var rep = ab("", "Reply"); c.appendChild(rep);
-      var ch = k.screen("app", { title: "Tunde", pill: "Reply to Tunde", end: true });
-      var done = ab("lime", "Mark done");
-      k.at(0, function () { k.show(h); k.step(0); });
-      k.at(600, function () { k.tap(rep); });
-      k.at(800, function () { k.show(ch); k.step(1); ch.rb("Can I pay half now and half when it comes?"); });
-      var t = k.type(1300, ch.pillText, "Yes, that is fine", 55);
-      k.at(t + 120, function () { k.tap(ch.send); });
-      k.at(t + 250, function () { k.clear(ch.pillText, "Reply to Tunde"); ch.ob("Yes, that is fine"); var cc = ch.card(); row(cc, el("span", "mut", "Remy handed this to you"), done); });
-      k.at(t + 800, function () { k.step(2); k.tap(done); });
-      k.at(t + 950, function () { done.replaceWith(tick()); });
-    } },
-
-    ask_remy: { ms: 4800, steps: ["Open Ask Remy", "Type or say what you want", "Remy answers. Ask 5 things every day"], run: function (k) {
-      var a = k.screen("app", { title: "Ask Remy", pill: true, end: true, tabs: "Ask Remy" });
-      var n = ab("ghost", "1 of 5 today"); a.head.appendChild(n); n.style.marginLeft = "auto";
-      k.at(0, function () { k.show(a); k.step(0); });
-      k.at(250, function () { k.step(1); });
-      var t = k.type(300, a.pillText, "How much did I sell today?", 45);
-      k.at(t + 120, function () { k.tap(a.send); });
-      k.at(t + 250, function () { k.clear(a.pillText, "Message Remy"); a.ob("How much did I sell today?"); });
-      k.at(t + 900, function () { k.step(2); a.rb("You sold \u20a618,500 today from 4 orders. Jollof Rice sold the most."); n.textContent = "2 of 5 today"; });
-    } },
-
-    orders: { ms: 4000, steps: ["Open Orders", "Check the receipt, tap Confirm payment", "To cancel one, tap Cancel order"], run: function (k) {
-      var o = k.screen("app", { title: "Orders", tabs: "Home" });
-      var c = o.card(); row(c, el("b", "", "#1004  Tunde"), el("span", "mut", "\u20a66,500"));
-      var st = el("p", "mut", "Receipt sent"); c.appendChild(st);
-      var conf = ab("", "Confirm payment"); var r = row(c, conf, ab("ghost", "Not received"));
-      var c2 = o.card(); row(c2, el("b", "", "#1005  Bisi"), el("span", "mut", "\u20a63,000"));
-      var st2 = el("p", "mut", "Waiting for payment"); c2.appendChild(st2);
-      var can = ab("red", "Cancel order"); c2.appendChild(can);
-      var p = k.screen("app", { title: "Your PIN" });
-      var pin = el("div", "pin"); for (var i = 0; i < 4; i++) pin.appendChild(el("i")); p.body.appendChild(el("p", "mut", "Confirm \u20a66,500 from Tunde")); p.body.appendChild(pin);
-      k.at(0, function () { k.show(o); k.step(0); });
-      k.at(500, function () { k.step(1); k.tap(conf); });
-      k.at(700, function () { k.show(p); });
-      for (var j = 0; j < 4; j++) (function (j) { k.at(850 + j * 130, function () { pin.children[j].classList.add("f"); }); })(j);
-      k.at(1600, function () { k.show(o); r.remove(); st.textContent = "Paid"; c.appendChild(tick()); });
-      k.at(2400, function () { k.step(2); k.tap(can); });
-      k.at(2600, function () { can.remove(); st2.textContent = "Cancelled"; c2.style.opacity = ".6"; });
-    } },
-
-    once: { ms: 4600, steps: ["Change a price while an order is open", "Mark an item Sold out", "Change your bank account in Settings"], run: function (k) {
-      var s = k.screen("app", { title: "Stock", tabs: "Services" });
-      var c = s.card(); var price = el("span", "mut", "\u20a62,500"); row(c, el("b", "", "Fried Rice"), price);
-      var ed = ab("ghost", "New price"); c.appendChild(ed);
-      var c2 = s.card(); var so = ab("ghost", "Sold out"); row(c2, el("b", "", "Chapman"), so);
-      var b = k.screen("app", { title: "Bank account", tabs: "Settings" });
-      var bc = b.card(); var bl = el("span", "mut", "GTBank \u2022\u20226789"); row(bc, el("b", "", "Customers pay into"), null); bc.appendChild(bl);
-      var chg = ab("ghost", "Change"); bc.appendChild(chg);
-      k.at(0, function () { k.show(s); k.step(0); });
-      k.at(400, function () { k.tap(ed); });
-      var f2 = el("div", "fld2"); f2.hidden = true; c.appendChild(f2);
-      k.at(550, function () { ed.remove(); f2.hidden = false; });
-      k.type(600, f2, "\u20a63,000", 110);
-      k.at(1450, function () { f2.remove(); price.textContent = "\u20a63,000"; c.appendChild(el("p", "mut", "Remy tells the customer with the open order")); });
-      k.at(2050, function () { k.step(1); k.tap(so); });
-      k.at(2200, function () { so.replaceWith(el("span", "mut", "Sold out")); c2.style.opacity = ".55"; });
-      k.at(2800, function () { k.show(b); k.step(2); });
-      k.at(3150, function () { k.tap(chg); });
-      k.at(3350, function () { bl.textContent = "OPay \u2022\u20223210"; chg.replaceWith(el("p", "mut", "Starts in 1 hour. We told your other owners.")); bc.appendChild(tick()); });
-    } },
-
-    checkin: { ms: 5000, steps: ["Open your check-in link from the email", "For each task tap Done, Didn't work or Got stuck", "Each tap is saved at once"], run: function (k) {
-      var a = k.screen("app", { title: "Check-in", end: true });
-      function ask(q) { a.rb(q); var c = a.card(); var d = ab("lime", "Done"); var r = el("div", "row"); r.appendChild(d); r.appendChild(ab("ghost", "Didn't work")); r.appendChild(ab("ghost", "Got stuck")); c.appendChild(r); return { c: c, d: d }; }
-      var q1;
-      k.at(0, function () { k.show(a); k.step(0); a.rb("Good morning Ada. Here is today's first task."); });
-      k.at(400, function () { k.step(1); q1 = ask("Add 10 items with prices"); });
-      k.at(1100, function () { k.tap(q1.d); });
-      k.at(1250, function () { q1.c.textContent = ""; row(q1.c, el("b", "", "Done"), tick()); k.step(2); });
-      var q2;
-      k.at(1750, function () { k.step(1); q2 = ask("Ask Remy 5 things"); });
-      k.at(2450, function () { k.tap(q2.d); });
-      k.at(2600, function () { q2.c.textContent = ""; row(q2.c, el("b", "", "Done"), tick()); k.step(2); });
-      k.at(3100, function () { a.rb("Thank you. That is today's check-in."); });
-    } },
-
-    final_report: { ms: 5000, steps: ["On the last day, open your check-in link", "Answer every final question, mostly taps", "This task ticks itself when you finish"], tapSteps: ["On the last day, open your check-in link", "Answer the final questions, mostly taps", "Come back here and tap I did this"], run: function (k) {
-      var a = k.screen("app", { title: "Final questions", end: true });
-      var td = k.screen("app", { title: "Your to-do list" });
-      var c = td.card(); var t = el("b", "", "16  Send your final report"); row(c, t, null); var cnt = el("p", "mut", "11 of 12 questions answered"); c.appendChild(cnt);
-      var rc, ch;
-      k.at(0, function () { k.show(a); k.step(0); a.rb("How easy was it to add your items?"); rc = a.card(); var r = el("div", "row"); for (var i = 1; i <= 5; i++) r.appendChild(ab("ghost", String(i))); rc.appendChild(r); });
-      k.at(600, function () { k.step(1); k.tap(rc.querySelectorAll(".ab")[3]); });
-      k.at(750, function () { rc.querySelectorAll(".ab")[3].className = "ab"; });
-      k.at(1150, function () { a.rb("Would you pay for Relynked?"); ch = a.card(); var r = el("div", "row"); r.appendChild(ab("ghost", "Yes")); r.appendChild(ab("ghost", "Maybe")); r.appendChild(ab("ghost", "No")); ch.appendChild(r); });
-      k.at(1750, function () { k.tap(ch.querySelector(".ab")); });
-      k.at(1900, function () { ch.querySelector(".ab").className = "ab"; a.rb("Thank you. Your answers are saved."); });
-      k.at(2600, function () { k.show(td); k.step(2); });
-      var did = ab("lime", "I did this");
-      if (k.tapMode) { cnt.remove(); c.appendChild(did); }
-      if (k.tapMode) k.at(3000, function () { k.tap(did); });
-      k.at(3150, function () { if (k.tapMode) did.remove(); else cnt.textContent = "12 of 12 questions answered"; t.style.textDecoration = "line-through"; t.style.color = "#5f676b"; c.appendChild(tick()); });
     } }
   };
 
