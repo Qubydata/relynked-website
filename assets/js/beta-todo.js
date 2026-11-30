@@ -36,6 +36,8 @@
   var hash = location.hash;
   var tm = /^#([A-Za-z0-9_-]{43})$/.exec(hash);
   var om = /^#o=([A-Za-z0-9_-]{43})$/.exec(hash);
+  // Back from the app (0635 handoff): a one time code and the state this page sent, after the # only.
+  var hm = /^#h=([A-Za-z0-9_-]{43})&state=([A-Za-z0-9_-]{22,64})$/.exec(hash);
   var token = tm ? tm[1] : store.get("t");
   if (tm && store.get("t") !== tm[1]) { store.del("view"); store.set("t", tm[1]); }
   if (hash) { try { history.replaceState(null, "", location.pathname); } catch (e) { /* an old browser keeps the # */ } }
@@ -59,18 +61,178 @@
       b.addEventListener("click", action.on);
       c.appendChild(b);
     }
+    if (action && action.more) {
+      var more = el("div", "row2");
+      more.style.justifyContent = "center";
+      action.more.forEach(function (m) { var x = el("button", "linkbtn", m.label); x.type = "button"; x.addEventListener("click", m.on); more.appendChild(x); });
+      c.appendChild(more);
+    }
     main.appendChild(c);
   }
   function badLink() {
     sub.textContent = "This link does not work";
     stateCard("This link does not work any more", [
       "It may be an old link, or a newer one was sent to you.",
-      "Open the newest to-do link we sent you on WhatsApp or by email. If you cannot find it, message Relynked on WhatsApp and we will send a new one."
-    ]);
+      "Open the newest to-do link we sent you on WhatsApp or by email, or use your phone number below."
+    ], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
   }
   function noLink() {
     sub.textContent = "No link yet";
-    stateCard("Open your personal link", ["This page needs the to-do link we sent you on WhatsApp or by email. Open that link on this phone."]);
+    stateCard("Open your to-do list", ["Open the to-do link we sent you on WhatsApp or by email, or use your phone number."], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
+  }
+
+  /* ── Open with my Relynked app account (0635 handoff). relynked.com cannot read the app's session (another site),
+     so the app hands over a one time code: this page sends a random state, the signed in app sends back a code bound
+     to it, at this fixed page, after the #. The state must match what this tab saved, or nothing opens. ────────── */
+  var HOSTS = { beta: "https://beta.relynked.com", app: "https://app.relynked.com" };
+  function randomState() {
+    var b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    var s = "";
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function startHandoff(which) {
+    var state = randomState();
+    try { sessionStorage.setItem("rt.hstate", JSON.stringify({ state: state, at: Date.now() })); } catch (e) { /* private mode: the app's code is then confirmed by a tap */ }
+    try { localStorage.setItem("rt.host", which); } catch (e) { /* ignore */ }
+    location.assign(HOSTS[which] + "/todo-handoff?state=" + state);
+  }
+  function appOptions() {
+    var last = null;
+    try { last = localStorage.getItem("rt.host"); } catch (e) { /* ignore */ }
+    var first = last === "app" ? "app" : "beta";
+    return [
+      { label: "Open with my Relynked app account", on: function () { startHandoff(first); } },
+      { label: first === "beta" ? "I sign in on app.relynked.com" : "I sign in on beta.relynked.com", on: function () { startHandoff(first === "beta" ? "app" : "beta"); } }
+    ];
+  }
+  function takeSavedState() {
+    try {
+      var v = JSON.parse(sessionStorage.getItem("rt.hstate") || "null");
+      sessionStorage.removeItem("rt.hstate");
+      return v && typeof v.state === "string" && Date.now() - v.at < 10 * 60 * 1000 ? v.state : null;
+    } catch (e) { return null; }
+  }
+  function handoffFailed() {
+    sub.textContent = "Not opened";
+    stateCard("That did not open your list", ["The sign in from the app did not finish, or took too long. Please try again."], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
+  }
+  function exchangeHandoff(code, state) {
+    post("handoff/exchange", { code: code, state: state }).then(function (r) {
+      if (r.status === 200 && r.json.ok && r.json.token) {
+        if (store.get("t") !== r.json.token) store.del("view");
+        token = r.json.token;
+        store.set("t", token);
+        load();
+      } else handoffFailed();
+    }, function () { offline(false); });
+  }
+  function handoffArrived(code, state) {
+    var saved = takeSavedState();
+    if (saved === state) return exchangeHandoff(code, state);
+    if (saved) {
+      // This tab started a sign in with ANOTHER state: not ours (a link someone else made). Nothing opens.
+      sub.textContent = "Not opened";
+      return stateCard("This did not start on this phone", ["For your safety, we did not open a list. Please start again from this page."], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
+    }
+    // Opened from the app's own "My tester to-do list" (it made the state): ask before opening.
+    sub.textContent = "From your Relynked app";
+    stateCard("Open your to-do list?", ["You came here from your Relynked app. Tap below to open your tester to-do list on this phone."], { label: "Open my to-do list", on: function () { exchangeHandoff(code, state); } });
+  }
+
+  /* ── Open with my number (0635): the number, a code on WhatsApp, the list. The server answers the same for every
+     number, so this page never says whether a number is a tester's. ─────────────────────────────────────────────── */
+  var numPhone = "", numChallenge = "", numAskedAt = 0;
+  function numberFlow() {
+    stopAll();
+    sub.textContent = "Open with my number";
+    main.textContent = "";
+    var c = el("section", "td-num");
+    c.appendChild(el("h1", "", "Open with my number"));
+    c.appendChild(el("p", "", "Type the WhatsApp number you test with. If it is on a Relynked test, we send you a 6 digit code on WhatsApp."));
+    var f = el("form");
+    f.setAttribute("novalidate", "");
+    var lab = el("label", "", "Your WhatsApp number");
+    lab.setAttribute("for", "num-phone");
+    var inp = el("input");
+    inp.id = "num-phone"; inp.name = "phone"; inp.type = "tel"; inp.setAttribute("autocomplete", "tel"); inp.setAttribute("inputmode", "tel"); inp.placeholder = "0803 123 4567"; inp.maxLength = 20; inp.value = numPhone;
+    var msg = el("p", "msg"); msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
+    var go = el("button", "btn lime", "Send me a code"); go.type = "submit";
+    [lab, inp, msg, go].forEach(function (x) { f.appendChild(x); });
+    c.appendChild(f);
+    var back = el("div", "row2");
+    if (token) { var bk = el("button", "linkbtn", "Back to my list"); bk.type = "button"; bk.addEventListener("click", load); back.appendChild(bk); }
+    c.appendChild(back);
+    main.appendChild(c);
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = inp.value.trim();
+      if (v.replace(/\D/g, "").length < 8) { msg.className = "msg bad"; msg.textContent = "Please check the number."; inp.focus(); return; }
+      go.disabled = true; msg.className = "msg"; msg.textContent = "Sending...";
+      post("number/start", { phone: v }).then(function (r) {
+        go.disabled = false;
+        if (r.status === 200 && r.json.challengeId) { numPhone = v; numChallenge = r.json.challengeId; numAskedAt = Date.now(); codeStep(r.json.message); }
+        else if (r.status === 400) { msg.className = "msg bad"; msg.textContent = "Please check the number."; }
+        else if (r.status === 429) { msg.className = "msg bad"; msg.textContent = "Please wait a little and try again."; }
+        else if (r.status === 404) { msg.className = "msg bad"; msg.textContent = "Opening with a number is not on yet. Please use the link we sent you."; }
+        else { msg.className = "msg bad"; msg.textContent = "Something went wrong, try again."; }
+      }, function () { go.disabled = false; msg.className = "msg bad"; msg.textContent = "You are offline. Try again when you are back online."; });
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 50);
+  }
+  function codeStep(words) {
+    main.textContent = "";
+    var c = el("section", "td-num");
+    c.appendChild(el("h1", "", "Type the code"));
+    c.appendChild(el("p", "", words || "If this number is on a Relynked test, we've sent a code on WhatsApp."));
+    c.appendChild(el("p", "", "The code works for 10 minutes."));
+    var f = el("form");
+    f.setAttribute("novalidate", "");
+    var hidden = el("input"); hidden.type = "tel"; hidden.name = "phone"; hidden.setAttribute("autocomplete", "tel"); hidden.value = numPhone; hidden.hidden = true;
+    var lab = el("label", "", "6 digit code"); lab.setAttribute("for", "num-code");
+    var inp = el("input", "code");
+    inp.id = "num-code"; inp.name = "code"; inp.setAttribute("autocomplete", "one-time-code"); inp.setAttribute("inputmode", "numeric"); inp.maxLength = 6; inp.placeholder = "000000";
+    var msg = el("p", "msg"); msg.setAttribute("role", "status"); msg.setAttribute("aria-live", "polite");
+    var go = el("button", "btn lime", "Open my list"); go.type = "submit";
+    [hidden, lab, inp, msg, go].forEach(function (x) { f.appendChild(x); });
+    c.appendChild(f);
+    var row = el("div", "row2");
+    var again = el("button", "linkbtn", "Send a new code"); again.type = "button";
+    var other = el("button", "linkbtn", "Use another number"); other.type = "button";
+    row.appendChild(again); row.appendChild(other);
+    c.appendChild(row);
+    main.appendChild(c);
+    other.addEventListener("click", numberFlow);
+    again.addEventListener("click", function () {
+      var wait = 60 - Math.floor((Date.now() - numAskedAt) / 1000);
+      if (wait > 0) { msg.className = "msg"; msg.textContent = "You can ask for a new code in " + wait + " seconds."; return; }
+      again.disabled = true;
+      post("number/start", { phone: numPhone }).then(function (r) {
+        again.disabled = false;
+        if (r.status === 200 && r.json.challengeId) { numChallenge = r.json.challengeId; numAskedAt = Date.now(); msg.className = "msg"; msg.textContent = "If this number is on a Relynked test, a new code is on its way."; }
+        else { msg.className = "msg bad"; msg.textContent = "Please wait a little and try again."; }
+      }, function () { again.disabled = false; msg.className = "msg bad"; msg.textContent = "You are offline."; });
+    });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var code = inp.value.replace(/\D/g, "");
+      if (code.length !== 6) { msg.className = "msg bad"; msg.textContent = "The code has 6 digits."; inp.focus(); return; }
+      go.disabled = true; msg.className = "msg"; msg.textContent = "Checking...";
+      post("number/finish", { phone: numPhone, challengeId: numChallenge, code: code }).then(function (r) {
+        go.disabled = false;
+        if (r.status === 200 && r.json.token) {
+          if (store.get("t") !== r.json.token) store.del("view");
+          token = r.json.token;
+          store.set("t", token);
+          load();
+        } else if (r.status === 400) { msg.className = "msg bad"; msg.textContent = "That code is not right. Check the newest code on WhatsApp."; inp.select(); }
+        else if (r.status === 404) { msg.className = "msg bad"; msg.textContent = "This code no longer works. Tap Send a new code."; }
+        else if (r.status === 429) { msg.className = "msg bad"; msg.textContent = "Please wait a little and try again."; }
+        else { msg.className = "msg bad"; msg.textContent = "Something went wrong, try again."; }
+      }, function () { go.disabled = false; msg.className = "msg bad"; msg.textContent = "You are offline. Try again when you are back online."; });
+    });
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 50);
   }
   function offline(withList) {
     if (withList) {
@@ -126,6 +288,7 @@
       main.textContent = "";
       for (var i = 0; i < 4; i++) main.appendChild(el("div", "skel"));
     }
+    if (hm) { handoffArrived(hm[1], hm[2]); return; }
     if (om) {
       post("open", { code: om[1] }).then(function (r) {
         if (r.status === 200 && r.json.ok && r.json.token) {
@@ -209,8 +372,19 @@
       box.appendChild(ol);
       main.appendChild(box);
     });
-    var foot = el("p", "td-foot", "Your list updates by itself when you come back to this page. Pull down or tap the arrow to update it now.");
+    var foot = el("p", "td-foot", "Your list updates by itself when you come back to this page. Tap the arrow to update it now.");
     main.appendChild(foot);
+    var nb = el("p", "td-foot");
+    var nl = el("button", "linkbtn", "Open with my number");
+    nl.type = "button";
+    nl.addEventListener("click", numberFlow);
+    nb.appendChild(nl);
+    var al = el("button", "linkbtn", "Open with my Relynked app account");
+    al.type = "button";
+    al.style.marginLeft = "14px";
+    al.addEventListener("click", function () { appOptions()[0].on(); });
+    nb.appendChild(al);
+    main.appendChild(nb);
     watch();
   }
 
@@ -319,7 +493,8 @@
     var timers = [], playing = false;
     function kit(instant) {
       var k = { instant: instant, screens: [] };
-      k.at = function (t, fn) { if (instant) fn(); else timers.push(setTimeout(fn, t)); };
+      k.queue = [];
+      k.at = function (t, fn) { if (instant) fn(); else k.queue.push({ t: t, fn: fn, step: /k\.step\(/.test(String(fn)) }); };
       k.step = function (n) { var lis = ol.children; for (var i = 0; i < lis.length; i++) lis[i].classList.toggle("on", i === n); };
       k.screen = function (kind, o) { var s = SCREEN[kind](o || {}); s.el.classList.add("off"); scr.appendChild(s.el); k.screens.push(s); return s; };
       k.show = function (s) {
@@ -367,14 +542,37 @@
     }
     function loop() {
       if (!playing) return;
-      build(false);
-      timers.push(setTimeout(loop, sc.ms));
+      var k = build(false);
+      var end = schedule(k.queue, function (fn, at) { timers.push(setTimeout(fn, at)); });
+      // For a check: when the result shows and how long the loop is (no personal data).
+      if (ph.parentNode) { ph.parentNode.setAttribute("data-result-ms", String(schedule.last.result)); ph.parentNode.setAttribute("data-loop-ms", String(end)); }
+      timers.push(setTimeout(loop, end));
     }
     return {
       paint: function () { build(true); },
       play: function () { if (playing || still) return; playing = true; loop(); },
       stop: function () { playing = false; timers.forEach(clearTimeout); timers = []; }
     };
+  }
+
+  /* THE PACE (founder, 30 Nov 2026: "animations move too fast"). Each loop is written on a short clock and played
+     SLOW times slower: typing about 9 letters a second, each numbered step held at least STEP_HOLD before the next
+     one lights up, and a PAUSE on the result before the loop starts again; 8 to 12 seconds in all. The screen moves
+     themselves (a slide, a pop, a ripple) keep their own short times, so it stays crisp. Pure. */
+  var SLOW = 2.1, STEP_HOLD = 1600, PAUSE = 2500, LOOP_MIN = 8000, LOOP_MAX = 12000;
+  function schedule(queue, run) {
+    var q = queue.slice().sort(function (a, b) { return a.t - b.t; });
+    var real = 0, prevT = 0, lastStep = -Infinity;
+    q.forEach(function (e) {
+      real += (e.t - prevT) * SLOW;
+      prevT = e.t;
+      if (e.step && real < lastStep + STEP_HOLD) real = lastStep + STEP_HOLD;
+      if (e.step) lastStep = real;
+      run(e.fn, Math.round(real));
+    });
+    var end = Math.max(LOOP_MIN, Math.min(LOOP_MAX, Math.round(real + PAUSE)));
+    schedule.last = { result: Math.round(real), loop: end };
+    return end;
   }
 
   /* Screens, drawn as the real ones are laid out. */
