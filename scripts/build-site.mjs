@@ -659,6 +659,104 @@ function contact() {
   });
 }
 
+// ---------------------------------------------------------------- the needs: four options for the founder to choose from
+/**
+ * FOUR WAYS TO SHOW THE NEEDS (founder, 30 Nov 2026: the bento was "terrible"; they want coloured tiles and another
+ * arrangement, and options to choose from). Preview pages only, noindex, not linked from the site: /options/needs-a to
+ * -d. The home page is unchanged until one is picked. Same copy, the same eight (seven needs and Vettar), the founder's
+ * doodles as icons, coloured for a dark ground through --doodle-ink and --doodle-mark.
+ *   A  forest 3 by 3, the ninth cell a lime Join the beta
+ *   B  near black 3 by 3, the ninth cell a forest Join the beta
+ *   C  mixed 3 by 3: the title in the top left, forest and black in a checkerboard, lime at the centre and the corner
+ *   D  a big numbered list on a forest band, 01 to 07 in two columns, Vettar closing
+ */
+const OPTION_LINES = {
+  a: "Forest green, 3 by 3",
+  b: "Black, 3 by 3",
+  c: "Mixed colours, 3 by 3, title in the grid",
+  d: "Big numbered list on a forest band",
+};
+function optCell(n, tone, num = "") {
+  return `      <li class="oc oc-${tone}" data-rise><a href="${needPath(n)}">
+        ${num ? `<span class="on">${num}</span>` : ""}${drawing(`assets/needs/${n.id}.svg`, { cls: "dw oc-ic", size: 76 })}
+        <h3>${esc(n.title)}</h3>
+        <p>${esc(n.line)}</p>
+        <span class="go">See how ${ARROW}</span>
+      </a></li>`;
+}
+function optVettar(tone) {
+  return `      <li class="oc oc-${tone} oc-vt" data-rise><a href="/contact">
+        <span class="brand">Vettar</span>
+        <h3>Run a construction or professional firm?</h3>
+        <p>Vettar, from the team behind Relynked, is for site teams, approvals and project records.</p>
+        <span class="go">Talk to us ${ARROW}</span>
+      </a></li>`;
+}
+function optJoin(tone) {
+  return `      <li class="oc oc-${tone} oc-join" data-rise><a href="${BETA}">
+        <h3>Ready to try it?</h3>
+        <p>Relynked is in a private beta. Join it and set up your shop with Remy.</p>
+        <span class="go">${BETA_LABEL} ${ARROW}</span>
+      </a></li>`;
+}
+const OPT_HEAD = `<h2>What do you <span class="hl">need?</span></h2>
+      <p class="lead">Start with the problem you have today. Each one is something Relynked does now, not a promise.</p>`;
+function optSection(letter) {
+  if (letter === "a" || letter === "b") {
+    const tone = letter === "a" ? "forest" : "black";
+    return `<section class="sec opt opt-${letter}" id="needs">
+  <div class="wrap">
+    <div class="sec-head" data-rise>
+      ${OPT_HEAD}
+    </div>
+    <ul class="og og3">
+${NEEDS.map((n) => optCell(n, tone)).join("\n")}
+${optVettar(tone)}
+${optJoin(letter === "a" ? "lime" : "forest")}
+    </ul>
+  </div>
+</section>`;
+  }
+  if (letter === "c") {
+    const tones = { r1: "forest", r2: "black", r3: "black", r4: "lime", r5: "forest", r6: "forest", r7: "black" };
+    return `<section class="sec opt opt-c" id="needs">
+  <div class="wrap">
+    <ul class="og og3">
+      <li class="oc oc-title" data-rise><div>
+      ${OPT_HEAD}
+      </div></li>
+${NEEDS.map((n) => optCell(n, tones[n.id])).join("\n")}
+${optVettar("lime")}
+    </ul>
+  </div>
+</section>`;
+  }
+  return `<section class="opt opt-d" id="needs">
+  <div class="wrap">
+    <div class="sec-head" data-rise>
+      ${OPT_HEAD}
+    </div>
+    <ol class="ol2">
+${NEEDS.map((n, i) => `      <li class="orow" data-rise><a href="${needPath(n)}">
+        <span class="on">${String(i + 1).padStart(2, "0")}</span>
+        <span class="ot"><span class="oh">${esc(n.title)}</span><span class="op">${esc(n.line)}</span><span class="go">See how ${ARROW}</span></span>
+        ${drawing(`assets/needs/${n.id}.svg`, { cls: "dw or-ic", size: 84 })}
+      </a></li>`).join("\n")}
+      <li class="orow orow-vt" data-rise><a href="/contact">
+        <span class="on">08</span>
+        <span class="ot"><span class="oh">Vettar: run a construction or professional firm?</span><span class="op">Vettar, from the team behind Relynked, is for site teams, approvals and project records.</span><span class="go">Talk to us ${ARROW}</span></span>
+      </a></li>
+    </ol>
+  </div>
+</section>`;
+}
+function optionPage(letter) {
+  const nav = ["a", "b", "c", "d"].map((l) => (l === letter ? `<b>${l.toUpperCase()}</b>` : `<a href="/options/needs-${l}">${l.toUpperCase()}</a>`)).join(" ");
+  const body = `<div class="opt-bar"><div class="wrap">Design option ${letter.toUpperCase()} of 4 for "What do you need?": ${esc(OPTION_LINES[letter])}. Not live; the home page is unchanged. Options: ${nav}</div></div>
+${optSection(letter)}`;
+  return page({ title: `Needs option ${letter.toUpperCase()} · Relynked`, description: "A design option, not part of the live site.", canonical: `${SITE}/options/needs-${letter}`, noindex: true, body });
+}
+
 // ---------------------------------------------------------------- not found
 /**
  * The page Cloudflare Pages serves, with a 404, for any address the site has no file for (a 404.html at the top
@@ -686,6 +784,7 @@ emit("how-it-works.html", howItWorks());
 emit("faq.html", faq());
 emit("contact.html", contact());
 emit("404.html", notFound());
+for (const l of ["a", "b", "c", "d"]) emit(`options/needs-${l}.html`, optionPage(l));
 
 // The long-form pages keep their words; only the header and footer come from here.
 for (const f of ["privacy.html", "terms.html", "refund-policy.html", "data-deletion.html"]) {

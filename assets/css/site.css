@@ -266,6 +266,66 @@ a.tile-alt:hover{border-color:var(--ink-3)}
   .bt-dark>a:hover{border-color:#111412}
 }
 
+/* ---------------------------------------------------------------- the needs: four options (preview pages /options/needs-a..d) */
+.opt-bar{background:var(--soft);border-bottom:1px solid var(--line);font-size:.88rem;color:var(--ink-2);padding:10px 0}
+.opt-bar a,.opt-bar b{display:inline-block;margin:0 4px;padding:2px 9px;border-radius:999px}
+.opt-bar b{background:var(--ink);color:#fff}
+.og{list-style:none;display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:600px){.og3{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1000px){.og3{grid-template-columns:repeat(3,1fr);gap:16px}}
+.oc>a,.oc>div{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:26px 24px 24px;border-radius:22px;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s}
+.oc h3{font-size:1.18rem;line-height:1.25}
+.oc p{font-size:.96rem;line-height:1.55}
+.oc .go{margin-top:auto;padding-top:8px;font-size:.96rem}
+.oc-ic{width:72px;height:auto;margin:-6px 0 4px -6px}
+.oc .brand{font-family:var(--d);font-weight:800;font-size:1.6rem;letter-spacing:-.03em}
+.oc>a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+/* Dark tiles: white text (contrast 12:1 or more on forest and black), lime accents (9:1 or more), the doodles' line white and
+   their highlight lime. */
+.oc-forest>a{background:var(--forest);color:#fff}
+.oc-black>a{background:#111412;color:#fff}
+.oc-forest,.oc-black{--doodle-ink:#FFFFFF;--doodle-mark:var(--lime)}
+.oc-forest h3,.oc-black h3{color:#fff}
+.oc-forest p,.oc-black p{color:rgba(255,255,255,.84)}
+.oc-forest .go,.oc-black .go{color:var(--lime)}
+/* Lime tiles: near black text and line, the highlight white. */
+.oc-lime>a{background:var(--lime);color:#0B0C0D}
+.oc-lime{--doodle-ink:#0B0C0D;--doodle-mark:#FFFFFF}
+.oc-lime h3,.oc-lime .go{color:#0B0C0D}
+.oc-lime p{color:rgba(11,12,13,.8)}
+.oc-lime>a:focus-visible{outline-color:var(--forest)}
+.oc-join h3{font-size:1.5rem}
+.oc-join .go{font-size:1.05rem;font-weight:800}
+.oc-title>div{padding:6px 4px 10px}
+.oc-title h2{font-size:clamp(1.85rem,4vw,2.6rem)}
+.oc-title .lead{margin-top:12px;font-size:1.02rem}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .oc>a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(17,20,18,.16)}
+}
+/* D: the big numbered list on a forest band. */
+.opt-d{background:var(--forest);color:#fff;padding:64px 0;--doodle-ink:#FFFFFF;--doodle-mark:var(--lime)}
+.opt-d h2{color:#fff}
+.opt-d .hl{background:linear-gradient(176deg,transparent 0 52%,rgba(198,244,50,.45) 52% 90%,transparent 90%)}
+.opt-d .lead{color:rgba(255,255,255,.84)}
+.ol2{list-style:none;padding:0;display:grid;grid-template-columns:1fr;column-gap:48px}
+@media (min-width:1000px){.opt-d{padding:104px 0}.ol2{grid-template-columns:1fr 1fr}}
+.orow{border-top:1px solid rgba(255,255,255,.18)}
+.orow>a{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;padding:22px 0;color:#fff;text-decoration:none;border-radius:14px}
+.orow>a:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.orow .on{font-family:var(--d);font-weight:800;font-size:2.4rem;line-height:1;color:var(--lime);letter-spacing:-.04em;min-width:2.4ch}
+.orow .ot{display:flex;flex-direction:column;gap:6px}
+.orow .oh{font-family:var(--d);font-weight:800;font-size:1.18rem;line-height:1.25;letter-spacing:-.015em}
+.orow .op{color:rgba(255,255,255,.84);font-size:.95rem;line-height:1.55}
+.orow .go{color:var(--lime);font-size:.95rem;margin-top:4px}
+.or-ic{width:64px;height:auto}
+@media (min-width:600px){.orow .on{font-size:3.2rem}.or-ic{width:84px}}
+.orow-vt{grid-column:1/-1}
+.orow-vt>a{grid-template-columns:auto 1fr}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .orow>a{transition:background .25s}
+  .orow>a:hover{background:rgba(255,255,255,.05)}
+}
+
 /* ---------------------------------------------------------------- bands: one idea, one screen */
 .band{display:grid;gap:36px;align-items:center}
 .band-shot{display:grid;place-items:center;background:var(--soft);border-radius:28px;padding:36px 16px}

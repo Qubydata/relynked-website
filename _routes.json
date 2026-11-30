@@ -29,6 +29,8 @@
     "/index",
     "/industries",
     "/industries/*",
+    "/options",
+    "/options/*",
     "/press.html",
     "/press",
     "/pricing.html",
