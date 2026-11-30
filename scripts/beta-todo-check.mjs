@@ -68,6 +68,9 @@ ok(!/[\u2013\u2014]/.test(page + js + css), "no em or en dash in the page, the s
 ok(/<meta name="referrer" content="no-referrer">/.test(page) && /name="robots" content="noindex,nofollow"/.test(page), "no referrer, not indexed");
 ok(/\^#\(\[A-Za-z0-9_-\]\{43\}\)\$/.test(js) && /\^#o=/.test(js) && /history\.replaceState\(null, "", location\.pathname\)/.test(js), "the token is read after the # (and #o= for the email's code) and leaves the address bar at once");
 ok(!/innerHTML|insertAdjacentHTML|outerHTML|document\.write/.test(js), "nothing is built from HTML strings (textContent only)");
+ok(/tile\("phone", "WhatsApp number", numberFlow\)/.test(js) && /if \(app\) \{[^}]*tile\("receipt-tick", "Relynked app"/.test(js) && /"tiles" \+ \(app \? "" : " solo"\)/.test(js) && /Or open the link we sent you on WhatsApp or by email\./.test(js), "open screen (option C): a WhatsApp tile always, the Relynked app tile only while the handoff is on, alone it is centred (solo)");
+ok(/r\.status === 404 && r\.json\.error === "gone"/.test(js) && /done\(false\); \}, 2500\)/.test(js), "the handoff counts as on only when the server says so; off on 404 off, no answer or any doubt");
+ok(["phone", "receipt-tick"].every((n) => { try { return /^<svg[\s\S]*class="ink"[\s\S]*<\/svg>\s*$/.test(readFileSync(new URL(`../assets/doodles/${n}.svg`, import.meta.url), "utf8")); } catch { return false; } }) && /\.row2\.more\{display:flex/.test(css), "the tiles' doodles are the site's own traced files; the links under a card never run together");
 ok(/IntersectionObserver/.test(js) && /prefers-reduced-motion: reduce/.test(js) && /prefers-reduced-motion:reduce/.test(css) && /document\.hidden/.test(js), "loops play only on screen and while the page is shown; still for reduced motion");
 ok(!/\b(bonus|earn|salary)\b/i.test(page + js), "nothing about tester pay on the page");
 const kb = (page.length + js.length + css.length) / 1024;

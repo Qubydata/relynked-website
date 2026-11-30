@@ -233,6 +233,21 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .td-state h1{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--forest)}
 .td-state p{margin-top:8px;color:var(--t2);font-size:14px}
 .td-state .btn{margin-top:14px}
+.td-state .row2.more{display:flex;flex-wrap:wrap;justify-content:center;column-gap:18px;row-gap:2px;margin-top:8px}
+/* "Open your to-do list" without a link (option C): tiles with the founder's traced doodles. Side by side when they
+   fit, stacked when not; alone, the WhatsApp tile is centred and a little wider. */
+.td-open .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin-top:16px}
+.td-open .tiles.solo{grid-template-columns:minmax(0,224px);justify-content:center}
+.td-open .tile{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:132px;padding:14px 10px 16px;background:var(--fill);border:1.5px solid var(--line);border-radius:16px;color:var(--forest);font:700 14px/1.25 var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.td-open .tile:hover{border-color:rgba(11,61,46,.35)}
+.td-open .tile:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
+.td-open .tile .dw{display:block;width:72px;height:72px}
+.td-open .tile .dw svg{width:100%;height:100%;display:block}
+.td-open .dw .ink{color:var(--forest)}
+.td-open .dw .mark{color:var(--lime)}
+.td-open .linkbtn.alt{margin-top:10px}
+.td-open p.small{margin-top:14px;font-size:13px;color:var(--t2)}
+@media (prefers-reduced-motion:no-preference){.td-open .tile{transition:transform 150ms var(--ease),border-color 150ms}.td-open .tile:active{transform:scale(.98)}}
 .td-state .ic{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
 .td-state .ic svg{width:22px;height:22px}
 .td-note{margin:12px 2px 0;font-size:12.5px;color:var(--t2);text-align:center}
