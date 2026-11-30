@@ -20,6 +20,7 @@
   --forest:#013F32;
   --forest-2:#02594A;
   --lime:#C6F432;
+  --lime-2:#DDF470;
   --on-forest:#FFFFFF;
   /* The drawings (doodles and need icons): the line and the highlight patch, ready for the founder's colours. */
   --doodle-ink:var(--ink);
@@ -211,9 +212,21 @@ a.tile-alt:hover{border-color:var(--ink-3)}
 /* ---------------------------------------------------------------- pricing */
 .plans{display:grid;gap:16px;grid-template-columns:1fr}
 @media (min-width:700px){.plans{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1100px){.plans{grid-template-columns:repeat(5,1fr);gap:14px}}
+@media (min-width:1100px){
+  .plans{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+}
 .plan{display:flex;flex-direction:column;gap:12px;padding:24px 20px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
-.plan .pn{font-family:var(--d);font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+/* The plan banner, as the app's Subscription banner (Remy repo styles/look-settings.css .lk-plan): lime gradient,
+   rounded, the name in bold, the plan's own crown with its sparkle on the right, near black ink in both. */
+.plan .pbn{position:relative;display:flex;align-items:center;min-height:92px;margin:-10px -6px 4px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--lime-2) 0%,var(--lime) 100%);color:#0B0C0D;overflow:hidden;isolation:isolate}
+.plan .pn{font-family:var(--d);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;line-height:1.1;color:#0B0C0D;padding-right:92px}
+.plan .crown{position:absolute;right:12px;top:50%;width:calc(var(--vbw,196) * 84px / 196);height:auto;transform:translateY(-50%);--doodle-ink:#0B0C0D}
+@media (min-width:1100px){
+  /* Five narrow cards: the name at the top, the crown below it on the right, so neither covers the other. */
+  .plan .pbn{align-items:flex-start;min-height:124px;padding:14px 14px}
+  .plan .pn{padding-right:0;font-size:1.2rem}
+  .plan .crown{top:auto;bottom:8px;right:10px;transform:none;width:calc(var(--vbw,196) * 70px / 196)}
+}
 .plan .pp{font-family:var(--d);font-weight:800;font-size:1.9rem;letter-spacing:-.03em;line-height:1.1}
 .plan .pp small{display:block;font-family:var(--b);font-size:.88rem;font-weight:600;color:var(--ink-3);letter-spacing:0;margin-top:4px}
 .plan .pq{font-size:.86rem;color:var(--ink-3)}

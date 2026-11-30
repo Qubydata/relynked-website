@@ -61,9 +61,21 @@ const PLANS = [
     lines: ["Everything in Standard, plus:", "Up to 5 businesses on one account", "Up to 2,500 customer chats a month, shared", "Ask Remy: 150 big tasks a month, shared"] },
 ];
 const naira = (n) => `₦${n.toLocaleString("en-NG")}`;
+/**
+ * THE PLAN BANNER (founder, 30 Nov 2026): each card opens with the app's own lime plan banner (Remy repo
+ * ui/lookRows.tsx LkPlanBanner): the plan's name in bold and its hand drawn crown with the sparkle on the right.
+ * The crowns are the app's PlanCrown drawings, exported 1:1 to assets/plans/<the app's plan key>.svg; Lite is the
+ * ace card, as in the app. Each crown keeps the app's relative size through its viewBox width (--vbw).
+ */
+const CROWN_FILE = { lite: "lite", basic: "starter", standard: "standard", business_pro: "business_pro", enterprise: "venue" };
+function planBanner(key, name) {
+  const rel = `assets/plans/${CROWN_FILE[key]}.svg`;
+  const vbw = Number((readFileSync(join(ROOT, rel), "utf8").match(/viewBox="[\d.]+ [\d.]+ ([\d.]+)/) || [])[1] || 196);
+  return `<div class="pbn"><b class="pn">${name}</b>${drawing(rel, { cls: "crown dw", size: 64, style: `--vbw:${vbw}` })}</div>`;
+}
 function planCards() {
   const cards = PLANS.map((p) => `      <div class="plan" data-rise>
-        <div class="pn">${p.name}</div>
+        ${planBanner(p.key, p.name)}
         <div class="pp">${naira(p.price)}<small>a month</small></div>
         ${p.q ? `<div class="pq">Or ${naira(p.q)} a quarter, ${naira(p.y)} a year.</div>` : '<div class="pq">Paid monthly.</div>'}
         <p class="pd">${p.desc}</p>
@@ -74,7 +86,7 @@ ${p.lines.map((l) => (/^Everything in/.test(l) ? `          <li class="plus"><sp
         <a class="btn btn-2" href="${BETA}">${BETA_LABEL}</a>
       </div>`);
   cards.push(`      <div class="plan" data-rise>
-        <div class="pn">Enterprise</div>
+        ${planBanner("enterprise", "Enterprise")}
         <div class="pp">From ${naira(150000)}<small>a venue, a month</small></div>
         <div class="pq">Agreed with you after a call.</div>
         <p class="pd">For bars, restaurants and shops with venues.</p>
