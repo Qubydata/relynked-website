@@ -62,8 +62,7 @@
       c.appendChild(b);
     }
     if (action && action.more) {
-      var more = el("div", "row2");
-      more.style.justifyContent = "center";
+      var more = el("div", "row2 more");
       action.more.forEach(function (m) { var x = el("button", "linkbtn", m.label); x.type = "button"; x.addEventListener("click", m.on); more.appendChild(x); });
       c.appendChild(more);
     }
@@ -71,14 +70,80 @@
   }
   function badLink() {
     sub.textContent = "This link does not work";
-    stateCard("This link does not work any more", [
-      "It may be an old link, or a newer one was sent to you.",
-      "Open the newest to-do link we sent you on WhatsApp or by email, or use your phone number below."
-    ], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
+    openCard("This link does not work any more", "It may be an old link, or a newer one was sent to you.");
   }
   function noLink() {
     sub.textContent = "No link yet";
-    stateCard("Open your to-do list", ["Open the to-do link we sent you on WhatsApp or by email, or use your phone number."], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
+    openCard("Open your to-do list", null);
+  }
+
+  /* ── "Open your to-do list" without a link (founder, 30 Nov 2026: option C): two tiles with the traced doodles,
+     WhatsApp number and Relynked app. The app tile shows only while the server has the app handoff on; until then the
+     WhatsApp tile stands alone, centred and a little wider. ───────────────────────────────────────────────────── */
+  // Is the app handoff on? The exchange door answers 404 "off" while it is switched off, before it looks at anything;
+  // an empty body is never a code. Asked once per tab. No answer, or any doubt, counts as off.
+  var handoffKnown = null;
+  function handoffOn() {
+    if (handoffKnown) return handoffKnown;
+    var cached = null;
+    try { cached = sessionStorage.getItem("rt.handoff"); } catch (e) { /* ignore */ }
+    if (cached === "on" || cached === "off") return (handoffKnown = Promise.resolve(cached === "on"));
+    handoffKnown = new Promise(function (done) {
+      var t = setTimeout(function () { done(false); }, 2500);
+      post("handoff/exchange", {}).then(function (r) {
+        var on = r.status === 429 || (r.status === 404 && r.json.error === "gone");
+        try { sessionStorage.setItem("rt.handoff", on ? "on" : "off"); } catch (e) { /* ignore */ }
+        clearTimeout(t); done(on);
+      }, function () { clearTimeout(t); done(false); });
+    });
+    return handoffKnown;
+  }
+  var DOODLES = {};
+  function doodle(name) {
+    var w = el("span", "dw");
+    w.setAttribute("aria-hidden", "true");
+    (DOODLES[name] = DOODLES[name] || fetch("/assets/doodles/" + name + ".svg").then(function (r) { return r.ok ? r.text() : ""; }, function () { return ""; }))
+      .then(function (text) {
+        // The site's own file, parsed as SVG (never as HTML), only the drawing kept.
+        var doc = text ? new DOMParser().parseFromString(text, "image/svg+xml") : null;
+        var svg = doc && doc.documentElement;
+        if (svg && svg.nodeName === "svg" && !svg.querySelector("script,foreignObject")) w.appendChild(document.importNode(svg, true));
+      });
+    return w;
+  }
+  function tile(name, label, on) {
+    var b = el("button", "tile");
+    b.type = "button";
+    b.appendChild(doodle(name));
+    b.appendChild(el("span", "", label));
+    b.addEventListener("click", on);
+    return b;
+  }
+  function openCard(title, words) {
+    stopAll();
+    var mine = {};
+    openCard.last = mine;
+    handoffOn().then(function (app) {
+      if (openCard.last !== mine) return;
+      stateCard(title, words ? [words] : []);
+      var c = main.querySelector(".td-state");
+      c.classList.add("td-open");
+      c.appendChild(el("p", "", app ? "Pick how to open it." : "Open it with the WhatsApp number you test with."));
+      var tiles = el("div", "tiles" + (app ? "" : " solo"));
+      tiles.appendChild(tile("phone", "WhatsApp number", numberFlow));
+      if (app) {
+        var opts = appOptions();
+        tiles.appendChild(tile("receipt-tick", "Relynked app", opts[0].on));
+      }
+      c.appendChild(tiles);
+      if (app) {
+        var other = el("button", "linkbtn alt", opts[1].label);
+        other.type = "button";
+        other.addEventListener("click", opts[1].on);
+        c.appendChild(other);
+      }
+      c.appendChild(el("p", "small", "Or open the link we sent you on WhatsApp or by email."));
+    });
   }
 
   /* ── Open with my Relynked app account (0635 handoff). relynked.com cannot read the app's session (another site),
@@ -116,7 +181,7 @@
   }
   function handoffFailed() {
     sub.textContent = "Not opened";
-    stateCard("That did not open your list", ["The sign in from the app did not finish, or took too long. Please try again."], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
+    openCard("That did not open your list", "The sign in from the app did not finish, or took too long. Please try again.");
   }
   function exchangeHandoff(code, state) {
     post("handoff/exchange", { code: code, state: state }).then(function (r) {
@@ -183,7 +248,7 @@
     [lab, inp, msg, go].forEach(function (x) { f.appendChild(x); });
     c.appendChild(f);
     var back = el("div", "row2");
-    if (token) { var bk = el("button", "linkbtn", "Back to my list"); bk.type = "button"; bk.addEventListener("click", load); back.appendChild(bk); }
+    var bk = el("button", "linkbtn", token ? "Back to my list" : "Other ways to open it"); bk.type = "button"; bk.addEventListener("click", token ? load : noLink); back.appendChild(bk);
     c.appendChild(back);
     main.appendChild(c);
     f.addEventListener("submit", function (e) {
@@ -404,7 +469,9 @@
     al.type = "button";
     al.style.marginLeft = "14px";
     al.addEventListener("click", function () { appOptions()[0].on(); });
+    al.hidden = true;
     nb.appendChild(al);
+    handoffOn().then(function (on) { al.hidden = !on; });
     main.appendChild(nb);
     watch();
   }
