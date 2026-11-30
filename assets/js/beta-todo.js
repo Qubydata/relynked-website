@@ -242,7 +242,7 @@
       row.appendChild(b);
       li.appendChild(row);
     }
-    if (!it.done && SCENES[it.key]) li.appendChild(howTo(it.key));
+    if (!it.done && SCENES[it.key]) li.appendChild(howTo(it.key, it.how === "tap"));
     return li;
   }
 
@@ -275,8 +275,10 @@
   var players = [];
   function stopAll() { players.forEach(function (p) { p.stop(); }); players = []; if (io) io.disconnect(); }
 
-  function howTo(key) {
+  function howTo(key, tapMode) {
     var sc = SCENES[key];
+    // Item 16 on its tap (no final questions found, or the server without the auto tick): the last step is the tap.
+    if (tapMode && sc.tapSteps) sc = { ms: sc.ms, steps: sc.tapSteps, run: function (k) { k.tapMode = true; SCENES[key].run(k); } };
     var wrap = el("div", "how");
     var ph = el("div", "ph");
     ph.setAttribute("aria-hidden", "true");
@@ -807,7 +809,7 @@
       k.at(3100, function () { a.rb("Thank you. That is today's check-in."); });
     } },
 
-    final_report: { ms: 5000, steps: ["On the last day, open your check-in link", "Answer every final question, mostly taps", "This task ticks itself when you finish"], run: function (k) {
+    final_report: { ms: 5000, steps: ["On the last day, open your check-in link", "Answer every final question, mostly taps", "This task ticks itself when you finish"], tapSteps: ["On the last day, open your check-in link", "Answer the final questions, mostly taps", "Come back here and tap I did this"], run: function (k) {
       var a = k.screen("app", { title: "Final questions", end: true });
       var td = k.screen("app", { title: "Your to-do list" });
       var c = td.card(); var t = el("b", "", "16  Send your final report"); row(c, t, null); var cnt = el("p", "mut", "11 of 12 questions answered"); c.appendChild(cnt);
@@ -819,7 +821,10 @@
       k.at(1750, function () { k.tap(ch.querySelector(".ab")); });
       k.at(1900, function () { ch.querySelector(".ab").className = "ab"; a.rb("Thank you. Your answers are saved."); });
       k.at(2600, function () { k.show(td); k.step(2); });
-      k.at(3100, function () { cnt.textContent = "12 of 12 questions answered"; t.style.textDecoration = "line-through"; t.style.color = "#5f676b"; c.appendChild(tick()); });
+      var did = ab("lime", "I did this");
+      if (k.tapMode) { cnt.remove(); c.appendChild(did); }
+      if (k.tapMode) k.at(3000, function () { k.tap(did); });
+      k.at(3150, function () { if (k.tapMode) did.remove(); else cnt.textContent = "12 of 12 questions answered"; t.style.textDecoration = "line-through"; t.style.color = "#5f676b"; c.appendChild(tick()); });
     } }
   };
 
