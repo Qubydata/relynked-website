@@ -287,7 +287,7 @@ const STATUS_ICONS = '<svg class="sb-i" viewBox="0 0 68 12" aria-hidden="true"><
 /** The status bar takes the colour of the top of each screen, as iOS does; light text on a dark top. */
 const SHOT_TOP = {
   "whatsapp-chat": "#F6F6F6", "needs-you": "#F5F5F5", "order-payment": "#F5F5F5", "ask-remy": "#F5F5F5",
-  money: "#F5F8F7", bookings: "#F5F8F7", staff: "#F5F8F7", "shop-page": ["#245C39", "#FFFFFF"],
+  money: "#F5F8F7", bookings: "#F5F8F7", staff: "#F5F8F7", "shop-page": ["#245C39", "#FFFFFF"], "ask-remy-owner": "#F5F5F5",
 };
 export function phone(shot, alt, { eager = false, cls = "" } = {}) {
   const top = [].concat(SHOT_TOP[shot] ?? "#FFFFFF");

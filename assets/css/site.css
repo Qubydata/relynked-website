@@ -138,8 +138,8 @@ h3{font-size:1.2rem;letter-spacing:-.015em;line-height:1.25}
 .hero h1{max-width:15ch}
 .hero .lead{margin-top:18px}
 .hero .note{margin-top:16px;font-size:.92rem;color:var(--ink-3)}
-.stage{position:relative;display:grid;place-items:center;padding:20px 0;min-height:420px}
-.stage .phone{position:relative;z-index:2;width:min(50vw,210px)}
+.stage{position:relative;display:grid;place-items:center;padding:44px 0 52px;min-height:420px}
+
 .dd-set{position:absolute;inset:0;z-index:1;pointer-events:none}
 .ddl{position:absolute;width:calc(var(--s,56px) * .7);height:auto;opacity:.9;animation:drift var(--t,18s) ease-in-out var(--dl,0s) infinite alternate}
 .ddl.x{display:none}
@@ -148,13 +148,24 @@ h3{font-size:1.2rem;letter-spacing:-.015em;line-height:1.25}
   50%{transform:translate(var(--dx,8px),var(--dy,-10px)) rotate(var(--r1,4deg))}
   100%{transform:translate(calc(var(--dx,8px) * -.6),calc(var(--dy,-10px) * .5)) rotate(var(--r0,-4deg))}
 }
-@media (min-width:700px){.ddl{width:var(--s,56px)}.ddl.x{display:block}.stage{min-height:560px}.stage .phone{width:280px}}
+.stage > .phone{position:relative;z-index:2;width:min(60vw,280px)}
+@media (min-width:700px){.ddl{width:var(--s,56px)}.ddl.x{display:block}.stage{min-height:560px}}
 @media (min-width:1000px){
   .hero{padding:56px 0 96px}
   .hero-in{grid-template-columns:1.05fr .95fr;gap:24px}
   .stage{min-height:640px}
-  .stage .phone{width:300px}
 }
+
+/* THE HERO'S TWO PHONES (founder, 30 Nov 2026): the customer on WhatsApp in front on the left, the owner in Relynked
+   behind on the right, overlapping a little, each with a small label. On a phone both stay, smaller, still overlapping. */
+.duo{position:relative;z-index:2;width:88%;max-width:480px;margin:0 auto;display:flex;justify-content:flex-start;align-items:flex-start}
+.duo figure{margin:0}
+.duo-a{position:relative;z-index:2;width:52%}
+.duo-b{position:relative;z-index:1;width:52%;margin-left:-14%;margin-top:10%}
+.duo figcaption{margin-top:10px;font-size:.78rem;font-weight:700;color:var(--ink-2);text-align:center;line-height:1.3}
+.duo-b .phone{box-shadow:inset 0 0 0 1.5px var(--frame-edge),0 18px 40px rgba(17,20,18,.14)}
+@media (min-width:600px){.duo figcaption{font-size:.9rem;margin-top:14px}}
+@media (min-width:1000px){.duo{width:80%;max-width:470px}.duo-a{width:56%}.duo-b{width:51%;margin-left:-16%;margin-top:12%}}
 
 /* THE PHONE FRAME (scripts/site-shell.mjs phone()): a modern iPhone shape in CSS, no Apple artwork. The screen is
    390 x 844 points; the status bar is its top 47, the screenshot the 797 under it. Sizes inside are in cqw of the
