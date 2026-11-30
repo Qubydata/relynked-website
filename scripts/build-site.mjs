@@ -137,22 +137,22 @@ function vettarTile() {
 }
 
 const DOODLES = [
-  // file, left %, top %, size px, seconds, delay, dx, dy, shown on phones. Placed around the two phones: the edges, the
-  // band above them and the band below, so the phones never hide a drawing.
-  ["chat-bubble", 0, 3, 58, 17, 0, 10, -12, true],
-  ["naira-note", 84, 0, 66, 21, -4, -12, 10, true],
-  ["how-far", -6, 46, 64, 19, -8, 12, 8, true],
-  ["receipt-tick", 90, 40, 52, 23, -2, -10, -10, true],
-  ["shopping-bag", -4, 80, 54, 18, -6, 8, -8, true],
-  ["star-burst", 88, 86, 44, 25, -11, -8, 12, true],
-  ["phone", 34, -2, 40, 22, -3, 6, 10, false],
-  ["moon-clock", 60, -3, 48, 20, -9, -6, 8, false],
-  ["price-tag", 93, 64, 46, 24, -5, -10, -6, false],
-  ["heart", 26, 95, 36, 16, -7, 10, -10, false],
-  ["motorbike", 52, 94, 60, 26, -12, -12, -6, false],
-  ["parcel", -6, 64, 46, 21, -10, 8, 10, false],
-  ["curly-arrow", 3, 22, 50, 27, -1, 10, 8, false],
-  ["squiggle", 74, 97, 64, 18, -13, -8, -4, false],
+  // file, left %, top %, size px, seconds, delay, dx, dy, shown on phones. The phones are fanned, so the drawings sit
+  // where no phone is: the band above, the gap between the two tops, the outer edges low down, and the band below.
+  ["chat-bubble", 2, 0, 58, 17, 0, 10, -12, true],
+  ["naira-note", 80, 0, 66, 21, -4, -12, 10, true],
+  ["how-far", 40, 2, 64, 19, -8, 12, 8, true],
+  ["receipt-tick", 54, -4, 52, 23, -2, -10, -10, false],
+  ["shopping-bag", 2, 91, 54, 18, -6, 8, -8, true],
+  ["star-burst", 86, 92, 44, 25, -11, -8, 12, true],
+  ["phone", 24, -2, 40, 22, -3, 6, 10, false],
+  ["moon-clock", 64, -2, 48, 20, -9, -6, 8, false],
+  ["price-tag", 72, 95, 46, 24, -5, -10, -6, false],
+  ["heart", 46, 22, 36, 16, -7, 10, -10, false],
+  ["motorbike", 56, 96, 60, 26, -12, -12, -6, false],
+  ["parcel", -6, 78, 46, 21, -10, 8, 10, false],
+  ["curly-arrow", 38, 94, 50, 27, -1, 10, 8, false],
+  ["squiggle", 24, 98, 64, 18, -13, -8, -4, false],
 ];
 function doodles() {
   return `<div class="dd-set" aria-hidden="true">
