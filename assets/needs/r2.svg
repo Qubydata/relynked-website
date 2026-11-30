@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#111412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<!-- PLACEHOLDER (need R2, free website). Replace with the founder's drawing: same file name, any square viewBox, thin black line, no fill. -->
-<rect x="6" y="10" width="52" height="40" rx="4"/><path d="M6 20h52M12 15h2M17 15h2M22 15h2"/><rect x="13" y="27" width="14" height="14" rx="2"/><path d="M33 29h18M33 35h12M33 41h16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- PLACEHOLDER (need R2, free website). The founder's traced drawing replaces this file: same file name, a square viewBox, and two
+     groups the site colours from CSS: <g class="mark"> (the highlight patch, var(--doodle-mark)) drawn first, then
+     <g class="ink"> (the line, var(--doodle-ink)), each with fill="currentColor" (or stroke="currentColor"). -->
+<g class="mark" fill="currentColor"><rect x="11" y="25" width="18" height="18" rx="4"/></g>
+<g class="ink" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="52" height="40" rx="4"/><path d="M6 20h52M12 15h2M17 15h2M22 15h2"/><rect x="13" y="27" width="14" height="14" rx="2"/><path d="M33 29h18M33 35h12M33 41h16"/></g>
 </svg>

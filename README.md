@@ -31,8 +31,8 @@ The structure follows `remy-hq/research/website-structure-by-needs-2026-11.md`: 
 each with its own page under `/relynked/`, an overview at `/relynked`, and the industry pages as search
 landing pages that open with the three or four needs their kind of business has most.
 
-The main button everywhere is **Join the beta** (`/beta`). **Sign in** opens the app at
-https://app.relynked.com. Both are constants at the top of `scripts/site-shell.mjs`.
+The main button everywhere is **Join the beta** (`/beta`). **Sign in** opens
+https://beta.relynked.com (app.relynked.com is being retired). Both are constants at the top of `scripts/site-shell.mjs`.
 
 ## Building the pages
 
@@ -58,18 +58,29 @@ comment at the top of `scripts/build-site.mjs` lists them and the figures left o
 seats per plan, floor screens per plan, Lite and Business Pro quarterly and yearly prices, the trial,
 two WhatsApp numbers). Never publish a figure that the code and the decisions do not both say.
 
-## Pictures to replace
+## Pictures and the phone frame
 
-All placeholders keep their file name, so a real file drops in by replacing it.
-
-- `assets/doodles/*.svg`: 14 hero doodles, square, thin black line, no fill, about 1 KB each.
-- `assets/needs/r1.svg` to `r7.svg`: the need tile icons, same style.
-- `assets/shots/*.webp`: phone screenshots, 600 x 1298 (390:844), WebP. `shop-page.webp` is a real
-  capture of the test shop Ada's Closet; the others are marked PLACEHOLDER and wait for real
-  screens from a test shop (no real customer names or numbers).
+- **Phone frame:** one component, `phone()` in `scripts/site-shell.mjs` and the `.phone` rules in
+  `assets/css/site.css`: a modern iPhone shape drawn in CSS (thin bezel, island, side buttons, an iOS style
+  status bar). No Apple logo or artwork. The screen is 390 x 844 points; the status bar is its top 47.
+- **Screens:** `assets/shots/*.webp`, 600 x 1226 WebP (390 x 797 points, captured at 2x and scaled). All are
+  real: the app's own screens run against its mock API with invented test data (Remy repo
+  `scripts/adaptive/mock-api.mjs`), the public page of the test shop Ada's Closet, and `whatsapp-chat.webp`, an
+  iOS style chat built in HTML with Remy's real wording (WhatsApp's own screen cannot be captured).
+- **Drawings:** `assets/doodles/*.svg` (14, the hero) and `assets/needs/r1.svg` to `r7.svg` (the need tiles) are
+  placeholders until the founder's traced drawings arrive. Keep the file names. Each file is a square viewBox with
+  `<g class="mark">` (the highlight patch) and `<g class="ink">` (the line), drawn with `currentColor`.
+  `build-site.mjs` and `build-industries.mjs` put them into the pages, so CSS colours them from `--doodle-ink`
+  and `--doodle-mark`. After replacing one, run both scripts again.
 - `assets/og/relynked.png`: the share picture, 1200 x 630.
 - Vettar has one tile on the home page, text only until its brand kit lands: put its logo at
   `assets/vettar/logo.svg` and `build-site.mjs` shows it.
+
+## Not found
+
+`404.html` (written by `build-site.mjs`) is what Pages serves, with a 404, for an address the site has no
+file for. Shop pages are untouched: `relynked.com/<handle>` reaches the shop pages function first
+(`_routes.json`), which answers a real shop from the API and passes everything else on to the files.
 
 ## Company details
 

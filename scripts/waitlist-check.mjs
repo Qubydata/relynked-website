@@ -5,11 +5,11 @@
  *
  * Holds: join, status and place go to the API's /waitlist routes with the secret and the visitor's address and
  * nothing else of the visitor's; a GET to join is refused; another site's Origin is refused; place passes only a code
- * of the right shape and answers 404 itself for anything else; /waitlist stays a page of the site and is never a shop
- * name; the page has the fields asked for, the honeypot, the consent version the API knows, at most two buttons a
- * screen, and no em or en dash anywhere in what was added; the home page's main button is Join the beta (30 Nov 2026).
+ * of the right shape and answers 404 itself for anything else; /waitlist stays with the site (_routes.json) and is never
+ * a shop name; since 30 Nov 2026 the page is gone and /waitlist is a 301 to the beta; the privacy page still says what
+ * is kept; the home page's main button is Join the beta.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { onRequestPost as joinPost, onRequestGet as joinGet } from "../functions/api/waitlist/join.js";
@@ -80,35 +80,13 @@ const routes = JSON.parse(read("_routes.json"));
 ok(routes.exclude.includes("/waitlist") && routes.exclude.includes("/waitlist.html"), "/waitlist stays a page of the site (_routes.json)");
 ok(!isHandle("waitlist"), "and waitlist is never a shop name");
 
-const page = read("waitlist.html");
-for (const name of ["name", "phone", "email", "businessName", "sellsPick", "sellsOther", "cityPick", "cityOther", "shops", "consent", "website"]) ok(page.includes(`name="${name}"`), `the page has ${name}`);
-ok(/value="one"/.test(page) && /value="two_to_five"/.test(page) && /value="more_than_five"/.test(page) && page.includes(">2 to 5<") && page.includes(">More than 5<"), "shops: 1, 2 to 5, more than 5");
-const js = read("assets/js/waitlist.js");
-ok(js.includes('"waitlist-2026-11-22"') && js.includes("formMs") && js.includes("website"), "the consent version the API knows, the time on the form, the honeypot");
-const screens = page.split(/<section /).slice(1);
-ok(screens.length === 4 && screens.every((s) => (s.match(/class="pill /g) || []).length <= 2), "four blocks, at most two buttons each");
-ok(page.includes("Relynked runs your shop. Remy answers your customers everywhere."), "the hero line (founder, 22 Nov 2026)");
-const caps = [...page.matchAll(/<figcaption>([^<]+)<\/figcaption>/g)].map((m) => m[1]);
-ok(JSON.stringify(caps) === JSON.stringify(["WhatsApp", "Instagram", "Messenger", "TikTok (soon)"]), "four phones: WhatsApp, Instagram, Messenger, TikTok (soon)", caps.join(","));
-ok(!/<img|<svg[^>]*(instagram|tiktok|messenger|whatsapp)/i.test(page.split('class="phones"')[1].split("</section>")[0]), "no platform logos in the phones, names and colours only");
-const steps = page.split(/class="step"/).slice(1);
-ok(steps.length === 3 && js.includes('"Join"') && page.includes('class="prog"'), "the form is three steps with a progress bar, ending in Join");
-for (const v of ["Food", "Fashion", "Beauty", "Phones", "Groceries", "Lagos", "Abuja", "Port Harcourt"]) ok(page.includes(`value="${v}"`), `chip ${v}`);
-ok((page.match(/value="other"/g) || []).length === 2, "Other on what you sell and on the city, each with its short text");
-ok(!/offer/i.test(page) && !/offer/i.test(js), "no early offer anywhere (founder, 22 Nov 2026)");
-ok(page.includes("We'll be in touch.") && !/when it.s your turn/.test(page), "the place screen says We'll be in touch.");
-ok(!/letter-spacing:\.[1-9]|text-transform:uppercase/.test(read("assets/css/waitlist.css")), "no letter spaced eyebrow labels");
-ok(js.includes("Opening <em>soon.</em>"), "closed: the same hero with Opening soon.");
-const added = [page, js, read("assets/css/waitlist.css"), read("functions/api/waitlist/join.js"), read("functions/api/waitlist/status.js"), read("functions/api/waitlist/place.js")].join("\n");
-ok(!/[\u2013\u2014]/.test(added), "no em or en dash in anything added");
-// THE CONSENT WORDING, word for word as the API keeps it with its version (relynked server/api src/routes/waitlist.ts
-// CONSENT_TEXT). A change to the page's words needs a new version on both sides.
-const CONSENT_TEXT = { "waitlist-2026-11-22": "Relynked may keep these details and contact me on WhatsApp or email about the waitlist." };
-const label = (page.match(/<label class="check">[\s\S]*?<span>([\s\S]*?)<\/span><\/label>/) || [])[1] || "";
-const shown = label.replace(/<a [^>]*>[^<]*<\/a>\.?/, "").replace(/\s+/g, " ").trim();
-const version = (js.match(/CONSENT_VERSION = "([^"]+)"/) || [])[1];
-ok(Boolean(version) && CONSENT_TEXT[version] === shown, "the consent line on the page is the API's wording for the version the page sends", JSON.stringify({ version, shown }));
-ok(page.includes("places, for up to 10 friends."), "the place screen says 5 places, for up to 10 friends");
+// THE PAGE IS GONE (coordinator, 30 Nov 2026): /waitlist is a 301 to the beta, and the page, its stylesheet and its
+// script are deleted. The functions above stay: a shared place link still answers, and the API keeps the list.
+const redirects = read("_redirects");
+ok(/^\/waitlist\s+\/beta\s+301$/m.test(redirects) && /^\/waitlist\.html\s+\/beta\s+301$/m.test(redirects), "/waitlist and /waitlist.html are 301s to the beta");
+for (const gone of ["waitlist.html", "assets/css/waitlist.css", "assets/js/waitlist.js"]) ok(!existsSync(join(root, gone)), `${gone} is gone`);
+const added = [read("functions/api/waitlist/join.js"), read("functions/api/waitlist/status.js"), read("functions/api/waitlist/place.js")].join("\n");
+ok(!/[\u2013\u2014]/.test(added), "no em or en dash in the functions");
 const privacy = read("privacy.html");
 ok(!/Relynked Business|both (Relynked )?products|our products/.test(privacy), "the privacy page no longer calls Relynked and Remy two products");
 ok(privacy.includes('id="waitlist"') && /To be removed, reply to our email or message us on WhatsApp/.test(privacy), "the privacy page says what is kept and how to be removed");
@@ -116,7 +94,7 @@ ok(/remove your name, number, email and business details from the list, and keep
 ok(privacy.includes("12 months after the waitlist closes, or until you ask to be removed, whichever is sooner"), "the waitlist has an end date");
 const home = read("index.html");
 // The site's main button is Join the beta, not the waitlist (founder, 30 Nov 2026): the home page no longer
-// carries the button that turned into Join the waitlist, and the waitlist page itself stays as it is.
+// carries the button that turned into Join the waitlist.
 ok(!home.includes("data-waitlist-cta") && !home.includes("waitlist-cta.js") && home.includes('href="/beta">Join the beta'), "the home page's main button is Join the beta, and nothing on it turns into the waitlist");
 
 console.log(`\n${passed} passed, ${failed} failed`);

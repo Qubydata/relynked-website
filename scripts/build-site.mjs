@@ -27,7 +27,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ARROW, BETA, BETA_LABEL, NEEDS, PLAN_OFFERS, SITE, TICK, ctaBand, esc, needPath, page, phone, reshell, writeIfChanged,
+  ARROW, BETA, BETA_LABEL, NEEDS, PLAN_OFFERS, SITE, TICK, ctaBand, drawing, esc, needPath, page, phone, reshell, writeIfChanged,
 } from "./site-shell.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -98,7 +98,7 @@ const APP_LD = (url, description) => ({
 // ---------------------------------------------------------------- shared blocks
 function needTiles({ withVettar = false, ids = false } = {}) {
   const tiles = NEEDS.map((n, i) => `      <li${ids ? ` id="${n.id}"` : ""} data-rise>${ids ? n.old.map((o) => `<span id="${o}"></span>`).join("") : ""}<a class="tile" href="${needPath(n)}">
-        <img class="ic" src="/assets/needs/${n.id}.svg" width="48" height="48" alt="" loading="lazy">
+        ${drawing(`assets/needs/${n.id}.svg`, { cls: "ic dw" })}
         <h3>${esc(n.title)}</h3>
         <p>${esc(n.line)}</p>
         <span class="go">See how ${ARROW}</span>
@@ -143,7 +143,7 @@ const DOODLES = [
 ];
 function doodles() {
   return `<div class="dd-set" aria-hidden="true">
-${DOODLES.map(([f, l, t, s, sec, dl, dx, dy, phoneToo]) => `        <img class="ddl${phoneToo ? "" : " x"}" src="/assets/doodles/${f}.svg" alt="" width="${s}" height="${s}" style="left:${l}%;top:${t}%;--s:${s}px;--t:${sec}s;--dl:${dl}s;--dx:${dx}px;--dy:${dy}px">`).join("\n")}
+${DOODLES.map(([f, l, t, s, sec, dl, dx, dy, phoneToo]) => `        ${drawing(`assets/doodles/${f}.svg`, { cls: `ddl dw${phoneToo ? "" : " x"}`, size: s, style: `left:${l}%;top:${t}%;--s:${s}px;--t:${sec}s;--dl:${dl}s;--dx:${dx}px;--dy:${dy}px` })}`).join("\n")}
       </div>`;
 }
 
@@ -405,7 +405,7 @@ function needPage(n) {
   <div class="wrap">
     <div class="sec-head" data-rise><h2>Also in Relynked</h2></div>
     <ul class="tiles">
-${others.map((o) => `      <li data-rise><a class="tile" href="${needPath(o)}"><img class="ic" src="/assets/needs/${o.id}.svg" width="48" height="48" alt="" loading="lazy"><h3>${esc(o.title)}</h3><span class="go">See how ${ARROW}</span></a></li>`).join("\n")}
+${others.map((o) => `      <li data-rise><a class="tile" href="${needPath(o)}">${drawing(`assets/needs/${o.id}.svg`, { cls: "ic dw" })}<h3>${esc(o.title)}</h3><span class="go">See how ${ARROW}</span></a></li>`).join("\n")}
     </ul>
   </div>
 </section>
@@ -598,6 +598,24 @@ function contact() {
   });
 }
 
+// ---------------------------------------------------------------- not found
+/**
+ * The page Cloudflare Pages serves, with a 404, for any address the site has no file for (a 404.html at the top
+ * turns off Pages' habit of answering every unknown address with the home page). Shop pages are not touched:
+ * relynked.com/<handle> goes to the shop pages function first (_routes.json), which answers a real shop from the
+ * API and hands everything else to the site's files, and only then can this page appear.
+ */
+function notFound() {
+  const body = `<section class="page-hero" style="padding-bottom:96px">
+  <div class="wrap">
+    <h1 class="rise" style="max-width:14ch">This page is <span class="hl">not here.</span></h1>
+    <p class="lead rise d1">The link may be old or mistyped. Looking for a shop? Check the name after relynked.com/ with the business.</p>
+    <div class="acts rise d2"><a class="btn btn-lg" href="/">Go home ${ARROW}</a><a class="btn btn-2 btn-lg" href="/pricing">See pricing</a><a class="btn btn-2 btn-lg" href="${BETA}">${BETA_LABEL}</a></div>
+  </div>
+</section>`;
+  return page({ title: "Page not found · Relynked", description: "This page is not on relynked.com.", canonical: `${SITE}/`, noindex: true, body });
+}
+
 // ---------------------------------------------------------------- write
 emit("index.html", home());
 emit("relynked.html", overview());
@@ -606,6 +624,7 @@ emit("pricing.html", pricing());
 emit("how-it-works.html", howItWorks());
 emit("faq.html", faq());
 emit("contact.html", contact());
+emit("404.html", notFound());
 
 // The long-form pages keep their words; only the header and footer come from here.
 for (const f of ["privacy.html", "terms.html", "refund-policy.html", "data-deletion.html"]) {

@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#111412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-<!-- PLACEHOLDER (receipt-tick). Replace with the founder's drawing: same file name, any square viewBox, thin black line, no fill. -->
-<path d="M16 6h32v52l-5-4-5 4-6-4-6 4-5-4-5 4z"/><path d="M23 18h18M23 25h12"/><path d="M24 38l5 5 11-11"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- PLACEHOLDER (receipt-tick). The founder's traced drawing replaces this file: same file name, a square viewBox, and two
+     groups the site colours from CSS: <g class="mark"> (the highlight patch, var(--doodle-mark)) drawn first, then
+     <g class="ink"> (the line, var(--doodle-ink)), each with fill="currentColor" (or stroke="currentColor"). -->
+<g class="mark" fill="currentColor"></g>
+<g class="ink" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6h32v52l-5-4-5 4-6-4-6 4-5-4-5 4z"/><path d="M23 18h18M23 25h12"/><path d="M24 38l5 5 11-11"/></g>
 </svg>

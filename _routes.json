@@ -5,6 +5,8 @@
   ],
   "exclude": [
     "/",
+    "/404.html",
+    "/404",
     "/assets",
     "/assets/*",
     "/beta",
@@ -43,13 +45,13 @@
     "/sitemap.xml",
     "/terms.html",
     "/terms",
-    "/waitlist.html",
-    "/waitlist",
     "/o",
     "/o/*",
     "/product",
     "/product.html",
     "/furjejkwnfuh737-x3-shift26",
-    "/furjejkwnfuh737-x3-shift26/*"
+    "/furjejkwnfuh737-x3-shift26/*",
+    "/waitlist",
+    "/waitlist.html"
   ]
 }

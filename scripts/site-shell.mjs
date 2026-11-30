@@ -15,13 +15,14 @@
  *   - Nothing from another site: fonts, scripts, styles and pictures are all served from relynked.com.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 export const SITE = "https://relynked.com";
 /** The main button everywhere (founder, 30 Nov 2026): the beta, not the waitlist. */
 export const BETA = "/beta";
 export const BETA_LABEL = "Join the beta";
-/** The app, where an owner signs in. */
-export const SIGN_IN = "https://app.relynked.com";
+/** Where an owner or tester signs in (coordinator, 30 Nov 2026: app.relynked.com is being retired). */
+export const SIGN_IN = "https://beta.relynked.com";
 /** Bump after changing site.css or site.js, so phones do not keep the old file. */
 export const V = "20261130w";
 export const OG = "/assets/og/relynked.png";
@@ -275,12 +276,47 @@ export function ctaBand(h = "Run your business from one app.", p = "Relynked is 
 }
 
 /**
- * A screenshot in a phone frame. A real screen when the file exists; until then a clearly marked placeholder
- * picture with the same name (README.md, "Pictures to replace", lists them), so the founder's file drops
- * in by replacing it.
+ * THE PHONE FRAME, one component for the whole site (founder, 30 Nov 2026: Apple style). A modern iPhone shape
+ * drawn in CSS: thin even bezel, large rounded corners, a pill at the top for the island, side buttons, and an
+ * iOS style status bar (time; signal, wifi, battery). No Apple logo or trademark, and none of Apple's own frame
+ * images. The screen is 390 x 844 points, a 6.1 inch iPhone: the status bar takes the top 47, so each screenshot
+ * is the 390 x 797 an app really gets under it (assets/shots/*.webp, 600 x 1226). Swap the frame here and in
+ * the .phone rules of site.css, nowhere else.
  */
+const STATUS_ICONS = '<svg class="sb-i" viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="4.6" y="5.8" width="3" height="6.2" rx=".8"/><rect x="9.2" y="3.4" width="3" height="8.6" rx=".8"/><rect x="13.8" y="1" width="3" height="11" rx=".8"/><path d="M29.5 3.2a8.4 8.4 0 0 1 11 0l-1.3 1.4a6.5 6.5 0 0 0-8.4 0zM31.7 5.6a5.3 5.3 0 0 1 6.6 0L37 7a3.4 3.4 0 0 0-4 0zM35 11.2l-1.8-2a2.4 2.4 0 0 1 3.6 0z"/><rect x="45.5" y=".8" width="19" height="10.4" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="47.2" y="2.5" width="13.6" height="7" rx="1.6"/><path d="M66 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" opacity=".45"/></svg>';
+/** The status bar takes the colour of the top of each screen, as iOS does; light text on a dark top. */
+const SHOT_TOP = {
+  "whatsapp-chat": "#F6F6F6", "needs-you": "#F5F5F5", "order-payment": "#F5F5F5", "ask-remy": "#F5F5F5",
+  money: "#F5F8F7", bookings: "#F5F8F7", staff: "#F5F8F7", "shop-page": ["#245C39", "#FFFFFF"],
+};
 export function phone(shot, alt, { eager = false, cls = "" } = {}) {
-  return `<figure class="phone${cls ? " " + cls : ""}"><img src="/assets/shots/${shot}.webp" width="390" height="844" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></figure>`;
+  const top = [].concat(SHOT_TOP[shot] ?? "#FFFFFF");
+  return `<figure class="phone${cls ? " " + cls : ""}" style="--sb-bg:${top[0]};--sb-ink:${top[1] ?? "#000000"}"><span class="pb pb-a"></span><span class="pb pb-u"></span><span class="pb pb-d"></span><span class="pb pb-p"></span><div class="scr"><div class="sb" aria-hidden="true"><span class="sb-t">10:24</span><span class="isl"></span>${STATUS_ICONS}</div><img src="/assets/shots/${shot}.webp" width="390" height="797" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"><span class="hi" aria-hidden="true"></span></div></figure>`;
+}
+
+/**
+ * A drawing from assets/doodles or assets/needs, put into the page itself at build time (founder, 30 Nov 2026), so
+ * CSS colours it: the line from --doodle-ink and the highlight patch from --doodle-mark, through the file's
+ * <g class="ink"> and <g class="mark"> (site.css). An <img> could not be recoloured. Comments, the XML line and the
+ * root's own size go; ids are made unique per drawing so two drawings on one page never share one. After replacing
+ * a drawing, run build-site.mjs and build-industries.mjs again.
+ */
+const SITE_ROOT = fileURLToPath(new URL("..", import.meta.url));
+const svgCache = new Map();
+export function drawing(rel, { cls = "", size = 48, style = "", label = "" } = {}) {
+  if (!svgCache.has(rel)) {
+    let t = readFileSync(SITE_ROOT + rel, "utf8")
+      .replace(/<\?xml[\s\S]*?\?>/g, "").replace(/<!DOCTYPE[\s\S]*?>/gi, "").replace(/<!--[\s\S]*?-->/g, "").trim();
+    const key = rel.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    t = t.replace(/\bid="([^"]+)"/g, `id="${key}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#${key}-$1)`).replace(/href="#([^"]+)"/g, `href="#${key}-$1"`);
+    if (t.length > 12000) console.warn(`! ${rel} is ${Math.round(t.length / 1024)} KB inlined on every page that shows it; simplify the paths if pages get slow.`);
+    svgCache.set(rel, t);
+  }
+  const root = svgCache.get(rel).match(/^<svg\b[^>]*>/);
+  if (!root) throw new Error(`${rel} does not start with <svg>`);
+  const keep = root[0].replace(/\s(width|height|class|style|aria-hidden|role|focusable)="[^"]*"/g, "").replace(/>$/, "");
+  const a11y = label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true" focusable="false"';
+  return `${keep} class="${cls}" width="${size}" height="${size}"${style ? ` style="${style}"` : ""}${a11y}>` + svgCache.get(rel).slice(root[0].length).replace(/\s+/g, " ").trim();
 }
 
 /** Writes a file only when it changed, and refuses an em or en dash anywhere in it. */

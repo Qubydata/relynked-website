@@ -19,7 +19,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, unlinkSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARROW, BETA, BETA_LABEL, NEEDS, PLAN_OFFERS, SITE, TICK, ctaBand, esc, needPath, page, phone, writeIfChanged } from './site-shell.mjs';
+import { ARROW, BETA, BETA_LABEL, NEEDS, PLAN_OFFERS, SITE, TICK, ctaBand, drawing, esc, needPath, page, phone, writeIfChanged } from './site-shell.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://relynked-api-production.up.railway.app/business-types';
@@ -314,7 +314,7 @@ ${siblings.map(s => `      <li><a href="${s.path}">${esc(cap(s.plural))}<span>${
   <div class="wrap">
     <div class="sec-head" data-rise><h2>What ${esc(t.plural)} <span class="hl">need most.</span></h2></div>
     <ul class="tiles">
-${needs.map(n => `      <li data-rise><a class="tile" href="${needPath(n)}"><img class="ic" src="/assets/needs/${n.id}.svg" width="48" height="48" alt="" loading="lazy"><h3>${esc(n.title)}</h3><p>${esc(n.line)}</p><span class="go">See how ${ARROW}</span></a></li>`).join('\n')}
+${needs.map(n => `      <li data-rise><a class="tile" href="${needPath(n)}">${drawing(`assets/needs/${n.id}.svg`, { cls: 'ic dw' })}<h3>${esc(n.title)}</h3><p>${esc(n.line)}</p><span class="go">See how ${ARROW}</span></a></li>`).join('\n')}
     </ul>
     <div data-rise style="max-width:820px;margin-top:40px">
       <h3>For your ${esc(t.singular)}</h3>

@@ -10,6 +10,11 @@
 /furjejkwnfuh737-x3-shift26 / 301
 /furjejkwnfuh737-x3-shift26/* / 301
 
+# The waitlist page is gone (coordinator, 30 Nov 2026): the beta replaced it. beta.relynked.com is the sign in for
+# invited testers, not a public form, so the waitlist goes to the beta form on this site.
+/waitlist /beta 301
+/waitlist.html /beta 301
+
 # The business list lives on the Relynked overview.
 /industries /relynked#who-its-for 301
 /industries/ /relynked#who-its-for 301
