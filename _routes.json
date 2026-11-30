@@ -18,9 +18,9 @@
     "/dashboard",
     "/data-deletion.html",
     "/data-deletion",
+    "/faq.html",
+    "/faq",
     "/favicon.ico",
-    "/furjejkwnfuh737-x3-shift26",
-    "/furjejkwnfuh737-x3-shift26/*",
     "/how-it-works.html",
     "/how-it-works",
     "/index.html",
@@ -33,10 +33,11 @@
     "/pricing",
     "/privacy.html",
     "/privacy",
-    "/product.html",
-    "/product",
     "/refund-policy.html",
     "/refund-policy",
+    "/relynked",
+    "/relynked/*",
+    "/relynked.html",
     "/robots.txt",
     "/site.webmanifest",
     "/sitemap.xml",
@@ -45,6 +46,11 @@
     "/waitlist.html",
     "/waitlist",
     "/o",
-    "/o/*"
+    "/o/*",
+    "/product",
+    "/product.html",
+    "/furjejkwnfuh737-x3-shift26",
+    "/furjejkwnfuh737-x3-shift26/*",
+    "/industries/shoe-store"
   ]
 }

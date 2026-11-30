@@ -7,7 +7,7 @@
  * nothing else of the visitor's; a GET to join is refused; another site's Origin is refused; place passes only a code
  * of the right shape and answers 404 itself for anything else; /waitlist stays a page of the site and is never a shop
  * name; the page has the fields asked for, the honeypot, the consent version the API knows, at most two buttons a
- * screen, and no em or en dash anywhere in what was added; the home page's button changes only when the list is open.
+ * screen, and no em or en dash anywhere in what was added; the home page's main button is Join the beta (30 Nov 2026).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -99,7 +99,7 @@ ok(!/offer/i.test(page) && !/offer/i.test(js), "no early offer anywhere (founder
 ok(page.includes("We'll be in touch.") && !/when it.s your turn/.test(page), "the place screen says We'll be in touch.");
 ok(!/letter-spacing:\.[1-9]|text-transform:uppercase/.test(read("assets/css/waitlist.css")), "no letter spaced eyebrow labels");
 ok(js.includes("Opening <em>soon.</em>"), "closed: the same hero with Opening soon.");
-const added = [page, js, read("assets/css/waitlist.css"), read("assets/js/waitlist-cta.js"), read("functions/api/waitlist/join.js"), read("functions/api/waitlist/status.js"), read("functions/api/waitlist/place.js")].join("\n");
+const added = [page, js, read("assets/css/waitlist.css"), read("functions/api/waitlist/join.js"), read("functions/api/waitlist/status.js"), read("functions/api/waitlist/place.js")].join("\n");
 ok(!/[\u2013\u2014]/.test(added), "no em or en dash in anything added");
 // THE CONSENT WORDING, word for word as the API keeps it with its version (relynked server/api src/routes/waitlist.ts
 // CONSENT_TEXT). A change to the page's words needs a new version on both sides.
@@ -115,8 +115,9 @@ ok(privacy.includes('id="waitlist"') && /To be removed, reply to our email or me
 ok(/remove your name, number, email and business details from the list, and keep only what the law requires/.test(privacy) && !/we delete your details/.test(privacy), "removal is described as it is done, not as a deletion");
 ok(privacy.includes("12 months after the waitlist closes, or until you ask to be removed, whichever is sooner"), "the waitlist has an end date");
 const home = read("index.html");
-ok((home.match(/data-waitlist-cta/g) || []).length === 2 && home.includes("/assets/js/waitlist-cta.js"), "both home heroes carry the button that becomes Join the waitlist");
-ok(read("assets/js/waitlist-cta.js").includes("j.open !== true"), "and it changes only when the list is open");
+// The site's main button is Join the beta, not the waitlist (founder, 30 Nov 2026): the home page no longer
+// carries the button that turned into Join the waitlist, and the waitlist page itself stays as it is.
+ok(!home.includes("data-waitlist-cta") && !home.includes("waitlist-cta.js") && home.includes('href="/beta">Join the beta'), "the home page's main button is Join the beta, and nothing on it turns into the waitlist");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

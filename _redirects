@@ -1,4 +1,16 @@
-# The business list moved to Products (founder, 2026-09-24).
-/industries /product#who-its-for 301
-/industries/ /product#who-its-for 301
+# Redirects for pages that moved or were dropped. Each source path here is also kept static in _routes.json
+# (scripts/build-shop-routes.mjs reads this file), so a redirect never reaches the shop pages function.
+
+# White redesign (founder, 30 Nov 2026): the Products page became the Relynked overview. Its old anchors
+# (#remy, #payments, #stock, #staff, #floor, #who-its-for, #what-it-does) are kept on the new page.
+/product /relynked 301
+/product.html /relynked 301
+
+# The unlisted Shift mock-up was taken down (founder, 30 Nov 2026).
+/furjejkwnfuh737-x3-shift26 / 301
+/furjejkwnfuh737-x3-shift26/* / 301
+
+# The business list lives on the Relynked overview.
+/industries /relynked#who-its-for 301
+/industries/ /relynked#who-its-for 301
 /industries/shoe-store /industries/shoes-and-bags 301

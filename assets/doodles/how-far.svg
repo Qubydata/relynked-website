@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#111412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<!-- PLACEHOLDER (how-far). Replace with the founder's drawing: same file name, any square viewBox, thin black line, no fill. -->
+<path d="M9 12h46a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H30l-10 9v-9H9a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z"/>
+<text x="32" y="31" text-anchor="middle" font-family="Comic Sans MS, Chalkboard SE, Segoe Print, cursive, sans-serif" font-size="12" font-weight="600" fill="#111412" stroke="none">how far?</text>
+</svg>

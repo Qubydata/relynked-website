@@ -38,6 +38,20 @@ export function shopRoutes(dir = root) {
   }
   // The order link's page is copied in at publish time (Remy repo, npm run build:order).
   for (const r of ["/o", "/o/*"]) if (!exclude.includes(r)) exclude.push(r);
+  // A page that moved or was dropped (_redirects) stays with the site, so its redirect is served and the
+  // address is never asked of the shop pages (white redesign, 30 Nov 2026).
+  let redirects = "";
+  try {
+    redirects = readFileSync(join(dir, "_redirects"), "utf8");
+  } catch {
+    redirects = "";
+  }
+  for (const line of redirects.split("\n")) {
+    const from = line.trim().split(/\s+/)[0];
+    if (!from || from.startsWith("#") || !from.startsWith("/")) continue;
+    const rule = from.length > 1 ? from.replace(/\/$/, "") : from;
+    if (!exclude.includes(rule)) exclude.push(rule);
+  }
   return { version: 1, include: ["/*"], exclude };
 }
 
