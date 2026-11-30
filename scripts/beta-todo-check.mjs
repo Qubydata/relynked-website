@@ -83,5 +83,6 @@ ok(/Use your phone number instead/.test(js) && /Open with my number/.test(js) &&
 // The app handoff (0635): the code and state only after the #, the state checked against this tab's, the hosts fixed.
 ok(/\^#h=\(\[A-Za-z0-9_-\]\{43\}\)&state=/.test(js) && /takeSavedState\(\)/.test(js) && /saved === state/.test(js) && /This did not start on this phone/.test(js), "the handoff: code and state after the #; the state must match what this tab saved, another state opens nothing");
 ok(/beta: "https:\/\/beta\.relynked\.com", app: "https:\/\/app\.relynked\.com"/.test(js) && /\/todo-handoff\?state=/.test(js) && /crypto\.getRandomValues/.test(js), "the handoff goes only to beta.relynked.com or app.relynked.com, with a random state");
+ok(/This opens " \+ who \+ " list/.test(js) && /var fresh = r\.json\.token;/.test(js) && /label: "Cancel"/.test(js), "the app's own handoff names whose list it opens and keeps the phone's old token until the tester confirms (review of #394, finding 3)");
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

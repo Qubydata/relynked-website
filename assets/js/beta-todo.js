@@ -136,9 +136,30 @@
       sub.textContent = "Not opened";
       return stateCard("This did not start on this phone", ["For your safety, we did not open a list. Please start again from this page."], { label: "Use your phone number instead", on: numberFlow, more: appOptions() });
     }
-    // Opened from the app's own "My tester to-do list" (it made the state): ask before opening.
+    // Opened from the app's own "My tester to-do list" (it made the state, so this tab cannot match it). Security review
+    // of #394, finding 3: the code is traded, but the new token is NOT kept yet: the card names whose list it opens,
+    // and the list this phone already had stays until the tester taps to confirm. Cancel keeps the old one.
     sub.textContent = "From your Relynked app";
-    stateCard("Open your to-do list?", ["You came here from your Relynked app. Tap below to open your tester to-do list on this phone."], { label: "Open my to-do list", on: function () { exchangeHandoff(code, state); } });
+    main.textContent = "";
+    for (var i = 0; i < 2; i++) main.appendChild(el("div", "skel"));
+    post("handoff/exchange", { code: code, state: state }).then(function (r) {
+      if (!(r.status === 200 && r.json.ok && r.json.token)) return handoffFailed();
+      var fresh = r.json.token;
+      return post("me", { token: fresh }).then(function (m) {
+        if (!(m.status === 200 && m.json.ok)) return handoffFailed();
+        var who = m.json.firstName ? m.json.firstName + "'s" : "a tester's";
+        stateCard("This opens " + who + " list", ["You came here from a Relynked app. Open it only if it is your own list."], {
+          label: "Open this list",
+          on: function () {
+            if (store.get("t") !== fresh) store.del("view");
+            token = fresh;
+            store.set("t", fresh);
+            render(m.json, false);
+          },
+          more: [{ label: "Cancel", on: function () { if (token) load(); else noLink(); } }]
+        });
+      });
+    }, function () { offline(false); });
   }
 
   /* ── Open with my number (0635): the number, a code on WhatsApp, the list. The server answers the same for every
