@@ -216,6 +216,56 @@ a.tile:hover{border-color:var(--ink-3);box-shadow:0 10px 26px rgba(17,20,18,.07)
 .tile-alt .brand{font-family:var(--d);font-weight:800;font-size:1.5rem;letter-spacing:-.03em}
 a.tile-alt:hover{border-color:var(--ink-3)}
 
+/* ---------------------------------------------------------------- the needs, as a bento (home) */
+.bento-head{position:relative}
+.bh-squiggle{display:block;width:120px;height:120px;margin:-34px 0 -40px -6px}
+.bento{list-style:none;display:grid;gap:30px 18px;grid-template-columns:1fr;margin-top:34px}
+.bt>a{position:relative;display:flex;flex-direction:column;gap:8px;height:100%;padding:58px 22px 22px;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
+.bt>a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.bt h3{font-size:1.14rem}
+.bt p{color:var(--ink-2);font-size:.96rem;line-height:1.5}
+.bt .go{margin-top:auto;padding-top:6px;color:var(--forest);font-size:.95rem}
+.bt-ic{position:absolute;top:-26px;left:16px;width:76px;height:auto;transform:rotate(-6deg)}
+.bt:nth-child(even) .bt-ic{transform:rotate(5deg)}
+/* R1: the big tile with two real chat lines. */
+.bt-chat{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--soft);font-size:.86rem;line-height:1.4}
+.bt-chat .b{max-width:85%;padding:8px 11px;border-radius:12px;box-shadow:0 1px 1px rgba(17,20,18,.06)}
+.bt-chat .out{align-self:flex-end;background:#D9FDD3;border-top-right-radius:3px}
+.bt-chat .in{align-self:flex-start;background:#fff;border-top-left-radius:3px}
+/* R2: tall, with a crop of the real shop page. */
+.bt-shot{margin:10px 0 4px;height:190px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.bt-shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+/* The rhythm: one tile on a lime tint, Vettar on near black. */
+.bt-lime>a{background:color-mix(in srgb,var(--lime) 32%,#fff);border-color:transparent}
+.bt-lime{--doodle-mark:#fff}
+.bt-dark>a{background:#111412;border-color:#111412;color:#fff;padding-top:26px}
+.bt-dark h3{color:#fff}
+.bt-dark p{color:rgba(255,255,255,.74)}
+.bt-dark .go{color:var(--lime)}
+.bt-dark .brand{font-family:var(--d);font-weight:800;font-size:1.6rem;letter-spacing:-.03em;color:#fff}
+@media (min-width:600px){
+  .bento{grid-template-columns:1fr 1fr;grid-template-areas:"r1 r1" "r2 r3" "r2 r4" "r5 r6" "r7 vt"}
+  .bt-r1{grid-area:r1}.bt-r2{grid-area:r2}.bt-r3{grid-area:r3}.bt-r4{grid-area:r4}.bt-r5{grid-area:r5}.bt-r6{grid-area:r6}.bt-r7{grid-area:r7}.bt-vt{grid-area:vt}
+  .bt-shot{height:auto;flex:1;min-height:200px}
+}
+@media (min-width:1000px){
+  .bento{grid-template-columns:repeat(4,1fr);grid-template-areas:"r1 r1 r2 r3" "r1 r1 r2 r4" "r5 r6 r7 vt";gap:40px 20px;margin-top:44px}
+  .bt>a{padding:64px 24px 24px}
+  .bt-ic{width:92px;top:-34px}
+  .bt-r1>a{padding:70px 32px 30px}
+  .bt-r1 h3{font-size:1.6rem;max-width:18ch}
+  .bt-r1 p{font-size:1.05rem;max-width:46ch}
+  .bt-r1 .bt-ic{width:110px;top:-42px}
+  .bt-chat{font-size:.95rem;max-width:440px}
+  .bt-dark>a{padding-top:30px}
+  .bt-r1 .bt-chat{flex:1;justify-content:flex-end;max-width:none}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .bt>a:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 14px 30px rgba(17,20,18,.09);border-color:var(--ink-3)}
+  .bt:nth-child(even)>a:hover{transform:translateY(-4px) rotate(.4deg)}
+  .bt-dark>a:hover{border-color:#111412}
+}
+
 /* ---------------------------------------------------------------- bands: one idea, one screen */
 .band{display:grid;gap:36px;align-items:center}
 .band-shot{display:grid;place-items:center;background:var(--soft);border-radius:28px;padding:36px 16px}

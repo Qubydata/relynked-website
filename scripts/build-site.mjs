@@ -136,6 +136,50 @@ function vettarTile() {
       </a></li>`;
 }
 
+/**
+ * THE NEEDS ON THE HOME PAGE, as a bento (founder, 30 Nov 2026: "too generic" as a 4 by 2 grid). R1 is the big tile with
+ * two real chat lines (Remy's wording from layout.ts menuText, voice.ts greeting, honorific.ts ma); R2 is tall with a
+ * crop of the real shop page; the rest are small. Big hand drawn icons (assets/needs/rN.svg, inlined, so a new file
+ * needs only a rebuild) sit over the top edge of each card. R3 is on a lime tint and Vettar on near black, for rhythm.
+ */
+function needBento() {
+  const n = Object.fromEntries(NEEDS.map((x) => [x.id, x]));
+  const icon = (id) => drawing(`assets/needs/${id}.svg`, { cls: "dw bt-ic", size: 84 });
+  const tile = (id, extra = "", inner = "") => `      <li class="bt bt-${id}${extra}" data-rise><a href="${needPath(n[id])}">
+        ${icon(id)}
+        <h3>${esc(n[id].title)}</h3>
+        <p>${esc(n[id].line)}</p>${inner}
+        <span class="go">See how ${ARROW}</span>
+      </a></li>`;
+  const chat = `
+        <div class="bt-chat" aria-hidden="true">
+          <span class="b out">Good afternoon. How much is your asun?</span>
+          <span class="b in">Good afternoon ma \u{1F64F}\u{1F3FD} See what we have:<br><b>Grills</b><br>- Asun: \u20A64,000 (plate)</span>
+          <span class="b out">2 plates please</span>
+          <span class="b in">Just to confirm, you're getting:<br>- 2 plates of Asun: \u20A68,000<br><b>Total: \u20A68,000</b><br><br>Should I place it now?</span>
+        </div>`;
+  const shop = `
+        <div class="bt-shot" aria-hidden="true"><img src="/assets/shots/shop-page.webp" width="390" height="797" alt="" loading="lazy" decoding="async"></div>`;
+  const logo = existsSync(join(ROOT, "assets/vettar/logo.svg"))
+    ? '<img class="vlogo" src="/assets/vettar/logo.svg" height="32" alt="Vettar">'
+    : '<span class="brand">Vettar</span>';
+  return `<ul class="bento">
+${tile("r1", "", chat)}
+${tile("r2", "", shop)}
+${tile("r3", " bt-lime")}
+${tile("r4")}
+${tile("r5")}
+${tile("r6")}
+${tile("r7")}
+      <li class="bt bt-vt bt-dark" data-rise><a href="/contact">
+        ${logo}
+        <h3>Run a construction or professional firm?</h3>
+        <p>Vettar, from the team behind Relynked, is for site teams, approvals and project records.</p>
+        <span class="go">Talk to us ${ARROW}</span>
+      </a></li>
+    </ul>`;
+}
+
 const DOODLES = [
   // file, left %, top %, size px, seconds, delay, dx, dy, shown on phones. The phones are fanned, so the drawings sit
   // where no phone is: the band above, the gap between the two tops, the outer edges low down, and the band below.
@@ -183,11 +227,12 @@ function home() {
 
 <section class="sec" id="needs">
   <div class="wrap">
-    <div class="sec-head" data-rise>
+    <div class="sec-head bento-head" data-rise>
       <h2>What do you <span class="hl">need?</span></h2>
+      ${drawing("assets/doodles/squiggle.svg", { cls: "dw bh-squiggle", size: 120 })}
       <p class="lead">Start with the problem you have today. Each one is something Relynked does now, not a promise.</p>
     </div>
-    ${needTiles({ withVettar: true })}
+    ${needBento()}
   </div>
 </section>
 
