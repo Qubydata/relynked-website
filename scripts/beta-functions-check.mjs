@@ -125,7 +125,7 @@ const html = readFileSync(join(root, "beta.html"), "utf8");
 const js = readFileSync(join(root, "assets/js/beta.js"), "utf8");
 const css = readFileSync(join(root, "assets/css/beta.css"), "utf8");
 ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(html), "the page has no inline script (CSP: scripts from this site only)");
-ok(!/https?:\/\/(?!relynked\.com|fonts\.g|www\.instagram\.com)/.test(html.replace(/xmlns="[^"]+"/g, "")) && !/https?:\/\//.test(js), "no third party script or call");
+ok(!/https?:\/\/(?!relynked\.com|www\.instagram\.com)/.test(html.replace(/xmlns="[^"]+"/g, "")) && !/https?:\/\//.test(js), "no third party script or call");
 ok(!/[–—]/.test(html + js + css), "no em or en dash in the page, its script or its styles");
 // Onboarding only (founder, 17 Nov 2026): the testing partner recruits, trains and pays the testers. No quiz, no
 // marketing, no pay; one line sends pay, schedule and training questions to the partner.

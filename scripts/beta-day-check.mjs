@@ -6,7 +6,7 @@
  *
  * Holds: the three calls go to the API as POST with the proxy secret and the visitor's address, the token in the
  * body and never in an address; a GET is refused; nothing is ever kept (no-store); the two pages stay pages of the
- * site (_routes.json); no inline script, no third party call (Google Fonts only, as the rest of the site), no
+ * site (_routes.json); no inline script, no third party call (not even fonts: they are the site's own), no
  * dash; drawn as the app's Ask Remy screen; under 60 KB in all; the token
  * is read after the # and nothing is built from HTML strings.
  */
@@ -71,8 +71,8 @@ for (const [name, html] of Object.entries(pages)) {
   ok(html.includes(`data-page="${name}"`) && html.includes('src="/assets/js/beta-day.js') && html.includes('href="/assets/css/beta-day.css'), `${name}: the one script and the one stylesheet`);
   ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(html) && !/\son[a-z]+=/i.test(html), `${name}: no inline script (CSP: scripts from this site only)`);
   const third = html.match(/https?:\/\/[^"' )]+/g) || [];
-  ok(third.every((u) => u === "https://fonts.googleapis.com" || u === "https://fonts.gstatic.com" || u.startsWith("https://fonts.googleapis.com/css2?")), `${name}: no third party file but Google Fonts (the site's CSP allows only those)`, third.join(" "));
-  ok(html.indexOf('name="referrer" content="no-referrer"') < html.indexOf("fonts.googleapis"), `${name}: no referrer is set before the fonts are asked for`);
+  ok(third.length === 0, `${name}: no third party file at all, not even fonts (the site's CSP allows only this site)`, third.join(" "));
+  ok(html.includes('href="/assets/fonts/fonts.css') && html.includes('href="/assets/fonts/montserrat-latin.woff2" as="font"'), `${name}: Montserrat from this site (assets/fonts), never from Google (the check above: no outside address at all)`);
   ok(/<header class="asknav">[\s\S]*class="ro"[\s\S]*<\/header>/.test(html) && html.includes('class="thd dwp"') && html.includes('class="pillrow"'), `${name}: the app's Ask Remy screen: the head with the orb, the doodle wallpaper, the forest pill`);
   ok(html.includes('content="noindex,nofollow"') && html.includes('name="referrer" content="no-referrer"'), `${name}: never indexed, and no referrer leaves the page`);
   const doodle = readFileSync(join(root, "assets/beta/doodle.svg"));
