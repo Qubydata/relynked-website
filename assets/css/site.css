@@ -216,114 +216,36 @@ a.tile:hover{border-color:var(--ink-3);box-shadow:0 10px 26px rgba(17,20,18,.07)
 .tile-alt .brand{font-family:var(--d);font-weight:800;font-size:1.5rem;letter-spacing:-.03em}
 a.tile-alt:hover{border-color:var(--ink-3)}
 
-/* ---------------------------------------------------------------- the needs, as a bento (home) */
-.bento-head{position:relative}
-.bh-squiggle{display:block;width:120px;height:120px;margin:-34px 0 -40px -6px}
-.bento{list-style:none;display:grid;gap:30px 18px;grid-template-columns:1fr;margin-top:34px}
-.bt>a{position:relative;display:flex;flex-direction:column;gap:8px;height:100%;padding:58px 22px 22px;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--ink);text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
-.bt>a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.bt h3{font-size:1.14rem}
-.bt p{color:var(--ink-2);font-size:.96rem;line-height:1.5}
-.bt .go{margin-top:auto;padding-top:6px;color:var(--forest);font-size:.95rem}
-.bt-ic{position:absolute;top:-26px;left:16px;width:76px;height:auto;transform:rotate(-6deg)}
-.bt:nth-child(even) .bt-ic{transform:rotate(5deg)}
-/* R1: the big tile with two real chat lines. */
-.bt-chat{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--soft);font-size:.86rem;line-height:1.4}
-.bt-chat .b{max-width:85%;padding:8px 11px;border-radius:12px;box-shadow:0 1px 1px rgba(17,20,18,.06)}
-.bt-chat .out{align-self:flex-end;background:#D9FDD3;border-top-right-radius:3px}
-.bt-chat .in{align-self:flex-start;background:#fff;border-top-left-radius:3px}
-/* R2: tall, with a crop of the real shop page. */
-.bt-shot{margin:10px 0 4px;height:190px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
-.bt-shot img{width:100%;height:100%;object-fit:cover;object-position:top}
-/* The rhythm: one tile on a lime tint, Vettar on near black. */
-.bt-lime>a{background:color-mix(in srgb,var(--lime) 32%,#fff);border-color:transparent}
-.bt-lime{--doodle-mark:#fff}
-.bt-dark>a{background:#111412;border-color:#111412;color:#fff;padding-top:26px}
-.bt-dark h3{color:#fff}
-.bt-dark p{color:rgba(255,255,255,.74)}
-.bt-dark .go{color:var(--lime)}
-.bt-dark .brand{font-family:var(--d);font-weight:800;font-size:1.6rem;letter-spacing:-.03em;color:#fff}
+/* ---------------------------------------------------------------- the needs: a big numbered list on a forest band (home, overview) */
+.needs-band{background:var(--forest);color:#fff;padding:64px 0;--doodle-ink:#FFFFFF;--doodle-mark:var(--lime)}
+.needs-band h2{color:#fff}
+.needs-band .hl{background:linear-gradient(176deg,transparent 0 52%,rgba(198,244,50,.45) 52% 90%,transparent 90%)}
+.needs-band .lead{color:rgba(255,255,255,.84)}
+.nlist{list-style:none;padding:0;display:grid;grid-template-columns:1fr;column-gap:48px}
+.nrow{border-top:1px solid rgba(255,255,255,.18)}
+.nrow>a{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:18px 0;color:#fff;text-decoration:none;border-radius:14px}
+.nrow>a:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.nn{font-family:var(--d);font-weight:800;font-size:2.1rem;line-height:1;color:var(--lime);letter-spacing:-.04em;min-width:2.3ch}
+.nt{display:flex;flex-direction:column;gap:6px}
+.nh{font-family:var(--d);font-weight:800;font-size:1.08rem;line-height:1.25;letter-spacing:-.015em}
+.np{display:none;color:rgba(255,255,255,.84);font-size:.95rem;line-height:1.55}
+.nt .go{color:var(--lime);font-size:.92rem}
+.nr-ic{width:60px;height:auto}
+/* The doodle's white line where it crosses its lime patch: a thin forest edge round the line keeps it crisp. */
+.needs-band .dw .ink{paint-order:stroke;stroke:var(--forest);stroke-width:3px;stroke-linejoin:round}
+.nrow-vt{grid-column:1/-1}
+.nrow-vt>a{grid-template-columns:auto 1fr}
 @media (min-width:600px){
-  .bento{grid-template-columns:1fr 1fr;grid-template-areas:"r1 r1" "r2 r3" "r2 r4" "r5 r6" "r7 vt"}
-  .bt-r1{grid-area:r1}.bt-r2{grid-area:r2}.bt-r3{grid-area:r3}.bt-r4{grid-area:r4}.bt-r5{grid-area:r5}.bt-r6{grid-area:r6}.bt-r7{grid-area:r7}.bt-vt{grid-area:vt}
-  .bt-shot{height:auto;flex:1;min-height:200px}
+  .nrow>a{align-items:start;gap:16px;padding:22px 0}
+  .nn{font-size:3.2rem}
+  .nh{font-size:1.18rem}
+  .np{display:block}
+  .nr-ic{width:84px}
 }
-@media (min-width:1000px){
-  .bento{grid-template-columns:repeat(4,1fr);grid-template-areas:"r1 r1 r2 r3" "r1 r1 r2 r4" "r5 r6 r7 vt";gap:40px 20px;margin-top:44px}
-  .bt>a{padding:64px 24px 24px}
-  .bt-ic{width:92px;top:-34px}
-  .bt-r1>a{padding:70px 32px 30px}
-  .bt-r1 h3{font-size:1.6rem;max-width:18ch}
-  .bt-r1 p{font-size:1.05rem;max-width:46ch}
-  .bt-r1 .bt-ic{width:110px;top:-42px}
-  .bt-chat{font-size:.95rem;max-width:440px}
-  .bt-dark>a{padding-top:30px}
-  .bt-r1 .bt-chat{flex:1;justify-content:flex-end;max-width:none}
-}
+@media (min-width:1000px){.needs-band{padding:104px 0}.nlist{grid-template-columns:1fr 1fr}}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .bt>a:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 14px 30px rgba(17,20,18,.09);border-color:var(--ink-3)}
-  .bt:nth-child(even)>a:hover{transform:translateY(-4px) rotate(.4deg)}
-  .bt-dark>a:hover{border-color:#111412}
-}
-
-/* ---------------------------------------------------------------- the needs: four options (preview pages /options/needs-a..d) */
-.opt-bar{background:var(--soft);border-bottom:1px solid var(--line);font-size:.88rem;color:var(--ink-2);padding:10px 0}
-.opt-bar a,.opt-bar b{display:inline-block;margin:0 4px;padding:2px 9px;border-radius:999px}
-.opt-bar b{background:var(--ink);color:#fff}
-.og{list-style:none;display:grid;gap:14px;grid-template-columns:1fr}
-@media (min-width:600px){.og3{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1000px){.og3{grid-template-columns:repeat(3,1fr);gap:16px}}
-.oc>a,.oc>div{position:relative;display:flex;flex-direction:column;gap:10px;height:100%;padding:26px 24px 24px;border-radius:22px;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s}
-.oc h3{font-size:1.18rem;line-height:1.25}
-.oc p{font-size:.96rem;line-height:1.55}
-.oc .go{margin-top:auto;padding-top:8px;font-size:.96rem}
-.oc-ic{width:72px;height:auto;margin:-6px 0 4px -6px}
-.oc .brand{font-family:var(--d);font-weight:800;font-size:1.6rem;letter-spacing:-.03em}
-.oc>a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-/* Dark tiles: white text (contrast 12:1 or more on forest and black), lime accents (9:1 or more), the doodles' line white and
-   their highlight lime. */
-.oc-forest>a{background:var(--forest);color:#fff}
-.oc-black>a{background:#111412;color:#fff}
-.oc-forest,.oc-black{--doodle-ink:#FFFFFF;--doodle-mark:var(--lime)}
-.oc-forest h3,.oc-black h3{color:#fff}
-.oc-forest p,.oc-black p{color:rgba(255,255,255,.84)}
-.oc-forest .go,.oc-black .go{color:var(--lime)}
-/* Lime tiles: near black text and line, the highlight white. */
-.oc-lime>a{background:var(--lime);color:#0B0C0D}
-.oc-lime{--doodle-ink:#0B0C0D;--doodle-mark:#FFFFFF}
-.oc-lime h3,.oc-lime .go{color:#0B0C0D}
-.oc-lime p{color:rgba(11,12,13,.8)}
-.oc-lime>a:focus-visible{outline-color:var(--forest)}
-.oc-join h3{font-size:1.5rem}
-.oc-join .go{font-size:1.05rem;font-weight:800}
-.oc-title>div{padding:6px 4px 10px}
-.oc-title h2{font-size:clamp(1.85rem,4vw,2.6rem)}
-.oc-title .lead{margin-top:12px;font-size:1.02rem}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .oc>a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(17,20,18,.16)}
-}
-/* D: the big numbered list on a forest band. */
-.opt-d{background:var(--forest);color:#fff;padding:64px 0;--doodle-ink:#FFFFFF;--doodle-mark:var(--lime)}
-.opt-d h2{color:#fff}
-.opt-d .hl{background:linear-gradient(176deg,transparent 0 52%,rgba(198,244,50,.45) 52% 90%,transparent 90%)}
-.opt-d .lead{color:rgba(255,255,255,.84)}
-.ol2{list-style:none;padding:0;display:grid;grid-template-columns:1fr;column-gap:48px}
-@media (min-width:1000px){.opt-d{padding:104px 0}.ol2{grid-template-columns:1fr 1fr}}
-.orow{border-top:1px solid rgba(255,255,255,.18)}
-.orow>a{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start;padding:22px 0;color:#fff;text-decoration:none;border-radius:14px}
-.orow>a:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
-.orow .on{font-family:var(--d);font-weight:800;font-size:2.4rem;line-height:1;color:var(--lime);letter-spacing:-.04em;min-width:2.4ch}
-.orow .ot{display:flex;flex-direction:column;gap:6px}
-.orow .oh{font-family:var(--d);font-weight:800;font-size:1.18rem;line-height:1.25;letter-spacing:-.015em}
-.orow .op{color:rgba(255,255,255,.84);font-size:.95rem;line-height:1.55}
-.orow .go{color:var(--lime);font-size:.95rem;margin-top:4px}
-.or-ic{width:64px;height:auto}
-@media (min-width:600px){.orow .on{font-size:3.2rem}.or-ic{width:84px}}
-.orow-vt{grid-column:1/-1}
-.orow-vt>a{grid-template-columns:auto 1fr}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .orow>a{transition:background .25s}
-  .orow>a:hover{background:rgba(255,255,255,.05)}
+  .nrow>a{transition:background .25s}
+  .nrow>a:hover{background:rgba(255,255,255,.05)}
 }
 
 /* ---------------------------------------------------------------- bands: one idea, one screen */

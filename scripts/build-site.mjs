@@ -108,76 +108,39 @@ const APP_LD = (url, description) => ({
 });
 
 // ---------------------------------------------------------------- shared blocks
-function needTiles({ withVettar = false, ids = false } = {}) {
-  const tiles = NEEDS.map((n, i) => `      <li${ids ? ` id="${n.id}"` : ""} data-rise>${ids ? n.old.map((o) => `<span id="${o}"></span>`).join("") : ""}<a class="tile" href="${needPath(n)}">
-        ${drawing(`assets/needs/${n.id}.svg`, { cls: "ic dw" })}
-        <h3>${esc(n.title)}</h3>
-        <p>${esc(n.line)}</p>
-        <span class="go">See how ${ARROW}</span>
-      </a></li>`);
-  if (withVettar) tiles.push(vettarTile());
-  return `<ul class="tiles">\n${tiles.join("\n")}\n    </ul>`;
-}
-
 /**
- * Vettar: one tile only until its status is confirmed (founder, 30 Nov 2026). Text only and neutral. When the
- * Vettar brand kit lands (branch vettar-brand-kit, assets/vettar/), drop its logo in as assets/vettar/logo.svg and
- * this tile shows it in place of the word; its colours go in the .tile-vettar rule in site.css.
+ * THE NEEDS AS A BIG NUMBERED LIST ON A FOREST BAND (founder's pick, option D, 30 Nov 2026): 01 to 07 in two columns, the
+ * doodle on the right of each row, Vettar closing as 08. On a phone each row is the number, the heading, the doodle and
+ * "See how"; the summary shows from 600px. Every row is one link to its need page. `ids` keeps the old Products anchors
+ * (#remy, #payments ...) on the overview, where /product now lands.
  */
-function vettarTile() {
-  const logo = existsSync(join(ROOT, "assets/vettar/logo.svg"))
-    ? '<img class="vlogo" src="/assets/vettar/logo.svg" height="32" alt="Vettar">'
-    : '<span class="brand">Vettar</span>';
-  return `      <li data-rise><a class="tile tile-alt tile-vettar" href="/contact">
-        ${logo}
-        <h3>Run a construction or professional firm?</h3>
-        <p>Vettar, from the team behind Relynked, is for site teams, approvals and project records.</p>
-        <span class="go">Talk to us ${ARROW}</span>
-      </a></li>`;
-}
-
 /**
- * THE NEEDS ON THE HOME PAGE, as a bento (founder, 30 Nov 2026: "too generic" as a 4 by 2 grid). R1 is the big tile with
- * two real chat lines (Remy's wording from layout.ts menuText, voice.ts greeting, honorific.ts ma); R2 is tall with a
- * crop of the real shop page; the rest are small. Big hand drawn icons (assets/needs/rN.svg, inlined, so a new file
- * needs only a rebuild) sit over the top edge of each card. R3 is on a lime tint and Vettar on near black, for rhythm.
+ * Vettar: one row only until its status is confirmed (founder, 30 Nov 2026). Text only; when the Vettar brand kit lands
+ * (branch vettar-brand-kit, assets/vettar/), its logo at assets/vettar/logo.svg shows above the row's heading.
  */
-function needBento() {
-  const n = Object.fromEntries(NEEDS.map((x) => [x.id, x]));
-  const icon = (id) => drawing(`assets/needs/${id}.svg`, { cls: "dw bt-ic", size: 84 });
-  const tile = (id, extra = "", inner = "") => `      <li class="bt bt-${id}${extra}" data-rise><a href="${needPath(n[id])}">
-        ${icon(id)}
-        <h3>${esc(n[id].title)}</h3>
-        <p>${esc(n[id].line)}</p>${inner}
-        <span class="go">See how ${ARROW}</span>
-      </a></li>`;
-  const chat = `
-        <div class="bt-chat" aria-hidden="true">
-          <span class="b out">Good afternoon. How much is your asun?</span>
-          <span class="b in">Good afternoon ma \u{1F64F}\u{1F3FD} See what we have:<br><b>Grills</b><br>- Asun: \u20A64,000 (plate)</span>
-          <span class="b out">2 plates please</span>
-          <span class="b in">Just to confirm, you're getting:<br>- 2 plates of Asun: \u20A68,000<br><b>Total: \u20A68,000</b><br><br>Should I place it now?</span>
-        </div>`;
-  const shop = `
-        <div class="bt-shot" aria-hidden="true"><img src="/assets/shots/shop-page.webp" width="390" height="797" alt="" loading="lazy" decoding="async"></div>`;
-  const logo = existsSync(join(ROOT, "assets/vettar/logo.svg"))
-    ? '<img class="vlogo" src="/assets/vettar/logo.svg" height="32" alt="Vettar">'
-    : '<span class="brand">Vettar</span>';
-  return `<ul class="bento">
-${tile("r1", "", chat)}
-${tile("r2", "", shop)}
-${tile("r3", " bt-lime")}
-${tile("r4")}
-${tile("r5")}
-${tile("r6")}
-${tile("r7")}
-      <li class="bt bt-vt bt-dark" data-rise><a href="/contact">
-        ${logo}
-        <h3>Run a construction or professional firm?</h3>
-        <p>Vettar, from the team behind Relynked, is for site teams, approvals and project records.</p>
-        <span class="go">Talk to us ${ARROW}</span>
+function vettarMark() {
+  return existsSync(join(ROOT, "assets/vettar/logo.svg")) ? '<img class="vlogo" src="/assets/vettar/logo.svg" height="28" alt="Vettar">' : "";
+}
+function needList({ id, head, ids = false }) {
+  const rows = NEEDS.map((n, i) => `      <li class="nrow"${ids ? ` id="${n.id}"` : ""} data-rise>${ids ? n.old.map((o) => `<span id="${o}"></span>`).join("") : ""}<a href="${needPath(n)}">
+        <span class="nn">${String(i + 1).padStart(2, "0")}</span>
+        <span class="nt"><span class="nh">${esc(n.title)}</span><span class="np">${esc(n.line)}</span><span class="go">See how ${ARROW}</span></span>
+        ${drawing(`assets/needs/${n.id}.svg`, { cls: "dw nr-ic", size: 84 })}
+      </a></li>`).join("\n");
+  return `<section class="needs-band" id="${id}">
+  <div class="wrap">
+    <div class="sec-head" data-rise>
+      ${head}
+    </div>
+    <ol class="nlist">
+${rows}
+      <li class="nrow nrow-vt" data-rise><a href="/contact">
+        <span class="nn">08</span>
+        <span class="nt">${vettarMark()}<span class="nh">Vettar: run a construction or professional firm?</span><span class="np">Vettar, from the team behind Relynked, is for site teams, approvals and project records.</span><span class="go">Talk to us ${ARROW}</span></span>
       </a></li>
-    </ul>`;
+    </ol>
+  </div>
+</section>`;
 }
 
 const DOODLES = [
@@ -225,16 +188,8 @@ function home() {
   </div>
 </section>
 
-<section class="sec" id="needs">
-  <div class="wrap">
-    <div class="sec-head bento-head" data-rise>
-      <h2>What do you <span class="hl">need?</span></h2>
-      ${drawing("assets/doodles/squiggle.svg", { cls: "dw bh-squiggle", size: 120 })}
-      <p class="lead">Start with the problem you have today. Each one is something Relynked does now, not a promise.</p>
-    </div>
-    ${needBento()}
-  </div>
-</section>
+${needList({ id: "needs", head: `<h2>What do you <span class="hl">need?</span></h2>
+      <p class="lead">Start with the problem you have today. Each one is something Relynked does now, not a promise.</p>` })}
 
 <section class="sec">
   <div class="wrap band">
@@ -315,15 +270,8 @@ function overview() {
   </div>
 </section>
 
-<section class="sec" id="what-you-need">
-  <div class="wrap">
-    <div class="sec-head" data-rise>
-      <h2>Seven things it does for you, <span class="hl">today.</span></h2>
-      <p class="lead">Each one is live in the app now. Pick the one you need most.</p>
-    </div>
-    ${needTiles({ ids: true })}
-  </div>
-</section>
+${needList({ id: "what-you-need", ids: true, head: `<h2>Seven things it does for you, <span class="hl">today.</span></h2>
+      <p class="lead">Each one is live in the app now. Pick the one you need most.</p>` })}
 
 ${whoBlock()}
 
@@ -659,104 +607,6 @@ function contact() {
   });
 }
 
-// ---------------------------------------------------------------- the needs: four options for the founder to choose from
-/**
- * FOUR WAYS TO SHOW THE NEEDS (founder, 30 Nov 2026: the bento was "terrible"; they want coloured tiles and another
- * arrangement, and options to choose from). Preview pages only, noindex, not linked from the site: /options/needs-a to
- * -d. The home page is unchanged until one is picked. Same copy, the same eight (seven needs and Vettar), the founder's
- * doodles as icons, coloured for a dark ground through --doodle-ink and --doodle-mark.
- *   A  forest 3 by 3, the ninth cell a lime Join the beta
- *   B  near black 3 by 3, the ninth cell a forest Join the beta
- *   C  mixed 3 by 3: the title in the top left, forest and black in a checkerboard, lime at the centre and the corner
- *   D  a big numbered list on a forest band, 01 to 07 in two columns, Vettar closing
- */
-const OPTION_LINES = {
-  a: "Forest green, 3 by 3",
-  b: "Black, 3 by 3",
-  c: "Mixed colours, 3 by 3, title in the grid",
-  d: "Big numbered list on a forest band",
-};
-function optCell(n, tone, num = "") {
-  return `      <li class="oc oc-${tone}" data-rise><a href="${needPath(n)}">
-        ${num ? `<span class="on">${num}</span>` : ""}${drawing(`assets/needs/${n.id}.svg`, { cls: "dw oc-ic", size: 76 })}
-        <h3>${esc(n.title)}</h3>
-        <p>${esc(n.line)}</p>
-        <span class="go">See how ${ARROW}</span>
-      </a></li>`;
-}
-function optVettar(tone) {
-  return `      <li class="oc oc-${tone} oc-vt" data-rise><a href="/contact">
-        <span class="brand">Vettar</span>
-        <h3>Run a construction or professional firm?</h3>
-        <p>Vettar, from the team behind Relynked, is for site teams, approvals and project records.</p>
-        <span class="go">Talk to us ${ARROW}</span>
-      </a></li>`;
-}
-function optJoin(tone) {
-  return `      <li class="oc oc-${tone} oc-join" data-rise><a href="${BETA}">
-        <h3>Ready to try it?</h3>
-        <p>Relynked is in a private beta. Join it and set up your shop with Remy.</p>
-        <span class="go">${BETA_LABEL} ${ARROW}</span>
-      </a></li>`;
-}
-const OPT_HEAD = `<h2>What do you <span class="hl">need?</span></h2>
-      <p class="lead">Start with the problem you have today. Each one is something Relynked does now, not a promise.</p>`;
-function optSection(letter) {
-  if (letter === "a" || letter === "b") {
-    const tone = letter === "a" ? "forest" : "black";
-    return `<section class="sec opt opt-${letter}" id="needs">
-  <div class="wrap">
-    <div class="sec-head" data-rise>
-      ${OPT_HEAD}
-    </div>
-    <ul class="og og3">
-${NEEDS.map((n) => optCell(n, tone)).join("\n")}
-${optVettar(tone)}
-${optJoin(letter === "a" ? "lime" : "forest")}
-    </ul>
-  </div>
-</section>`;
-  }
-  if (letter === "c") {
-    const tones = { r1: "forest", r2: "black", r3: "black", r4: "lime", r5: "forest", r6: "forest", r7: "black" };
-    return `<section class="sec opt opt-c" id="needs">
-  <div class="wrap">
-    <ul class="og og3">
-      <li class="oc oc-title" data-rise><div>
-      ${OPT_HEAD}
-      </div></li>
-${NEEDS.map((n) => optCell(n, tones[n.id])).join("\n")}
-${optVettar("lime")}
-    </ul>
-  </div>
-</section>`;
-  }
-  return `<section class="opt opt-d" id="needs">
-  <div class="wrap">
-    <div class="sec-head" data-rise>
-      ${OPT_HEAD}
-    </div>
-    <ol class="ol2">
-${NEEDS.map((n, i) => `      <li class="orow" data-rise><a href="${needPath(n)}">
-        <span class="on">${String(i + 1).padStart(2, "0")}</span>
-        <span class="ot"><span class="oh">${esc(n.title)}</span><span class="op">${esc(n.line)}</span><span class="go">See how ${ARROW}</span></span>
-        ${drawing(`assets/needs/${n.id}.svg`, { cls: "dw or-ic", size: 84 })}
-      </a></li>`).join("\n")}
-      <li class="orow orow-vt" data-rise><a href="/contact">
-        <span class="on">08</span>
-        <span class="ot"><span class="oh">Vettar: run a construction or professional firm?</span><span class="op">Vettar, from the team behind Relynked, is for site teams, approvals and project records.</span><span class="go">Talk to us ${ARROW}</span></span>
-      </a></li>
-    </ol>
-  </div>
-</section>`;
-}
-function optionPage(letter) {
-  const nav = ["a", "b", "c", "d"].map((l) => (l === letter ? `<b>${l.toUpperCase()}</b>` : `<a href="/options/needs-${l}">${l.toUpperCase()}</a>`)).join(" ");
-  const body = `<div class="opt-bar"><div class="wrap">Design option ${letter.toUpperCase()} of 4 for "What do you need?": ${esc(OPTION_LINES[letter])}. Not live; the home page is unchanged. Options: ${nav}</div></div>
-${optSection(letter)}`;
-  return page({ title: `Needs option ${letter.toUpperCase()} · Relynked`, description: "A design option, not part of the live site.", canonical: `${SITE}/options/needs-${letter}`, noindex: true, body });
-}
-
 // ---------------------------------------------------------------- not found
 /**
  * The page Cloudflare Pages serves, with a 404, for any address the site has no file for (a 404.html at the top
@@ -784,7 +634,6 @@ emit("how-it-works.html", howItWorks());
 emit("faq.html", faq());
 emit("contact.html", contact());
 emit("404.html", notFound());
-for (const l of ["a", "b", "c", "d"]) emit(`options/needs-${l}.html`, optionPage(l));
 
 // The long-form pages keep their words; only the header and footer come from here.
 for (const f of ["privacy.html", "terms.html", "refund-policy.html", "data-deletion.html"]) {
