@@ -49,8 +49,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .td-wrap{max-width:560px;margin:0 auto;padding:14px 16px 56px}
 
 /* The counter */
-.td-count{position:relative;display:flex;align-items:center;gap:16px;background:var(--forest);color:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 14px 34px rgba(11,61,46,.22);overflow:hidden}
-.td-count::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 2px,transparent 2px 9px);pointer-events:none}
+.td-count{position:relative;display:flex;align-items:center;gap:16px;background:linear-gradient(180deg,#0e4537,var(--forest));color:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 14px 34px rgba(11,61,46,.22);overflow:hidden}
 .ring{position:relative;flex:none;width:96px;height:96px}
 .ring svg{width:96px;height:96px;transform:rotate(-90deg)}
 .ring .trk{fill:none;stroke:rgba(255,255,255,.14);stroke-width:9}
@@ -116,10 +115,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .ph .sbtn.v2{left:-3.6px;top:91px;height:20px}
 .ph .sbtn.p{right:-3.6px;top:74px;height:30px}
 .ui{position:absolute;left:0;top:0;width:150px;height:324.6px;transform-origin:0 0;transform:scale(var(--k));font-size:8.5px;line-height:1.3;color:#111}
-.sb{position:absolute;z-index:7;top:0;left:0;right:0;height:23px;display:flex;align-items:center;justify-content:space-between;padding:1px 13px 0 19px;font-size:8px;font-weight:700;letter-spacing:-.01em;color:#000;pointer-events:none}
+.sb{position:absolute;z-index:7;top:0;left:0;right:0;height:18px;display:flex;align-items:center;justify-content:space-between;padding:1px 13px 0 19px;font-size:8px;font-weight:700;letter-spacing:-.01em;color:#000;pointer-events:none}
 .sb .ic{display:flex;align-items:center;gap:3px}
 .sb svg{display:block;fill:#000}
-.island{position:absolute;z-index:8;top:5.5px;left:50%;width:44px;height:13px;margin-left:-22px;border-radius:7px;background:#000}
+.island{position:absolute;z-index:8;top:3.5px;left:50%;width:42px;height:12px;margin-left:-21px;border-radius:7px;background:#000}
 .hi{position:absolute;z-index:8;bottom:3.5px;left:50%;width:50px;height:2.6px;margin-left:-25px;border-radius:2px;background:#0c0c0d}
 .scr{position:relative;width:100%;height:100%;border-radius:21.5px;overflow:hidden;background:#fff;contain:layout paint}
 .sc{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;transition:transform 380ms var(--ease),opacity 380ms var(--ease)}
@@ -254,3 +253,25 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
 }
+
+/* Open with my number (0635) */
+.td-num{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;box-shadow:var(--sh)}
+.td-num h1{font-size:19px;font-weight:800;letter-spacing:-.03em;color:var(--forest)}
+.td-num p{margin-top:8px;color:var(--t2);font-size:14px}
+.td-num form{display:grid;gap:10px;margin-top:14px}
+.td-num label{font-weight:700;font-size:13.5px;color:var(--t1)}
+.td-num input{width:100%;font:inherit;font-size:16px;color:var(--t1);background:var(--fill);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;min-height:48px}
+.td-num input:focus{outline:none;background:#fff;border-color:var(--forest)}
+.td-num input.code{letter-spacing:.3em;font-weight:700;font-size:20px;text-align:center}
+.td-num .btn{width:100%;min-height:48px}
+.td-num .msg{min-height:1.2em;font-size:13.5px;font-weight:600;color:var(--t1);margin-top:2px}
+.td-num .msg.bad{color:#a3311b}
+.td-num .row2{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.linkbtn{border:0;background:none;padding:6px 0;color:var(--forest);font-weight:700;font-size:13.5px;text-decoration:underline;text-decoration-color:rgba(11,61,46,.35);text-underline-offset:3px}
+.linkbtn[disabled]{opacity:.5}
+
+/* The real app, frame by frame: screenshots stacked under the status bar, crossfading */
+.shots{position:absolute;left:0;top:18.1px;width:150px;height:306.5px;background:#f6f7f7}
+.shot{position:absolute;inset:0;width:150px;height:306.5px;opacity:0;transition:opacity 320ms var(--ease)}
+.shot.on{opacity:1}
+.ui .rip{z-index:9}

@@ -16,6 +16,9 @@ import { fileURLToPath } from "node:url";
 import { onRequestPost as me, onRequestGet as meGet } from "../functions/api/beta/todo/me.js";
 import { onRequestPost as tap, onRequestGet as tapGet } from "../functions/api/beta/todo/tap.js";
 import { onRequestPost as openFn, onRequestGet as openGet } from "../functions/api/beta/todo/open.js";
+import { onRequestPost as numStart, onRequestGet as numStartGet } from "../functions/api/beta/todo/number/start.js";
+import { onRequestPost as numFinish, onRequestGet as numFinishGet } from "../functions/api/beta/todo/number/finish.js";
+import { onRequestPost as hExchange, onRequestGet as hExchangeGet } from "../functions/api/beta/todo/handoff/exchange.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 let failed = 0;
@@ -40,7 +43,7 @@ const ctx = (path, body, env = ENV, origin = null) => {
   return { request: new Request("https://relynked.com/api/beta/todo/" + path, { method: "POST", headers: h, body }), env };
 };
 
-for (const [name, fn, getFn] of [["me", me, meGet], ["tap", tap, tapGet], ["open", openFn, openGet]]) {
+for (const [name, fn, getFn] of [["me", me, meGet], ["tap", tap, tapGet], ["open", openFn, openGet], ["number/start", numStart, numStartGet], ["number/finish", numFinish, numFinishGet], ["handoff/exchange", hExchange, hExchangeGet]]) {
   const body = JSON.stringify({ token: TOKEN, item: "final_report", done: true });
   const r = await fn(ctx(name, body));
   const c = calls.at(-1);
@@ -70,7 +73,28 @@ ok(!/\b(bonus|earn|salary)\b/i.test(page + js), "nothing about tester pay on the
 const kb = (page.length + js.length + css.length) / 1024;
 ok(kb < 90, `light on data: page, script and styles ${kb.toFixed(1)} KB before compression`);
 const keys = ["sign_in", "create_business", "add_items", "three_ways", "shop_details", "shop_page", "message_shop", "place_order", "voice_photo", "change_mind", "handover", "ask_remy", "orders", "once", "checkin", "final_report"];
-ok(keys.every((k) => new RegExp(`\\n    ${k}: \\{ ms: (\\d+)`).test(js)) && [...js.matchAll(/\n    [a-z_]+: \{ ms: (\d+)/g)].every((m) => +m[1] >= 3000 && +m[1] <= 5000), "a loop for each of the 16 tasks, each 3 to 5 seconds");
+// Real app screenshots for every task done in the app, the check-in and the final questions; drawn WhatsApp loops for
+// the 4 customer tasks (founder, 30 Nov 2026: "we need 1:1").
+const shots = JSON.parse(/var SHOTS = (\{.*?\});\n/s.exec(js)[1]);
+const drawn = ["message_shop", "place_order", "voice_photo", "change_mind"];
+ok(keys.every((k) => (k in shots) !== drawn.includes(k)) && drawn.every((k) => new RegExp(`\\n    ${k}: \\{ ms: (\\d+)`).test(js)), "a loop for each of the 16 tasks: 12 from real app screenshots, 4 drawn WhatsApp loops");
+let biggest = 0;
+for (const [k, v] of Object.entries(shots)) {
+  const files = v.frames.map((f) => join(root, "assets/beta/todo", k, f[0] + ".webp"));
+  const kb = files.reduce((t, f) => t + readFileSync(f).length, 0) / 1024;
+  biggest = Math.max(biggest, kb);
+  ok(files.length >= 3 && files.length <= 7 && kb < 150 && v.frames.every((f) => f[1] === null || (f[1] >= 0 && f[1] <= 100 && f[2] >= 0 && f[2] <= 100)), `${k}: ${files.length} real frames, ${kb.toFixed(1)} KB, taps inside the screen`);
+}
+ok(/loading = "lazy"/.test(js) && /data-src/.test(js), "only the first frame of a task loads until it scrolls into view");
+// The pace (founder, 30 Nov 2026: "animations move too fast"): about twice as slow, steps held, a pause on the result.
+const pace = /var SLOW = ([\d.]+), STEP_HOLD = (\d+), PAUSE = (\d+), LOOP_MIN = (\d+), LOOP_MAX = (\d+);/.exec(js);
+ok(!!pace && +pace[1] >= 1.8 && +pace[1] <= 2.5 && +pace[2] >= 1500 && +pace[3] >= 2000 && +pace[3] <= 3000 && +pace[4] === 8000 && +pace[5] === 12000, "loops about twice as slow: steps held 1.5 s or more, 2 to 3 s on the result, 8 to 12 s in all");
+ok(!/repeating-linear-gradient/.test(css), "no fluted glass (stripes) anywhere on the page");
+ok(/Use your phone number instead/.test(js) && /Open with my number/.test(js) && /autocomplete", "one-time-code"/.test(js) && /number\/start/.test(js) && /number\/finish/.test(js), "the number and code flow: offered on the bad and no link states and on the list; the code field autofills");
 
+// The app handoff (0635): the code and state only after the #, the state checked against this tab's, the hosts fixed.
+ok(/\^#h=\(\[A-Za-z0-9_-\]\{43\}\)&state=/.test(js) && /takeSavedState\(\)/.test(js) && /saved === state/.test(js) && /This did not start on this phone/.test(js), "the handoff: code and state after the #; the state must match what this tab saved, another state opens nothing");
+ok(/beta: "https:\/\/beta\.relynked\.com", app: "https:\/\/app\.relynked\.com"/.test(js) && /\/todo-handoff\?state=/.test(js) && /crypto\.getRandomValues/.test(js), "the handoff goes only to beta.relynked.com or app.relynked.com, with a random state");
+ok(/This opens " \+ who \+ " list/.test(js) && /var fresh = r\.json\.token;/.test(js) && /label: "Cancel"/.test(js), "the app's own handoff names whose list it opens and keeps the phone's old token until the tester confirms (review of #394, finding 3)");
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
