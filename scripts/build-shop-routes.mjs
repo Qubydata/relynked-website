@@ -50,7 +50,9 @@ export function shopRoutes(dir = root) {
     const from = line.trim().split(/\s+/)[0];
     if (!from || from.startsWith("#") || !from.startsWith("/")) continue;
     const rule = from.length > 1 ? from.replace(/\/$/, "") : from;
-    if (!exclude.includes(rule)) exclude.push(rule);
+    // Cloudflare refuses a rule that a splat rule already covers (/industries/* covers /industries/shoe-store).
+    const covered = exclude.some((r) => r.endsWith("/*") && rule.startsWith(r.slice(0, -1)));
+    if (!covered && !exclude.includes(rule)) exclude.push(rule);
   }
   return { version: 1, include: ["/*"], exclude };
 }
