@@ -1,0 +1,103 @@
+/*
+ * The blog, layout C "Visual story" (founder, 2 Dec 2026). Loaded after site.css on /blog and /blog/<slug> only
+ * (scripts/build-blog.mjs, BLOG_CSS: bump its ?v= after a change here).
+ *
+ * List: the big headline with the lime stroke, then one alternating two column row per article (picture panel, tag,
+ * title, hook), stacked on phones. Article: a split hero (forest panel, picture panel), then a narrow reading column
+ * with the short answer box, naira tiles, WhatsApp examples on sand, picture panels and the forest box to apply.
+ * Mobile first: the base rules are the 360 px phone.
+ */
+:root{
+  --sky:#E3EEF0;
+  --sand:#F5EEDD;
+  --tint:#EAF2E1;
+  --bubble-out:#D9FDD3;
+  --col:720px;
+}
+
+/* ---------------------------------------------------------------- shared */
+.tag{display:inline-block;align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--forest);background:var(--tint);border-radius:999px;padding:5px 10px;line-height:1.2}
+.pic{border-radius:var(--r);display:flex;align-items:center;justify-content:center;overflow:hidden;aspect-ratio:16/9;width:100%;margin:0}
+.pic-sky{background:var(--sky)}
+.pic-sand{background:var(--sand)}
+.pic-tint{background:var(--tint)}
+.pic .dw{width:min(160px,42%);height:auto}
+.pic.has-img img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ---------------------------------------------------------------- /blog */
+.blog-top{padding:40px 0 8px}
+.blog-top h1{font-size:clamp(2.1rem,7vw,4rem);max-width:18ch}
+.blog-top .lead{margin-top:18px}
+.blog-list{padding:28px 0 24px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:center;color:var(--ink);text-decoration:none;padding:22px 0}
+.brow+.brow{border-top:1px solid var(--line)}
+.brow:hover{color:var(--ink)}
+.brow:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.brow-t{display:flex;flex-direction:column;gap:10px;min-width:0}
+.brow h2{font-size:clamp(1.35rem,4.6vw,1.9rem);letter-spacing:-.025em;line-height:1.15}
+.brow .hook{font-size:1.06rem;color:var(--ink);font-weight:600;line-height:1.5}
+.brow .desc{color:var(--ink-2);font-size:.96rem;line-height:1.6}
+.brow .go{color:var(--forest);margin-top:2px}
+.brow:hover .go .ar{transform:translateX(3px)}
+@media (min-width:820px){
+  .brow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;padding:32px 0}
+  .brow+.brow{border-top:0}
+  .brow.rev>.pic{order:2}
+  .brow .pic{aspect-ratio:4/3}
+}
+.blog-more{margin-top:24px;padding-bottom:48px}
+
+/* ---------------------------------------------------------------- /blog/<slug>: the split hero */
+.post-hero{display:grid;grid-template-columns:minmax(0,1fr)}
+.ph-t{background:var(--forest);color:var(--on-forest);padding:32px var(--gut) 36px;display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+.ph-t .crumbs{margin:0;color:rgba(255,255,255,.78)}
+.ph-t .crumbs a{color:rgba(255,255,255,.9)}
+.ph-t .tag{background:var(--lime);color:var(--ink)}
+.ph-t h1{color:var(--on-forest);font-size:clamp(1.85rem,6.4vw,3rem);letter-spacing:-.03em;line-height:1.08;max-width:22ch}
+.ph-m{font-size:.9rem;color:rgba(255,255,255,.82)}
+.ph-pic{border-radius:0;aspect-ratio:16/9}
+@media (min-width:900px){
+  .post-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:420px}
+  .ph-t{padding:56px 48px 56px max(var(--gut),calc((100vw - var(--wrap))/2 + var(--gut)))}
+  .ph-pic{aspect-ratio:auto;height:100%}
+}
+
+/* ---------------------------------------------------------------- the reading column */
+.post{padding:36px 0 0}
+.legal.post-col{max-width:var(--col);margin:0 auto;padding-bottom:64px}
+.post-col h3{margin:52px 0 14px}
+.post-col>.pic,.post-col>.stats,.post-col>.chat,.post-col>.cta-box{margin:8px 0 30px}
+.post-col>.pic{margin-top:16px}
+
+/* The short answer box */
+.post-col .short{background:var(--tint);border-radius:var(--r);padding:20px 20px 4px;margin:0 0 28px}
+.post-col .short h3{margin:0 0 10px;font-size:1.2rem}
+.post-col .short p{color:var(--ink);font-size:1.04rem}
+
+/* Big naira tiles: the last one is Relynked's, in lime */
+.stats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.stat{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.legal .stat p{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink-3);max-width:none}
+.legal .stat .fig{font-family:var(--d);font-weight:800;font-size:clamp(1.7rem,5.4vw,2rem);letter-spacing:-.03em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat.hi{background:var(--lime);border-color:var(--lime)}
+.legal .stat.hi p{color:var(--forest)}
+.legal .stat.hi .fig{color:var(--ink)}
+@media (min-width:640px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.legal .stat .fig{font-size:1.6rem}}
+@media (min-width:900px){.legal .stat .fig{font-size:1.85rem}}
+
+/* WhatsApp examples on sand: customer white on the left, the business green on the right */
+.chat{background:var(--sand);border-radius:var(--r);padding:16px 14px 12px}
+.chat .bubbles{display:flex;flex-direction:column;gap:8px}
+.legal .chat .b{max-width:86%;margin:0;padding:9px 12px;border-radius:14px;font-size:.95rem;line-height:1.5;color:var(--ink);box-shadow:0 1px 1px rgba(17,20,18,.06);overflow-wrap:anywhere}
+.chat .in{background:#FFFFFF;align-self:flex-start;border-top-left-radius:4px}
+.chat .out{background:var(--bubble-out);align-self:flex-end;border-top-right-radius:4px}
+.chat figcaption{margin-top:12px;font-size:.82rem;color:var(--ink-3);line-height:1.45}
+@media (min-width:640px){.legal .chat .b{max-width:78%}.chat{padding:20px 20px 14px}}
+
+/* The forest box to apply, with the lime button */
+.cta-box{background:var(--forest);color:var(--on-forest);border-radius:var(--r);padding:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.legal .cta-box p{margin:0;color:rgba(255,255,255,.86);font-size:.96rem;max-width:44ch}
+.legal .cta-box .cta-h{font-family:var(--d);font-weight:800;font-size:1.2rem;letter-spacing:-.015em;color:var(--on-forest);margin-bottom:4px}
+.legal .btn-lime,.btn-lime{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.legal .btn-lime:hover,.btn-lime:hover{background:var(--lime-2);border-color:var(--lime-2);color:var(--ink)}
+.btn-lime:focus-visible{outline-color:var(--lime)}
