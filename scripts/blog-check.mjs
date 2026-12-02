@@ -19,7 +19,7 @@
  *     a Meta partner claim, a review or testimonial, "draft"; none of the switched off features claimed; nothing about
  *     delivery in what Relynked does;
  *   - layout C (founder, 2 Dec 2026): /blog has one alternating row per article (picture slot, tag, title, hook); each
- *     article has the split hero (tag, h1, read time, its cover slot), the short answer box, at least one WhatsApp
+ *     article has the split hero (no tag, h1, read time, its cover slot), the short answer box, at least one WhatsApp
  *     example with customer and business bubbles whose replies keep the voice rules and never confirm a payment, a
  *     picture panel at least every three sections, naira tiles whose figures are in the article's own text (the last
  *     one Relynked's, lime), and the forest box with "Apply now" to /beta; every picture slot is in IMAGES with alt text
@@ -115,13 +115,13 @@ function layoutC(rel, kind, a, main, html0 = "") {
     ok(rows.length === ARTICLES.length && rows.every((r, i) => !!r[1] === (i % 2 === 1)), `${rel}: one row per article, alternating sides (${rows.length})`);
     for (const [i, x] of ARTICLES.entries()) {
       const r = rows[i] || [];
-      ok(r[2] === `/blog/${x.slug}` && slotOk(rel, r[3] || "", x.cover) && (r[3] || "").includes(`<span class="tag">${x.tag}</span>`) && unent((/<h2>([^<]+)<\/h2>/.exec(r[3] || "") || [])[1] || "") === x.title && unent((/<p class="hook">([^<]+)<\/p>/.exec(r[3] || "") || [])[1] || "") === x.hook, `${rel}: row ${i + 1} has the cover slot, tag, title and hook of /blog/${x.slug}`);
+      ok(r[2] === `/blog/${x.slug}` && slotOk(rel, r[3] || "", x.cover) && !(r[3] || "").includes(`class="tag"`) && unent((/<h2>([^<]+)<\/h2>/.exec(r[3] || "") || [])[1] || "") === x.title && unent((/<p class="hook">([^<]+)<\/p>/.exec(r[3] || "") || [])[1] || "") === x.hook, `${rel}: row ${i + 1} has the cover slot, title and hook (no tag, founder 2 Dec 2026) of /blog/${x.slug}`);
     }
     images(rel, main);
     return;
   }
   const hero = region(main, '<section class="post-hero">', "</section>");
-  ok(/<h1>[^<]+<\/h1>/.test(hero) && hero.includes(`<span class="tag">${a.tag}</span>`) && /<p class="ph-m">\d+ min read · Published /.test(hero) && slotOk(rel, hero, a.cover), `${rel}: the split hero (tag, h1, read time, the ${a.cover} slot)`);
+  ok(/<h1>[^<]+<\/h1>/.test(hero) && !hero.includes(`class="tag"`) && /<p class="ph-m">\d+ min read · Published /.test(hero) && slotOk(rel, hero, a.cover), `${rel}: the split hero (no tag, h1, read time, the ${a.cover} slot)`);
   const col = region(main, '<div class="legal post-col">', '<h3 id="more">');
   ok(/^<div class="legal post-col">\s*<div class="short">\s*<h3 id="answer">/.test(col), `${rel}: the short answer box first in the reading column`);
 
