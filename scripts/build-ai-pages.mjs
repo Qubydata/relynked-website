@@ -537,6 +537,7 @@ const KEY_PAGES = [
   ["Bookings and jobs", "/relynked/bookings-and-jobs", "free times offered and booked"],
   ["Staff and more than one shop", "/relynked/staff-and-branches", "own sign in for each person, roles"],
   ["How it works", "/how-it-works", "from sign in to the first order answered"],
+  ["Learn Relynked", "/learn", "short how-to guides for owners using the app, no sign in"],
   ["Questions about Relynked and Remy", "/faq", "the questions owners ask about the app"],
 ];
 const COMPANY_PAGES = [

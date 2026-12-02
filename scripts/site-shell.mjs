@@ -195,6 +195,7 @@ ${KINDS.map(([l, h]) => `              <li><a href="${h}">${esc(l)}</a></li>`).j
         <summary>Learn</summary>
         <div class="panel">
           <ul>
+            <li><a href="/learn">Learn Relynked</a></li>
             <li><a href="/how-it-works">How it works</a></li>
             <li><a href="/faq">Questions</a></li>
             <li><a href="/questions">Questions owners ask</a></li>
@@ -239,6 +240,7 @@ ${NEEDS.map((n) => `        <a href="${needPath(n)}">${esc(n.menu)}</a>`).join("
       </div>
       <div>
         <p class="fh">Learn</p>
+        <a href="/learn">Learn Relynked</a>
         <a href="/relynked">Relynked overview</a>
         <a href="/pricing">Pricing</a>
         <a href="/how-it-works">How it works</a>
