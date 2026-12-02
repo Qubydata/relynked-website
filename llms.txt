@@ -41,6 +41,16 @@ How a business gets Relynked: apply at https://relynked.com/beta. Relynked is in
 - [How do I avoid fake bank alerts when customers pay by transfer?](https://relynked.com/questions/avoid-fake-bank-alerts-transfer-payments)
 - [How do I keep track of customers who owe me money?](https://relynked.com/questions/keep-track-of-customers-who-owe-money)
 
+## Guides
+
+- [Relynked blog](https://relynked.com/blog): longer guides on WhatsApp automation in Nigeria
+- [WhatsApp automation in Nigeria: what it is, what it costs in 2026, and how to start](https://relynked.com/blog/whatsapp-automation-nigeria)
+- [How much does a WhatsApp chatbot cost in Nigeria?](https://relynked.com/blog/whatsapp-chatbot-cost-nigeria)
+- [WhatsApp Business API providers in Nigeria: how to choose](https://relynked.com/blog/whatsapp-business-api-providers-nigeria)
+- [How to let AI reply your WhatsApp customers without losing them](https://relynked.com/blog/ai-reply-whatsapp-customers)
+- [Taking orders and payments on WhatsApp in Nigeria](https://relynked.com/blog/whatsapp-orders-and-payments-nigeria)
+- [WhatsApp bookings for salons, barbers and clinics](https://relynked.com/blog/whatsapp-bookings-salons-barbers-clinics)
+
 ## Company
 
 - [Contact](https://relynked.com/contact): phone, email and address in Benin City

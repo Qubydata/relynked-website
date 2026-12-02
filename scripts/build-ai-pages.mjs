@@ -33,6 +33,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ARROW, BETA, ORG, ORG_ID, SITE, WEBSITE_ID, esc, page, writeIfChanged } from "./site-shell.mjs";
+import { ARTICLES } from "./blog-content.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECKED = "2 December 2026";
@@ -566,6 +567,10 @@ ${KEY_PAGES.map(link).join("\n")}
 
 ${[["Questions owners ask", "/questions", "the index"], ...QUESTIONS.map((x) => [x.q, qPath(x), ""])].map(link).join("\n")}
 
+## Guides
+
+${[["Relynked blog", "/blog", "longer guides on WhatsApp automation in Nigeria"], ...ARTICLES.map((x) => [x.title, `/blog/${x.slug}`, ""])].map(link).join("\n")}
+
 ## Company
 
 ${COMPANY_PAGES.map(link).join("\n")}
@@ -639,6 +644,12 @@ ${list(NAMES)}
 ## Questions owners ask
 
 ${qs}
+
+## Guides
+
+Longer guides on WhatsApp automation in Nigeria, each with its sources: ${SITE}/blog
+
+${ARTICLES.map((x) => link([x.title, `/blog/${x.slug}`, ""])).join("\n")}
 
 ## Pages
 
