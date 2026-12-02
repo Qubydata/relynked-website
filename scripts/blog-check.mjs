@@ -65,7 +65,8 @@ const NOT_SAID = [
   [/free forever|forever free|cheapest|cheaper than (any|every|all)|guarantee/i, "an unfair or absolute claim"],
   [/the remy app|remy app\b|standalone remy/i, "\"the Remy app\""],
   [/meta business partner|partner of meta|official partner/i, "a Meta partner claim"],
-  [/\bpdf\b|invoice|follow[- ]?ups?\b|messenger replies|two whatsapp numbers|advert/i, "a switched off or unconfirmed feature"],
+  // Adverts are not here: counting chats, orders and naira per WhatsApp advert is live (CAME_FROM, 22 Nov 2026).
+  [/\bpdf\b|invoice|follow[- ]?ups?\b|messenger replies|two whatsapp numbers|broadcast|import (your|a|the) catalogue|catalogue import/i, "a switched off or unconfirmed feature"],
   [/\b(customer|user|client|google|star|our) reviews?\b|\breviews? (from|by) (our|happy)|testimonial|\brated\b|stars? out of|our customers say|\d+ (businesses|customers) (use|trust)/i, "a review, testimonial or count"],
   [/\bdraft\b|legal review/i, "\"draft\" or \"legal review\""],
 ];
@@ -172,7 +173,7 @@ function layoutC(rel, kind, a, main, html0 = "") {
 // ---------------------------------------------------------------- the pages
 const sitemap = read("sitemap.xml");
 const files = existsSync(join(root, "blog")) ? readdirSync(join(root, "blog")).filter((f) => f.endsWith(".html")).sort() : [];
-ok(ARTICLES.length === 6 && files.length === ARTICLES.length && ARTICLES.every((a) => files.includes(`${a.slug}.html`)), "6 articles, one page each and no page left over", files.join(", "));
+ok(ARTICLES.length === 16 && files.length === ARTICLES.length && ARTICLES.every((a) => files.includes(`${a.slug}.html`)), "16 articles (6, then batch 2 on 2 Dec 2026), one page each and no page left over", files.join(", "));
 const pages = [["blog.html", `${SITE}/blog`, "index", null], ...ARTICLES.map((a) => [`blog/${a.slug}.html`, `${SITE}/blog/${a.slug}`, "article", a])];
 
 const nodesOf = (blocks) => blocks.flatMap((b) => { const d = JSON.parse(b); return d["@graph"] ?? [d]; });
