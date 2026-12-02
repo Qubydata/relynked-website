@@ -5,7 +5,7 @@ Static site. The pages are written by small Node scripts with no dependencies (s
 Hosted on Cloudflare Pages, project `relynked`, in the Qubydata Cloudflare account.
 Deploying is one command, run from this folder:
 
-    node scripts/build-site.mjs && node scripts/build-industries.mjs && node scripts/build-shop-routes.mjs && node scripts/build-headers.mjs && CLOUDFLARE_API_TOKEN=$(cat ~/cf-token.txt)     CLOUDFLARE_ACCOUNT_ID=d98789131749b5406fb336071454a0d4     npx wrangler pages deploy . --project-name relynked --branch main
+    node scripts/build-site.mjs && node scripts/build-blog.mjs && node scripts/build-industries.mjs && node scripts/build-shop-routes.mjs && node scripts/build-headers.mjs && CLOUDFLARE_API_TOKEN=$(cat ~/cf-token.txt)     CLOUDFLARE_ACCOUNT_ID=d98789131749b5406fb336071454a0d4     npx wrangler pages deploy . --project-name relynked --branch main
 
 `scripts/build-headers.mjs` writes `_headers`: the content security policy and
 the other security headers (security review 2026-09-30). Pages allow scripts only
@@ -125,3 +125,13 @@ written from one set of facts by `scripts/build-ai-pages.mjs`. Change the facts 
 `build-industries.mjs` (sitemap), `build-shop-routes.mjs`, and check with `node scripts/ai-discovery-check.mjs`
 (also in CI). Everything is visible to people: no hidden text, nothing written to AI models, only the credentials the
 founder confirmed, only live features, no prices.
+
+## The blog (founder, 2 Dec 2026)
+
+`/blog` and `/blog/<slug>`: guides for owners who search Google or ask AI assistants about WhatsApp automation in
+Nigeria, chatbot costs, API providers, AI replies, orders and payments, and bookings. The words are in
+`scripts/blog-content.mjs` (rules at its top: answer first, only live Relynked facts, outside figures only as their
+source states them and linked, Meta's charges only in the one approved sentence with no rates); `scripts/build-blog.mjs`
+writes the pages in the site's look, with BlogPosting, FAQPage and BreadcrumbList JSON-LD. Then run
+`build-ai-pages.mjs` (llms.txt lists the guides), `build-industries.mjs` (sitemap), `build-shop-routes.mjs`, and check
+with `node scripts/blog-check.mjs` (also in CI). `blog` and `articles` are never shop names (`functions/_shop.js`).

@@ -282,6 +282,17 @@ Your staff sign in as themselves, and sales staff see customer numbers hidden ex
 Q: What if a customer pays only part of what they owe?
 A: Write the part payment against the debt the same day and tell the customer the new balance. In Relynked the balance updates on the order.
 
+## Guides
+
+Longer guides on WhatsApp automation in Nigeria, each with its sources: https://relynked.com/blog
+
+- [WhatsApp automation in Nigeria: what it is, what it costs in 2026, and how to start](https://relynked.com/blog/whatsapp-automation-nigeria)
+- [How much does a WhatsApp chatbot cost in Nigeria?](https://relynked.com/blog/whatsapp-chatbot-cost-nigeria)
+- [WhatsApp Business API providers in Nigeria: how to choose](https://relynked.com/blog/whatsapp-business-api-providers-nigeria)
+- [How to let AI reply your WhatsApp customers without losing them](https://relynked.com/blog/ai-reply-whatsapp-customers)
+- [Taking orders and payments on WhatsApp in Nigeria](https://relynked.com/blog/whatsapp-orders-and-payments-nigeria)
+- [WhatsApp bookings for salons, barbers and clinics](https://relynked.com/blog/whatsapp-bookings-salons-barbers-clinics)
+
 ## Pages
 
 - [Relynked: facts for AI assistants and researchers](https://relynked.com/for-ai-assistants): the facts on this file as a web page, with when Relynked is and is not a good fit

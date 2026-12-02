@@ -128,14 +128,14 @@ export const KINDS = [
 export const LOGO = '<svg class="mk" viewBox="0 0 336 338" aria-hidden="true"><rect width="336" height="338" rx="84" fill="#013F32"/><rect x="54" y="85" width="176" height="65" rx="32.5" fill="#fff"/><rect x="54" y="186" width="227" height="67" rx="33.5" fill="#C6F432"/></svg>';
 
 /** Everything in <head> after the title and description. */
-export function head({ title, description, canonical, image = OG, noindex = false, jsonld = [], extraCss = [] }) {
+export function head({ title, description, canonical, image = OG, noindex = false, jsonld = [], extraCss = [], ogType = "website" }) {
   const img = `${SITE}${image}`;
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${canonical}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="Relynked">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -198,6 +198,7 @@ ${KINDS.map(([l, h]) => `              <li><a href="${h}">${esc(l)}</a></li>`).j
             <li><a href="/how-it-works">How it works</a></li>
             <li><a href="/faq">Questions</a></li>
             <li><a href="/questions">Questions owners ask</a></li>
+            <li><a href="/blog">Blog</a></li>
           </ul>
         </div>
       </details>
@@ -244,6 +245,7 @@ ${NEEDS.map((n) => `        <a href="${needPath(n)}">${esc(n.menu)}</a>`).join("
         <a href="/faq">Questions</a>
         <a href="/relynked#who-its-for">Kinds of business</a>
         <a href="/questions">Questions owners ask</a>
+        <a href="/blog">Blog</a>
         <a href="/for-ai-assistants">For AI assistants</a>
       </div>
       <div>
@@ -265,11 +267,11 @@ ${NEEDS.map((n) => `        <a href="${needPath(n)}">${esc(n.menu)}</a>`).join("
 }
 
 /** A whole page. */
-export function page({ title, description, canonical, here = "", body, jsonld = [], noindex = false, image, extraCss = [], mark = "" }) {
+export function page({ title, description, canonical, here = "", body, jsonld = [], noindex = false, image, extraCss = [], mark = "", ogType }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${mark ? mark + "\n" : ""}${head({ title, description, canonical, image, noindex, jsonld, extraCss })}
+${mark ? mark + "\n" : ""}${head({ title, description, canonical, image, noindex, jsonld, extraCss, ogType })}
 </head>
 <body>
 ${header(here)}
