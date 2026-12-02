@@ -269,7 +269,7 @@ function typePage(t, cat) {
   const al = aliasPlurals(t);
   const titleText = `Business software for ${t.plural} in Nigeria · Relynked`;
   const descAliases = al.length ? `, also called ${orList(al.slice(0, 3))}` : '';
-  const description = `Relynked is business software for ${t.plural} in Nigeria${descAliases}. ${SUMMARY[t.family]} From ₦3,000 a month with your website included, no cut of your sales.`;
+  const description = `Relynked is business software for ${t.plural} in Nigeria${descAliases}. ${SUMMARY[t.family]} Start free with your website included, no cut of your sales.`;
   const siblings = cat.types.filter(s => s !== t);
   const needs = NEED_IDS[t.family].map(id => NEEDS.find(n => n.id === id));
 
@@ -331,7 +331,7 @@ ${groups}
   <div class="wrap">
     <div class="teaser" data-rise>
       <div>
-        <p class="big">From ₦3,000 a month.</p>
+        <p class="big">Start free on Lite.</p>
         <p class="lead" style="margin-top:14px">Your website is included on every plan, and Relynked takes no cut of your sales. Remy answers your customers from Basic at ₦20,000 a month.</p>
       </div>
       <div class="acts" style="margin-top:0"><a class="btn btn-lg" href="/pricing">See every plan ${ARROW}</a></div>

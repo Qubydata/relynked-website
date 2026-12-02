@@ -29,9 +29,10 @@ export const OG = "/assets/og/relynked.png";
 /**
  * The four plans with a fixed monthly price, for structured data. Checked on 30 Nov 2026 against the plan rows
  * (migrations 0593 Lite, 0069 and 0119 Basic and Standard, 0572 Business Pro) and the decision log.
+ * Lite is free, price 0 (founder, 2 Dec 2026); the other prices are unchanged.
  * Enterprise is agreed per venue after a call, so it has no fixed price here.
  */
-export const PLAN_OFFERS = [["Lite", 3000], ["Basic", 20000], ["Standard", 40000], ["Business Pro", 100000]]
+export const PLAN_OFFERS = [["Lite", 0], ["Basic", 20000], ["Standard", 40000], ["Business Pro", 100000]]
   .map(([name, price]) => ({ "@type": "Offer", name: `Relynked ${name}`, price: String(price), priceCurrency: "NGN", url: "https://relynked.com/pricing" }));
 
 /**
@@ -73,7 +74,7 @@ export const NEEDS = [
     menu: "A free website for your business",
     title: "A free website for my business",
     line: "Your shop page on relynked.com comes with every plan: your items, your prices, Order on WhatsApp, and a QR code for your counter.",
-    shot: "shop-page", plan: "Included in every plan, from Lite at ₦3,000 a month. No extra charge.",
+    shot: "shop-page", plan: "Included in every plan, including the free Lite plan. No extra charge.",
   },
   {
     id: "r3", slug: "orders-and-payments", old: ["payments"],
