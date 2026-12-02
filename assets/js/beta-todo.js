@@ -458,6 +458,7 @@
       box.appendChild(ol);
       main.appendChild(box);
     });
+    if (typeof v.reminders === "boolean") main.appendChild(remindersCard(v.reminders));
     var foot = el("p", "td-foot", "Your list updates by itself when you come back to this page. Tap the arrow to update it now.");
     main.appendChild(foot);
     var nb = el("p", "td-foot");
@@ -474,6 +475,57 @@
     handoffOn().then(function (on) { al.hidden = !on; });
     main.appendChild(nb);
     watch();
+  }
+
+  /* ── Morning reminders: on / off (relynked 0638; founder, 2 Dec 2026). The same choice as STOP and START on
+     WhatsApp. Shown only when the server says which it is. ─────────────────────────────────────────────────────── */
+  function remindersCard(on) {
+    var box = el("section", "td-rem");
+    var txt = el("div", "txt");
+    var h = el("h2", "", "Morning reminders");
+    h.id = "rem-h";
+    txt.appendChild(h);
+    var p = el("p", "", "");
+    txt.appendChild(p);
+    var msg = el("p", "msg");
+    msg.setAttribute("role", "status");
+    msg.setAttribute("aria-live", "polite");
+    txt.appendChild(msg);
+    var sw = el("button", "switch");
+    sw.type = "button";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-labelledby", "rem-h");
+    sw.appendChild(el("span", "knob"));
+    var word = el("span", "word");
+    sw.appendChild(word);
+    function paint(v) {
+      on = v;
+      sw.setAttribute("aria-checked", v ? "true" : "false");
+      word.textContent = v ? "On" : "Off";
+      p.textContent = v ? "A WhatsApp message each morning with your next task. You can also reply STOP." : "Off. Your list is still here whenever you want it.";
+    }
+    paint(on);
+    sw.addEventListener("click", function () {
+      var want = !on;
+      sw.disabled = true;
+      msg.className = "msg"; msg.textContent = "";
+      paint(want);
+      post("reminders", { token: token, on: want }).then(function (r) {
+        sw.disabled = false;
+        if (r.status === 200 && r.json.ok) { paint(r.json.reminders === true); return; }
+        paint(!want);
+        msg.className = "msg bad";
+        msg.textContent = r.status === 429 ? "Please wait a little and try again." : "Could not change it. Please try again.";
+      }, function () {
+        sw.disabled = false;
+        paint(!want);
+        msg.className = "msg bad";
+        msg.textContent = "Could not change it. Please check your connection.";
+      });
+    });
+    box.appendChild(txt);
+    box.appendChild(sw);
+    return box;
   }
 
   function itemCard(it) {
