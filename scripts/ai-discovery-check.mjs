@@ -297,7 +297,9 @@ ok(["/for-ai-assistants", "/questions", "/questions/*", "/llms.txt", "/llms-full
   ok(/₦20,000/.test(card("Basic")) && /500 customer conversations/.test(card("Basic")) && /20 questions a day/.test(card("Basic")), "plan lineup: the Basic card says ₦20,000, 500 conversations, 20 a day");
   const talk = (c) => /<div class="pp">Talk to us<\/div>/.test(c) && /<a class="btn btn-2" href="\/contact">Talk to us<\/a>/.test(c) && !/₦/.test(c) && !/href="\/beta/.test(c);
   ok(talk(card("Standard")) && /1,200 customer conversations/.test(card("Standard")) && /40 questions a day/.test(card("Standard")), "plan lineup: the Standard card is Talk to us (no price, no beta button), 1,200 conversations, 40 a day");
-  ok(talk(card("Business Pro")) && /2,500 customer chats/.test(card("Business Pro")) && /From ₦150,000/.test(card("Enterprise")), "plan lineup: the Business Pro card is Talk to us, its features kept; Enterprise unchanged");
+  ok(talk(card("Business Pro")) && /2,500 customer chats/.test(card("Business Pro")) && talk(card("Enterprise")) && /Agreed with you after a call\./.test(card("Enterprise")), "plan lineup: the Business Pro and Enterprise cards are Talk to us, agreed after a call, no ₦ figure");
+  const enterprisePrice = [...built.filter((r) => !/^(terms|refund-policy)\.html$/.test(r)), ...generators].filter((r) => /₦\s?150,?000|150,000 a venue|naira\(150000\)/i.test(read(r)));
+  ok(!enterprisePrice.length, "plan lineup: no ₦150,000 Enterprise figure on any page or in the generators (the two legal pages aside)", enterprisePrice.join(", "));
   ok(/save when you pay for 3, 6 or 12 months/i.test(pricing) && /never leaves a customer without a reply/.test(pricing), "plan lineup: /pricing says how to save and that Remy never leaves a customer without a reply");
   ok(/you can upgrade<\/span>/.test(card("Free")) && !/add more/.test(card("Free")) && ["Lite", "Basic", "Standard"].every((n) => /upgrade or add more conversations/.test(card(n))), "plan lineup: Free says upgrade only; Lite, Basic and Standard say upgrade or add more conversations");
   const late = (pricing.match(/What happens if I pay late\?<\/summary>[\s\S]*?<\/details>/) || [""])[0];

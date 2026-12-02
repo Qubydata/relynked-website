@@ -24,7 +24,7 @@ export const BETA_LABEL = "Join the beta";
 /** Where an owner or tester signs in (coordinator, 30 Nov 2026: app.relynked.com is being retired). */
 export const SIGN_IN = "https://beta.relynked.com";
 /** Bump after changing site.css or site.js, so phones do not keep the old file. */
-export const V = "20261202p";
+export const V = "20261202q";
 export const OG = "/assets/og/relynked.png";
 /**
  * The plans with a fixed monthly price, for structured data. The plan lineup approved by the founder on 2 Dec 2026
