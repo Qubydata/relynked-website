@@ -297,6 +297,11 @@ ok(["/for-ai-assistants", "/questions", "/questions/*", "/llms.txt", "/llms-full
   ok(/₦40,000/.test(card("Standard")) && /1,200 customer conversations/.test(card("Standard")) && /40 questions a day/.test(card("Standard")), "plan lineup: the Standard card says ₦40,000, 1,200 conversations, 40 a day");
   ok(/₦100,000/.test(card("Business Pro")) && /2,500 customer chats/.test(card("Business Pro")) && /From ₦150,000/.test(card("Enterprise")), "plan lineup: Business Pro and Enterprise are unchanged");
   ok(/save when you pay for 3, 6 or 12 months/i.test(pricing) && /never leaves a customer without a reply/.test(pricing), "plan lineup: /pricing says how to save and that Remy never leaves a customer without a reply");
+  ok(/you can upgrade<\/span>/.test(card("Free")) && !/add more/.test(card("Free")) && ["Lite", "Basic", "Standard"].every((n) => /upgrade or add more conversations/.test(card(n))), "plan lineup: Free says upgrade only; Lite, Basic and Standard say upgrade or add more conversations");
+  const late = (pricing.match(/What happens if I pay late\?<\/summary>[\s\S]*?<\/details>/) || [""])[0];
+  ok(/moves to Free and keeps everything/.test(late) && !/paus/i.test(late), "plan lineup: paying late moves the business to Free and keeps everything, no pause");
+  const pauseHits = [...built.filter((r) => !/^(terms|refund-policy)\.html$/.test(r)), ...generators].filter((r) => /\b(Remy )?paus(es|ed)? (on WhatsApp )?until you pay|day 15/i.test(read(r)));
+  ok(!pauseHits.length, "plan lineup: no \"pauses until you pay\" or \"day 15\" outside the legal pages", pauseHits.join(", "));
   const faq = read("faq.html");
   ok(faq.includes("Free gives you 20 customer conversations a month answered by Remy and your website. Lite is ₦10,000 a month for 200, Basic ₦20,000 for 500, Standard ₦40,000 for 1,200."), "plan lineup: the FAQ's \"How much does it cost?\" answer is the approved wording");
 }

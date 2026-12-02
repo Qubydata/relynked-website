@@ -52,15 +52,18 @@ const crumbs = (items) => ({
 
 // ---------------------------------------------------------------- the plans (see PRICES AND LIMITS above)
 const SAVE = "Pay monthly, or save when you pay for 3, 6 or 12 months.";
+/** When a month's conversations run out (approved design, 2 Dec 2026): top ups are for paid plans only. */
+const RUN_OUT_FREE = "Conversations run out? Remy finishes the chats it started, and you can upgrade";
+const RUN_OUT_PAID = "Conversations run out? Remy finishes the chats it started, and you can upgrade or add more conversations";
 const PLANS = [
   { key: "free", name: "Free", price: 0, desc: "Your website, and Remy for your first customers.",
-    lines: ["1 business", "Remy answers 20 customer conversations a month", "A one time setup with Remy", "Ask Remy: 3 questions a day", "Orders from your page come straight to your app"] },
+    lines: ["1 business", "Remy answers 20 customer conversations a month", "A one time setup with Remy", "Ask Remy: 3 questions a day", "Orders from your page come straight to your app", RUN_OUT_FREE] },
   { key: "lite", name: "Lite", price: 10000, day: 333, prepay: true, desc: "Remy answers your customers.",
-    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 200 customer conversations a month", "Ask Remy: 10 questions a day", "Orders from your page come straight to your app"] },
+    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 200 customer conversations a month", "Ask Remy: 10 questions a day", "Orders from your page come straight to your app", RUN_OUT_PAID] },
   { key: "basic", name: "Basic", price: 20000, prepay: true, desc: "For a business with more chats every day.",
-    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 500 customer conversations a month", "Ask Remy: 20 questions a day", "Your menu, prices, orders and payments in one place", "Unlimited staff"] },
+    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 500 customer conversations a month", "Ask Remy: 20 questions a day", "Your menu, prices, orders and payments in one place", "Unlimited staff", RUN_OUT_PAID] },
   { key: "standard", name: "Standard", price: 40000, prepay: true, desc: "For a busier business, or two.",
-    lines: ["Everything in Basic, plus:", "Up to 2 businesses on one account", "Up to 1,200 customer conversations a month, shared", "Ask Remy: 40 questions a day", "Priority help"] },
+    lines: ["Everything in Basic, plus:", "Up to 2 businesses on one account", "Up to 1,200 customer conversations a month, shared", "Ask Remy: 40 questions a day", "Priority help", RUN_OUT_PAID] },
   { key: "business_pro", name: "Business Pro", price: 100000, desc: "For an owner with several businesses.",
     lines: ["Everything in Standard, plus:", "Up to 5 businesses on one account", "Up to 2,500 customer chats a month, shared", "Ask Remy: 150 big tasks a month, shared"] },
 ];
@@ -436,16 +439,16 @@ ${ctaBand()}`;
 // ---------------------------------------------------------------- pricing
 const PRICING_QA = [
   ["Is my website really included?", "Yes. Your shop page at relynked.com/yourname is part of every plan, including Free. There is no extra charge for it."],
-  ["What do I get on Free?", "Remy answers 20 customer conversations a month for your business, sets your business up with you once, and answers 3 of your Ask Remy questions a day. Your website is included, and orders from your page come straight to your app. There is nothing to pay."],
+  ["What do I get on Free?", "Remy answers 20 customer conversations a month for your business, sets your business up with you once, and answers 3 of your Ask Remy questions a day. Your website is included, and orders from your page come straight to your app. There is nothing to pay. If a month's conversations run out, Remy finishes the chats it started and never leaves a customer without a reply, and you can upgrade."],
   ["What is a customer conversation?", "One customer's conversation with your business on WhatsApp, also called a chat. If they go quiet for 8 hours and then write again, that is a new conversation. Your conversations start again every month, even if you pay for 3, 6 or 12 months at once."],
-  ["What happens when a month's conversations run out?", "Remy still finishes the chats it started and never leaves a customer without a reply. We tell you, and you can upgrade or add more."],
+  ["What happens when a month's conversations run out?", "Remy still finishes the chats it started and never leaves a customer without a reply. We tell you. On Free you can upgrade; on a paid plan you can upgrade or add more conversations."],
   ["What is an Ask Remy question?", "Something you ask Remy in the Relynked app, like changing a price or asking what sold today. Free has 3 a day, Lite 10, Basic 20 and Standard 40, and they start again every morning. Business Pro counts big tasks a month instead: heavier work like reading a photo of your price list."],
   ["How many staff can I add?", "As many as you like, on Basic and every plan above it."],
   ["Can I pay for more than one month?", "Yes. Pay monthly, or save when you pay for 3, 6 or 12 months."],
   ["Do you take a percentage of my sales?", "No. Relynked charges one flat price. We take no percentage of your sales and no fee per transaction. Your customers pay you straight into your own bank account, and Relynked never holds that money."],
   ["Are WhatsApp message charges included?", "No. Meta, the company behind WhatsApp, charges for some messages. That charge is not part of your plan."],
   ["How do I pay for my plan?", "From the Plan screen in the app, through Paystack, by card, bank transfer or USSD. When the payment lands, your plan is paid. If a payment goes through twice or is the wrong amount, it goes back to where it came from."],
-  ["What happens if I pay late?", "We remind you 3 days before your renewal date. After it, you get 7 days with everything working, then 7 more days with warnings. On day 15 Remy pauses on WhatsApp until you pay. Nothing is deleted."],
+  ["What happens if I pay late?", "When a paid plan runs out, your business moves to Free and keeps everything: your items, orders, customers and website. Pay again any time to go back to your plan."],
   ["Can prices change?", "We give at least 30 days' notice before a new price applies to your account."],
 ];
 const qa = (items) => `<div class="qa">\n${items.map(([q, a]) => `      <details><summary>${esc(q)}</summary><div class="ans"><p>${esc(a)}</p></div></details>`).join("\n")}\n    </div>`;
@@ -465,7 +468,7 @@ function pricing() {
 <section class="sec-tight" id="plans">
   <div class="wrap">
     ${planCards()}
-    <p class="plan-note">Prices in naira. Pay monthly, or save when you pay for 3, 6 or 12 months. A customer conversation, or chat, is one customer's conversation on WhatsApp; after 8 quiet hours a new message starts a new one. When a month's conversations run out, Remy still finishes the chats it started and never leaves a customer without a reply, and you can upgrade or add more. Ask Remy questions start again every morning. Meta's charges for WhatsApp messages are not part of your plan. <a href="/terms#chats">How chats are counted</a>.</p>
+    <p class="plan-note">Prices in naira. Pay monthly, or save when you pay for 3, 6 or 12 months. A customer conversation, or chat, is one customer's conversation on WhatsApp; after 8 quiet hours a new message starts a new one. When a month's conversations run out, Remy still finishes the chats it started and never leaves a customer without a reply. On Free you can upgrade; on a paid plan you can upgrade or add more conversations. Ask Remy questions start again every morning. Meta's charges for WhatsApp messages are not part of your plan. <a href="/terms#chats">How chats are counted</a>.</p>
   </div>
 </section>
 
@@ -557,7 +560,7 @@ const FAQ = [
   ["Can Remy understand voice notes?", "Not yet. When a customer sends a voice note, Remy kindly asks them to type."],
   ["Does Relynked hold my money or take a cut?", "No. Your customers pay straight into your own bank account. Free costs nothing, the other plans have a flat monthly price, and Relynked takes no percentage of your sales."],
   ["How much does it cost?", "Free gives you 20 customer conversations a month answered by Remy and your website. Lite is ₦10,000 a month for 200, Basic ₦20,000 for 500, Standard ₦40,000 for 1,200. See the pricing page for every plan."],
-  ["What happens when my conversations for the month run out?", "Remy still finishes the chats it started and never leaves a customer without a reply. You can upgrade or add more."],
+  ["What happens when my conversations for the month run out?", "Remy still finishes the chats it started and never leaves a customer without a reply. On Free you can upgrade; on a paid plan you can upgrade or add more conversations."],
   ["How do I start?", "Relynked is in a private beta. Join the beta and we send you what to do next."],
 ];
 function faq() {
