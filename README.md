@@ -102,3 +102,13 @@ off, every path is served as before. Pages answers any path it has no file for w
 own files are kept out of the function by `_routes.json`: run `node scripts/build-shop-routes.mjs` before every
 deploy (the deploy line above does) and add any new reserved word to `NOT_A_PAGE` in `functions/_shop.js`.
 Test it on the preview first (`--branch shop-staging`, preview environment variables) with `node scripts/shop-e2e.mjs`.
+
+## AI discovery pages (founder, 2 Dec 2026)
+
+`/for-ai-assistants` (a factual brief: what Relynked is, who it is for, what it does today, when it is and is not a
+good fit, how to apply, trust facts), `/questions` and `/questions/<slug>` (what owners ask AI assistants: a direct
+answer, steps any business can use, then where Relynked fits), `llms.txt` and `llms-full.txt` (llmstxt.org) are all
+written from one set of facts by `scripts/build-ai-pages.mjs`. Change the facts there, then run it,
+`build-industries.mjs` (sitemap), `build-shop-routes.mjs`, and check with `node scripts/ai-discovery-check.mjs`
+(also in CI). Everything is visible to people: no hidden text, nothing written to AI models, only the credentials the
+founder confirmed, only live features, no prices.
