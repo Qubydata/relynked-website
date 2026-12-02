@@ -34,6 +34,22 @@ export const OG = "/assets/og/relynked.png";
 export const PLAN_OFFERS = [["Lite", 3000], ["Basic", 20000], ["Standard", 40000], ["Business Pro", 100000]]
   .map(([name, price]) => ({ "@type": "Offer", name: `Relynked ${name}`, price: String(price), priceCurrency: "NGN", url: "https://relynked.com/pricing" }));
 
+/**
+ * The company, for structured data on every page that names it (founder, 2 Dec 2026: Relynked Ltd, registered with the
+ * Corporate Affairs Commission, RC 9837720, Benin City). sameAs lists only profiles that really exist and are linked
+ * from the site (the footer's Instagram).
+ */
+export const ORG_ID = `${SITE}/#organization`;
+export const WEBSITE_ID = `${SITE}/#website`;
+export const ORG = {
+  "@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, name: "Relynked", legalName: "Relynked Ltd",
+  url: `${SITE}/`, logo: `${SITE}/assets/img/icon-512.png`, sameAs: ["https://www.instagram.com/relynkedltd/"],
+  identifier: { "@type": "PropertyValue", propertyID: "CAC RC number", value: "9837720" },
+  address: { "@type": "PostalAddress", streetAddress: "7B Edegbe Street, off Giwa-Amu Street, GRA", addressLocality: "Benin City", addressRegion: "Edo State", addressCountry: "NG" },
+  areaServed: { "@type": "Country", name: "Nigeria" },
+  telephone: "+2349115671307", email: "hello@relynked.com",
+};
+
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 export const ARROW = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -180,6 +196,7 @@ ${KINDS.map(([l, h]) => `              <li><a href="${h}">${esc(l)}</a></li>`).j
           <ul>
             <li><a href="/how-it-works">How it works</a></li>
             <li><a href="/faq">Questions</a></li>
+            <li><a href="/questions">Questions owners ask</a></li>
           </ul>
         </div>
       </details>
@@ -225,6 +242,8 @@ ${NEEDS.map((n) => `        <a href="${needPath(n)}">${esc(n.menu)}</a>`).join("
         <a href="/how-it-works">How it works</a>
         <a href="/faq">Questions</a>
         <a href="/relynked#who-its-for">Kinds of business</a>
+        <a href="/questions">Questions owners ask</a>
+        <a href="/for-ai-assistants">For AI assistants</a>
       </div>
       <div>
         <p class="fh">Company</p>

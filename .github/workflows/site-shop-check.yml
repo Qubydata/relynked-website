@@ -29,3 +29,5 @@ jobs:
         run: node scripts/shop-functions-check.mjs
       - name: The edge cache
         run: node scripts/shop-edge-check.mjs
+      - name: AI discovery pages (llms.txt, /for-ai-assistants, /questions)
+        run: node scripts/ai-discovery-check.mjs
