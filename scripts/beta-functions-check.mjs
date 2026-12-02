@@ -176,5 +176,18 @@ const nn = new Function(js.match(/function nigerianNumber\(raw\) \{[\s\S]*?\n   
 ok(["0803 123 4567", "803 123 4567", "+234 803 123 4567", "2348031234567", "0803-123-4567"].every((x) => nn(x) === "+2348031234567"), "WhatsApp numbers in every common way become +2348031234567");
 ok(["", "12345", "0603 123 4567", "+44 7700 900123", "0803 123 456"].every((x) => nn(x) === ""), "and anything else is refused");
 
+// Search (founder, 2 Dec 2026): /beta is in Google; tester links and demos are not, and never name a tester word.
+ok(!/<meta name="robots"[^>]*noindex/i.test(html), "/beta itself is indexable: no noindex in the page");
+const headersFile = readFileSync(join(root, "_headers"), "utf8");
+ok(!/\/beta[^\n]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+X-Robots-Tag:[^\n]*noindex/i.test(headersFile + "\n") || !/^\/beta\b/m.test(headersFile), "no X-Robots-Tag noindex for /beta in _headers");
+const robotsTxt = readFileSync(join(root, "robots.txt"), "utf8");
+ok(!/^Disallow:\s*\/beta\b/im.test(robotsTxt), "robots.txt does not disallow /beta");
+ok(readFileSync(join(root, "sitemap.xml"), "utf8").includes("<loc>https://relynked.com/beta</loc>"), "/beta is in the sitemap");
+ok(html.includes('<link rel="canonical" href="https://relynked.com/beta">') && html.includes('<meta property="og:url" content="https://relynked.com/beta">'), "canonical and og:url are exactly https://relynked.com/beta");
+ok((html.match(/rel="canonical"[^>]*>/g) || []).every((t) => !/[?#]/.test(t)) && (html.match(/og:url"[^>]*>/g) || []).every((t) => !/[?#]/.test(t)) && !/rel=.?canonical|og:url|setAttribute\("href"/.test(js), "no query (so no tester word) in a canonical or og:url, and the script never changes them");
+ok(/<title>Try Relynked for your business · Relynked<\/title>/.test(html) && /<meta name="description" content="Apply to try Relynked[^"]{40,}">/.test(html), "a title and description for businesses");
+for (const m of ["og:type", "og:site_name", "og:title", "og:description", "og:image", "og:image:width", "og:image:height", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"]) ok(html.includes(`"${m}"`), `${m}, like the site's other pages`);
+ok(/if \(invite \|\| params\.get\("demo"\) !== null\)[\s\S]{0,200}robots\.content = "noindex"/.test(js), "a tester link (?k=) or a demo (?demo=1) says noindex");
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

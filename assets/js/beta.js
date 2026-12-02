@@ -18,6 +18,16 @@
   var demo = params.get("demo") === "1";
   var wantsBusiness = window.location.hash === "#business";
 
+  // SEARCH (founder, 2 Dec 2026): /beta is indexed, but a tester link (?k=) or a demo (?demo=1) never is. The page's
+  // canonical link and its OG address are fixed at relynked.com/beta in the HTML and never touched here, so no tester
+  // word can reach them; these pages also say noindex.
+  if (invite || params.get("demo") !== null) {
+    var robots = document.createElement("meta");
+    robots.name = "robots";
+    robots.content = "noindex";
+    document.head.appendChild(robots);
+  }
+
   var testerDoor = document.getElementById("tester-door");
   var businessDoor = document.getElementById("business-door");
   if (invited && !wantsBusiness) {
