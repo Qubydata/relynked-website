@@ -331,8 +331,8 @@ ${groups}
   <div class="wrap">
     <div class="teaser" data-rise>
       <div>
-        <p class="big">Start free on Lite.</p>
-        <p class="lead" style="margin-top:14px">Your website is included on every plan, and Relynked takes no cut of your sales. Remy answers your customers from Basic at ₦20,000 a month.</p>
+        <p class="big">Start free.</p>
+        <p class="lead" style="margin-top:14px">Free gives you 20 customer conversations a month answered by Remy and your website, and Relynked takes no cut of your sales. Lite is ₦10,000 a month for 200.</p>
       </div>
       <div class="acts" style="margin-top:0"><a class="btn btn-lg" href="/pricing">See every plan ${ARROW}</a></div>
     </div>

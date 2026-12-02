@@ -24,15 +24,15 @@ export const BETA_LABEL = "Join the beta";
 /** Where an owner or tester signs in (coordinator, 30 Nov 2026: app.relynked.com is being retired). */
 export const SIGN_IN = "https://beta.relynked.com";
 /** Bump after changing site.css or site.js, so phones do not keep the old file. */
-export const V = "20261130w";
+export const V = "20261202p";
 export const OG = "/assets/og/relynked.png";
 /**
- * The four plans with a fixed monthly price, for structured data. Checked on 30 Nov 2026 against the plan rows
- * (migrations 0593 Lite, 0069 and 0119 Basic and Standard, 0572 Business Pro) and the decision log.
- * Lite is free, price 0 (founder, 2 Dec 2026); the other prices are unchanged.
- * Enterprise is agreed per venue after a call, so it has no fixed price here.
+ * The plans with a fixed monthly price, for structured data. The plan lineup approved by the founder on 2 Dec 2026
+ * (remy-hq decisions/structured.md, 2026-12-02 "Plan names" and "Plan design approved"): Free ₦0, Lite ₦10,000,
+ * Basic ₦20,000. Standard, Business Pro and Enterprise are "Talk to us" with no price on the site (founder, 2 Dec 2026:
+ * "standard and pro cant be available on the beta it will drain us out... it should be talk to us"), so they have no Offer.
  */
-export const PLAN_OFFERS = [["Lite", 0], ["Basic", 20000], ["Standard", 40000], ["Business Pro", 100000]]
+export const PLAN_OFFERS = [["Free", 0], ["Lite", 10000], ["Basic", 20000]]
   .map(([name, price]) => ({ "@type": "Offer", name: `Relynked ${name}`, price: String(price), priceCurrency: "NGN", url: "https://relynked.com/pricing" }));
 
 /**
@@ -67,21 +67,21 @@ export const NEEDS = [
     menu: "Reply customers when you are away",
     title: "Reply my WhatsApp customers when I'm busy or away",
     line: "Remy, the assistant inside Relynked, answers every chat from your real prices, day or night, in English or Pidgin, and calls you in when a person is needed.",
-    shot: "whatsapp-chat", plan: "On Basic and every plan above it. Lite has no AI: customers get your store link instead.",
+    shot: "whatsapp-chat", plan: "On every plan. Free answers 20 customer conversations a month, Lite 200, Basic 500 and Standard 1,200.",
   },
   {
     id: "r2", slug: "free-website", old: [],
     menu: "A free website for your business",
     title: "A free website for my business",
     line: "Your shop page on relynked.com comes with every plan: your items, your prices, Order on WhatsApp, and a QR code for your counter.",
-    shot: "shop-page", plan: "Included in every plan, including the free Lite plan. No extra charge.",
+    shot: "shop-page", plan: "Included in every plan, including Free. No extra charge.",
   },
   {
     id: "r3", slug: "orders-and-payments", old: ["payments"],
     menu: "Take orders, no fake alerts",
     title: "Take orders and get paid, no fake alerts",
     line: "Every order is read back for a clear yes, your bank details go out exactly as you saved them, and nothing is marked paid until the money is in your bank.",
-    shot: "order-payment", plan: "Remy takes orders on Basic and every plan above it. On Lite, orders from your shop page come straight to your app.",
+    shot: "order-payment", plan: "Remy takes orders on every plan, from Free up. Orders from your shop page come straight to your app.",
   },
   {
     id: "r4", slug: "catalogue-and-stock", old: ["stock"],

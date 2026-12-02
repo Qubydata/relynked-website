@@ -58,9 +58,12 @@ comment at the top of `scripts/build-site.mjs` lists them and the figures left o
 seats per plan, floor screens per plan, Lite and Business Pro quarterly and yearly prices, the trial,
 two WhatsApp numbers). Never publish a figure that the code and the decisions do not both say.
 
-Lite is free (founder, 2 Dec 2026): it shows as Free (₦0), its Offer in the structured data has price 0, and
-`scripts/ai-discovery-check.mjs` fails if the old Lite figure comes back on any page, in the llms files or in the
-build scripts. Basic, Standard, Business Pro and Enterprise prices are unchanged.
+The plan lineup (founder approved 2 Dec 2026, remy-hq decision log): Free ₦0 (20 customer conversations a month
+answered by Remy, a one time setup with Remy, 3 Ask Remy questions a day), Lite ₦10,000 (200, 10 a day), Basic
+₦20,000 (500, 20 a day), Standard ₦40,000 (1,200, 40 a day). Business Pro and Enterprise are unchanged. Billing is
+monthly, or prepaid for 3, 6 or 12 months ("save when you pay for 3, 6 or 12 months", no discount figures).
+`scripts/ai-discovery-check.mjs` checks the cards, the FAQ answer and the Offers on every page, and fails if ₦3,000,
+"Lite is free", Standard's old 1,500 or a discount figure comes back.
 
 ## Pictures and the phone frame
 
