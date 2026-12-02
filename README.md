@@ -126,6 +126,16 @@ written from one set of facts by `scripts/build-ai-pages.mjs`. Change the facts 
 (also in CI). Everything is visible to people: no hidden text, nothing written to AI models, only the credentials the
 founder confirmed, only live features, no prices.
 
+## Learn Relynked (founder, 2 Dec 2026)
+
+`/learn` and `/learn/<slug>`: the public help centre, no sign in. Each guide is a short title, 3 to 5 numbered steps and
+the tester to-do page's looping picture (the real app screens in `assets/beta/todo` and `assets/learn/app`, or the drawn
+WhatsApp chat), still on its first frame for reduced motion, then "Still stuck? Message us on WhatsApp". The words and
+loops are in `scripts/learn-content.mjs` (only live features; its top says what was left out); `scripts/build-learn.mjs`
+writes the pages with HowTo (or Article) and BreadcrumbList JSON-LD; `assets/js/learn.js` runs the search box and the
+loops. Then run `build-industries.mjs` (sitemap), `build-shop-routes.mjs`, and check with `node scripts/learn-check.mjs`
+(also in CI). `/beta/todo` stays the testers' own page. `learn` is never a shop name (`functions/_shop.js`).
+
 ## The blog (founder, 2 Dec 2026)
 
 `/blog` and `/blog/<slug>`: guides for owners who search Google or ask AI assistants about WhatsApp automation in

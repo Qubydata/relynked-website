@@ -306,6 +306,7 @@ Longer guides on WhatsApp automation in Nigeria, each with its sources: https://
 - [Bookings and jobs](https://relynked.com/relynked/bookings-and-jobs): free times offered and booked
 - [Staff and more than one shop](https://relynked.com/relynked/staff-and-branches): own sign in for each person, roles
 - [How it works](https://relynked.com/how-it-works): from sign in to the first order answered
+- [Learn Relynked](https://relynked.com/learn): short how-to guides for owners using the app, no sign in
 - [Questions about Relynked and Remy](https://relynked.com/faq): the questions owners ask about the app
 - [Contact](https://relynked.com/contact): phone, email and address in Benin City
 - [Privacy policy](https://relynked.com/privacy): what is collected and why, rights under the Nigeria Data Protection Act 2023

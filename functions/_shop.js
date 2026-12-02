@@ -71,7 +71,7 @@ export const NOT_A_PAGE = new Set([
   "api", "assets", "functions", "industries", "o", "s", "reference", "scripts", "app", "staff", "www", "admin", "login",
   "support", "help", "pricing", "product", "careers", "contact", "press", "privacy", "terms", "refund-policy",
   "data-deletion", "how-it-works", "dashboard", "index", "robots", "sitemap", "favicon", "furjejkwnfuh737-x3-shift26",
-  "faq", "console", "options", "questions", "for-ai-assistants", "llms", "llms-full", "articles",
+  "faq", "console", "options", "questions", "for-ai-assistants", "llms", "llms-full", "articles", "learn",
   // Relynked's apps, services and host words.
   "mail", "email", "status", "cdn", "static", "floor", "kitchen", "bar", "pos", "waiter", "till", "store", "storekeeper",
   "cashier", "bartender", "docs", "git", "next", "pages", "remy", "relynked", "vettar", "qubydata", "auth", "oauth",

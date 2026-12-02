@@ -33,5 +33,7 @@ jobs:
         run: node scripts/ai-discovery-check.mjs
       - name: The blog (/blog, /blog/<slug>)
         run: node scripts/blog-check.mjs
+      - name: Learn Relynked (/learn, /learn/<slug>)
+        run: node scripts/learn-check.mjs
       - name: Each plan card has its own crown
         run: node scripts/plan-crowns-check.mjs
