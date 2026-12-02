@@ -27,7 +27,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  ARROW, BETA, BETA_LABEL, NEEDS, PLAN_OFFERS, SITE, TICK, ctaBand, drawing, esc, needPath, page, phone, reshell, writeIfChanged,
+  ARROW, BETA, BETA_LABEL, NEEDS, ORG, ORG_ID, PLAN_OFFERS, SITE, TICK, ctaBand, drawing, esc, needPath, page, phone, reshell, WEBSITE_ID, writeIfChanged,
 } from "./site-shell.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,12 +42,6 @@ const crumbs = (items) => ({
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
 });
-const ORG = {
-  "@context": "https://schema.org", "@type": "Organization", name: "Relynked", legalName: "Relynked Ltd",
-  url: `${SITE}/`, logo: `${SITE}/assets/img/logo.svg`, sameAs: ["https://www.instagram.com/relynkedltd/"],
-  address: { "@type": "PostalAddress", streetAddress: "7B Edegbe Street, off Giwa-Amu Street, GRA", addressLocality: "Benin City", addressRegion: "Edo State", addressCountry: "NG" },
-  telephone: "+2349115671307", email: "hello@relynked.com",
-};
 
 // ---------------------------------------------------------------- the plans (see PRICES AND LIMITS above)
 const PLANS = [
@@ -243,7 +237,7 @@ ${ctaBand()}`;
   return page({
     title: "Relynked: your business runs from one app",
     description, canonical: `${SITE}/`,
-    jsonld: [ORG, { "@context": "https://schema.org", "@type": "WebSite", name: "Relynked", url: `${SITE}/` }, APP_LD(`${SITE}/`, description)],
+    jsonld: [ORG, { "@context": "https://schema.org", "@type": "WebSite", "@id": WEBSITE_ID, name: "Relynked", url: `${SITE}/`, publisher: { "@id": ORG_ID } }, APP_LD(`${SITE}/`, description)],
     body,
   });
 }
