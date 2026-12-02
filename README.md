@@ -58,6 +58,10 @@ comment at the top of `scripts/build-site.mjs` lists them and the figures left o
 seats per plan, floor screens per plan, Lite and Business Pro quarterly and yearly prices, the trial,
 two WhatsApp numbers). Never publish a figure that the code and the decisions do not both say.
 
+Lite is free (founder, 2 Dec 2026): it shows as Free (₦0), its Offer in the structured data has price 0, and
+`scripts/ai-discovery-check.mjs` fails if the old Lite figure comes back on any page, in the llms files or in the
+build scripts. Basic, Standard, Business Pro and Enterprise prices are unchanged.
+
 ## Pictures and the phone frame
 
 - **Phone frame:** one component, `phone()` in `scripts/site-shell.mjs` and the `.phone` rules in

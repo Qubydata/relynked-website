@@ -255,5 +255,28 @@ ok(["questions", "for-ai-assistants", "llms", "llms-full"].every((n) => !isHandl
 const routes = JSON.parse(read("_routes.json")).exclude;
 ok(["/for-ai-assistants", "/questions", "/questions/*", "/llms.txt", "/llms-full.txt"].every((r) => routes.includes(r)), "_routes.json keeps them with the site");
 
+// ---------------------------------------------------------------- Lite is free (founder, 2 Dec 2026)
+// Lite was ₦3,000 a month and is now free (₦0). The old figure must not come back on any built page, in the llms
+// files, in JSON-LD, or in the scripts that write them. Other prices (Basic, Standard, Business Pro) are unchanged.
+{
+  const OLD_LITE = /(?:₦|\bN|\bNGN ?)?\b3,000\b|\b3000\b/;
+  const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = dir ? `${dir}/${e.name}` : e.name;
+    if (e.isDirectory()) return [".git", "node_modules", "assets", "functions", ".github"].includes(e.name) ? [] : walk(rel);
+    return /\.(html|txt|xml|json)$/.test(e.name) ? [rel] : [];
+  });
+  const built = walk("");
+  const generators = readdirSync(join(root, "scripts")).filter((f) => /^(build-.*|site-shell)\.mjs$/.test(f)).map((f) => `scripts/${f}`);
+  const hits = [...built, ...generators].filter((rel) => OLD_LITE.test(read(rel)));
+  ok(built.length > 50 && generators.length >= 4, `Lite is free: scanned ${built.length} built files and ${generators.length} generators`);
+  ok(!hits.length, "Lite is free: no \"3,000\" or \"N3,000\" on any page, llms file, JSON-LD or generator", hits.map((r) => `${r}: ${read(r).match(OLD_LITE)[0]}`).join(", "));
+  const pricing = read("pricing.html");
+  const offers = jsonLdBlocks(pricing).flatMap((b) => { try { return [].concat(JSON.parse(b).offers || []); } catch { return []; } });
+  const lite = offers.find((o) => o.name === "Relynked Lite");
+  ok(lite && lite.price === "0" && lite.priceCurrency === "NGN", "Lite is free: the Lite Offer on /pricing has price 0", JSON.stringify(lite));
+  ok(/<b class="pn">Lite<\/b>[\s\S]*?<div class="pp">Free<small>₦0<\/small><\/div>/.test(pricing), "Lite is free: the Lite card on /pricing says Free (₦0)");
+  ok(offers.some((o) => o.name === "Relynked Basic" && o.price === "20000"), "Lite is free: Basic is still ₦20,000 in the Offers");
+}
+
 console.log(`\nai-discovery-check: ${passed} passed, ${failed} failed${vocab ? "" : " (no schema.org vocabulary: JSON-LD only parsed)"}`);
 process.exit(failed ? 1 : 0);

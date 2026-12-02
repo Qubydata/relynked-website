@@ -22,6 +22,9 @@
  * seats (open), Business Pro seats and screens (provisional), floor screens per plan (not confirmed live), Lite and
  * Business Pro quarterly and yearly prices (provisional), the free trial (during the beta new accounts become
  * testers), two WhatsApp numbers (switched off).
+ *
+ * LITE IS FREE (founder, 2 Dec 2026): Lite is ₦0, with the website included and no AI. Every other price is unchanged.
+ * scripts/ai-discovery-check.mjs fails if the old Lite price comes back on any page or in these scripts.
  */
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -45,7 +48,7 @@ const crumbs = (items) => ({
 
 // ---------------------------------------------------------------- the plans (see PRICES AND LIMITS above)
 const PLANS = [
-  { key: "lite", name: "Lite", price: 3000, desc: "Your website, and orders straight to your app.",
+  { key: "lite", name: "Lite", price: 0, desc: "Your website, and orders straight to your app.",
     lines: ["1 business", "Customers who message Relynked's WhatsApp number with your shop code get your store link", "Orders from your page come straight to your app", "No AI on Lite: Remy does not answer here"] },
   { key: "basic", name: "Basic", price: 20000, q: 57000, y: 200000, desc: "Remy answers your customers.",
     lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 500 customer chats a month", "Ask Remy: 50 big tasks a month", "Your menu, prices, orders and payments in one place", "Unlimited staff"] },
@@ -70,8 +73,8 @@ function planBanner(key, name) {
 function planCards() {
   const cards = PLANS.map((p) => `      <div class="plan" data-rise>
         ${planBanner(p.key, p.name)}
-        <div class="pp">${naira(p.price)}<small>a month</small></div>
-        ${p.q ? `<div class="pq">Or ${naira(p.q)} a quarter, ${naira(p.y)} a year.</div>` : '<div class="pq">Paid monthly.</div>'}
+        <div class="pp">${p.price === 0 ? "Free<small>₦0</small>" : `${naira(p.price)}<small>a month</small>`}</div>
+        ${p.price === 0 ? '<div class="pq">Nothing to pay.</div>' : p.q ? `<div class="pq">Or ${naira(p.q)} a quarter, ${naira(p.y)} a year.</div>` : '<div class="pq">Paid monthly.</div>'}
         <p class="pd">${p.desc}</p>
         <ul>
           <li class="first">${TICK}<span>Your website included</span></li>
@@ -170,13 +173,13 @@ function home() {
       <h1 class="rise">Your business runs from <span class="hl">one app.</span></h1>
       <p class="lead rise d1">Relynked keeps your items, prices, orders, money and staff in one place. Remy, the assistant inside it, replies your WhatsApp customers when you are busy or away.</p>
       <div class="acts rise d2"><a class="btn btn-lg" href="${BETA}">${BETA_LABEL} ${ARROW}</a><a class="btn btn-2 btn-lg" href="/pricing">See pricing</a></div>
-      <p class="note rise d3">From ₦3,000 a month, with your website included. No cut of your sales.</p>
+      <p class="note rise d3">Start free, with your website included. No cut of your sales.</p>
     </div>
     <div class="stage rise d2">
       ${doodles()}
       <div class="duo">
         <figure class="duo-a">${phone("whatsapp-chat", "A customer asking Mama Put Grill for asun and suya on WhatsApp, and Remy replying with the prices and reading the order back", { eager: true })}<figcaption>Your customer, on WhatsApp</figcaption></figure>
-        <figure class="duo-b">${phone("ask-remy-owner", "The owner telling Ask Remy in the Relynked app that asun is finished and suya is now 3,000, with Remy's two cards", {})}<figcaption>You, in Relynked</figcaption></figure>
+        <figure class="duo-b">${phone("ask-remy-owner", "The owner telling Ask Remy in the Relynked app that asun is finished and changing the price of suya, with Remy's two cards", {})}<figcaption>You, in Relynked</figcaption></figure>
       </div>
     </div>
   </div>
@@ -202,7 +205,7 @@ ${needList({ id: "needs", head: `<h2>What do you <span class="hl">need?</span></
     <div class="band-shot" data-rise>${phone("shop-page", "A test shop's page on relynked.com with its items, a QR code and an Order on WhatsApp button", { cls: "phone-sm" })}</div>
     <div class="band-text" data-rise>
       <h2>A free website with <span class="hl">every plan.</span></h2>
-      <p class="lead">Included in your Relynked subscription, from ₦3,000 a month. No extra charge.</p>
+      <p class="lead">Included in every plan, including the free Lite plan. No extra charge.</p>
       ${pts(["relynked.com/yourname, with your items and prices", "Order on WhatsApp, Directions and a QR code for your counter", "Edit it on the page itself"])}
       <a class="go" href="${needPath(NEEDS[1])}">See the shop page ${ARROW}</a>
     </div>
@@ -225,7 +228,7 @@ ${needList({ id: "needs", head: `<h2>What do you <span class="hl">need?</span></
   <div class="wrap">
     <div class="teaser" data-rise>
       <div>
-        <p class="big">From ₦3,000 a month.</p>
+        <p class="big">Start free on Lite.</p>
         <p class="lead" style="margin-top:14px">Your website is included on every plan, and Relynked takes no cut of your sales. Remy answers your customers from Basic at ₦20,000 a month.</p>
       </div>
       <div class="acts" style="margin-top:0"><a class="btn btn-lg" href="/pricing">See every plan ${ARROW}</a></div>
@@ -297,7 +300,7 @@ const NEED_BODY = {
   },
   r2: {
     h: "A free website for <span class=\"hl\">your business.</span>",
-    lead: "A free website with every plan: your shop page at relynked.com/yourname. Included in your Relynked subscription, from ₦3,000 a month. No extra charge.",
+    lead: "A free website with every plan: your shop page at relynked.com/yourname. Included in every plan, including the free Lite plan. No extra charge.",
     points: [
       "Your items and prices, sorted the way you sell them, with search.",
       "An Order on WhatsApp button that brings the customer's choice into your chat.",
@@ -424,7 +427,7 @@ ${ctaBand()}`;
 
 // ---------------------------------------------------------------- pricing
 const PRICING_QA = [
-  ["Is my website really included?", "Yes. Your shop page at relynked.com/yourname is part of every plan, from Lite at ₦3,000 a month. There is no extra charge for it."],
+  ["Is my website really included?", "Yes. Your shop page at relynked.com/yourname is part of every plan, including the free Lite plan. There is no extra charge for it."],
   ["What does Lite not include?", "Lite has no AI. Remy does not answer your customers and there is no Ask Remy. Customers who message Relynked's WhatsApp number with your shop code get your store link, and the orders they place on your page come straight to your app."],
   ["What is a customer chat?", "One customer's conversation with your business on WhatsApp. If they go quiet for 8 hours and then write again, that is a new chat. Your chats start again every month, even if you pay quarterly or yearly. When a month's chats run out, new chats come to you instead of Remy, and a chat Remy is already in carries on."],
   ["What is a big task?", "Heavier work in Ask Remy, like reading a photo of your price list or setting up your business. Everyday questions are not counted, and past the limit Remy keeps answering them."],
@@ -441,7 +444,7 @@ const faqLd = (items) => ({
   mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
 });
 function pricing() {
-  const description = "Relynked plans from ₦3,000 a month, with your website included on every plan. Remy answers your WhatsApp customers from Basic at ₦20,000. No cut of your sales.";
+  const description = "Relynked plans start free: Lite is ₦0, and your website is included on every plan. Remy answers your WhatsApp customers from Basic at ₦20,000. No cut of your sales.";
   const body = `<section class="page-hero">
   <div class="wrap">
     <h1 class="rise" style="max-width:14ch">One flat price. Your website <span class="hl">included.</span></h1>
@@ -466,7 +469,7 @@ function pricing() {
 
 ${ctaBand()}`;
   return page({
-    title: "Pricing: from ₦3,000 a month, website included · Relynked",
+    title: "Pricing: start free, website included · Relynked",
     description, canonical: `${SITE}/pricing`, here: "pricing",
     jsonld: [
       { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Relynked", applicationCategory: "BusinessApplication", operatingSystem: "Web", url: `${SITE}/pricing`, description, offers: OFFERS },
@@ -542,8 +545,8 @@ const FAQ = [
   ["I don't have a business WhatsApp number. Can I still use it?", "Yes. Your shop page works with Relynked's WhatsApp number and your own shop code, so customers still reach you."],
   ["Does Remy answer on Instagram or Facebook Messenger?", "Not yet. Remy answers on WhatsApp today."],
   ["Can Remy understand voice notes?", "Not yet. When a customer sends a voice note, Remy kindly asks them to type."],
-  ["Does Relynked hold my money or take a cut?", "No. Your customers pay straight into your own bank account. Relynked charges a flat monthly price and takes no percentage of your sales."],
-  ["How much does it cost?", "From ₦3,000 a month on Lite, which includes your website but no AI. Remy answers your customers from Basic at ₦20,000 a month. See the pricing page for every plan."],
+  ["Does Relynked hold my money or take a cut?", "No. Your customers pay straight into your own bank account. Lite is free, the other plans have a flat monthly price, and Relynked takes no percentage of your sales."],
+  ["How much does it cost?", "Lite is free and includes your website, with no AI. Remy answers your customers from Basic at ₦20,000 a month. See the pricing page for every plan."],
   ["How do I start?", "Relynked is in a private beta. Join the beta and we send you what to do next."],
 ];
 function faq() {
