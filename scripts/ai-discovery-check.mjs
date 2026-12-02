@@ -255,11 +255,18 @@ ok(["questions", "for-ai-assistants", "llms", "llms-full"].every((n) => !isHandl
 const routes = JSON.parse(read("_routes.json")).exclude;
 ok(["/for-ai-assistants", "/questions", "/questions/*", "/llms.txt", "/llms-full.txt"].every((r) => routes.includes(r)), "_routes.json keeps them with the site");
 
-// ---------------------------------------------------------------- Lite is free (founder, 2 Dec 2026)
-// Lite was ₦3,000 a month and is now free (₦0). The old figure must not come back on any built page, in the llms
-// files, in JSON-LD, or in the scripts that write them. Other prices (Basic, Standard, Business Pro) are unchanged.
+// ---------------------------------------------------------------- the plan lineup (founder, 2 Dec 2026)
+// Free is ₦0 (20 customer conversations a month), Lite is ₦10,000 (200), Basic ₦20,000 (500), Standard ₦40,000 (1,200,
+// was 1,500). Lite was ₦3,000 before 2 Dec, then briefly the free plan's name; neither may come back. No discount
+// figures are published ("save when you pay for 3, 6 or 12 months"). Checked on every built page, the llms files,
+// JSON-LD and the scripts that write them.
 {
-  const OLD_LITE = /(?:₦|\bN|\bNGN ?)?\b3,000\b|\b3000\b/;
+  const RETIRED = [
+    [/(?:₦|\bN|\bNGN ?)?\b3,000\b|\b3000\b/, "3,000 (the old Lite price)"],
+    [/\bfree Lite\b|\bLite is free\b|\bLite is ₦0\b|Start free on Lite/i, "\"Lite is free\" or \"free Lite\""],
+    [/1,500 customer|\b1500 customer/i, "\"1,500 customer chats\" (Standard's old figure)"],
+    [/\bsaves? \d+ ?%|\d+ ?% off|10 months for 12/i, "discount figure (\"save 5%\", \"10 months for 12\")"],
+  ];
   const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = dir ? `${dir}/${e.name}` : e.name;
     if (e.isDirectory()) return [".git", "node_modules", "assets", "functions", ".github"].includes(e.name) ? [] : walk(rel);
@@ -267,15 +274,31 @@ ok(["/for-ai-assistants", "/questions", "/questions/*", "/llms.txt", "/llms-full
   });
   const built = walk("");
   const generators = readdirSync(join(root, "scripts")).filter((f) => /^(build-.*|site-shell)\.mjs$/.test(f)).map((f) => `scripts/${f}`);
-  const hits = [...built, ...generators].filter((rel) => OLD_LITE.test(read(rel)));
-  ok(built.length > 50 && generators.length >= 4, `Lite is free: scanned ${built.length} built files and ${generators.length} generators`);
-  ok(!hits.length, "Lite is free: no \"3,000\" or \"N3,000\" on any page, llms file, JSON-LD or generator", hits.map((r) => `${r}: ${read(r).match(OLD_LITE)[0]}`).join(", "));
+  ok(built.length > 50 && generators.length >= 4, `plan lineup: scanned ${built.length} built files and ${generators.length} generators`);
+  for (const [re, what] of RETIRED) {
+    // The generators' own header comments name the old figures to explain the change; only built pages are held to "1,500" and "Lite is free".
+    const scan = /3,000|discount/.test(what) ? [...built, ...generators] : built;
+    const hits = scan.filter((rel) => re.test(read(rel)));
+    ok(!hits.length, `plan lineup: no ${what} on any page, llms file or JSON-LD${scan.length > built.length ? " or generator" : ""}`, hits.map((r) => `${r}: ${read(r).match(re)[0]}`).join(", "));
+  }
+  const offersOf = (html) => jsonLdBlocks(html).flatMap((b) => { try { return [].concat(JSON.parse(b).offers || []); } catch { return []; } });
+  const want = { "Relynked Free": "0", "Relynked Lite": "10000", "Relynked Basic": "20000", "Relynked Standard": "40000", "Relynked Business Pro": "100000" };
+  const withOffers = built.filter((rel) => rel.endsWith(".html") && offersOf(read(rel)).length);
+  const wrong = withOffers.filter((rel) => {
+    const o = offersOf(read(rel));
+    return o.length !== 5 || o.some((x) => want[x.name] !== x.price || x.priceCurrency !== "NGN");
+  });
+  ok(withOffers.length >= 25 && !wrong.length, `plan lineup: Offers on ${withOffers.length} pages are Free 0, Lite 10000, Basic 20000, Standard 40000, Business Pro 100000`, wrong.join(", "));
   const pricing = read("pricing.html");
-  const offers = jsonLdBlocks(pricing).flatMap((b) => { try { return [].concat(JSON.parse(b).offers || []); } catch { return []; } });
-  const lite = offers.find((o) => o.name === "Relynked Lite");
-  ok(lite && lite.price === "0" && lite.priceCurrency === "NGN", "Lite is free: the Lite Offer on /pricing has price 0", JSON.stringify(lite));
-  ok(/<b class="pn">Lite<\/b>[\s\S]*?<div class="pp">Free<small>₦0<\/small><\/div>/.test(pricing), "Lite is free: the Lite card on /pricing says Free (₦0)");
-  ok(offers.some((o) => o.name === "Relynked Basic" && o.price === "20000"), "Lite is free: Basic is still ₦20,000 in the Offers");
+  const card = (name) => (pricing.match(new RegExp(`<b class="pn">${name}</b>[\\s\\S]*?</a>`)) || [""])[0];
+  ok(/<div class="pp">Free<small>₦0<\/small><\/div>/.test(card("Free")) && /20 customer conversations a month/.test(card("Free")) && /3 questions a day/.test(card("Free")), "plan lineup: the Free card says ₦0, 20 conversations, 3 Ask Remy questions a day");
+  ok(/<div class="pp">₦10,000<small>a month<\/small><\/div>/.test(card("Lite")) && /200 customer conversations/.test(card("Lite")) && /10 questions a day/.test(card("Lite")), "plan lineup: the Lite card says ₦10,000 a month, 200 conversations, 10 a day");
+  ok(/₦20,000/.test(card("Basic")) && /500 customer conversations/.test(card("Basic")) && /20 questions a day/.test(card("Basic")), "plan lineup: the Basic card says ₦20,000, 500 conversations, 20 a day");
+  ok(/₦40,000/.test(card("Standard")) && /1,200 customer conversations/.test(card("Standard")) && /40 questions a day/.test(card("Standard")), "plan lineup: the Standard card says ₦40,000, 1,200 conversations, 40 a day");
+  ok(/₦100,000/.test(card("Business Pro")) && /2,500 customer chats/.test(card("Business Pro")) && /From ₦150,000/.test(card("Enterprise")), "plan lineup: Business Pro and Enterprise are unchanged");
+  ok(/save when you pay for 3, 6 or 12 months/i.test(pricing) && /never leaves a customer without a reply/.test(pricing), "plan lineup: /pricing says how to save and that Remy never leaves a customer without a reply");
+  const faq = read("faq.html");
+  ok(faq.includes("Free gives you 20 customer conversations a month answered by Remy and your website. Lite is ₦10,000 a month for 200, Basic ₦20,000 for 500, Standard ₦40,000 for 1,200."), "plan lineup: the FAQ's \"How much does it cost?\" answer is the approved wording");
 }
 
 console.log(`\nai-discovery-check: ${passed} passed, ${failed} failed${vocab ? "" : " (no schema.org vocabulary: JSON-LD only parsed)"}`);

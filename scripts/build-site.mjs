@@ -23,8 +23,12 @@
  * Business Pro quarterly and yearly prices (provisional), the free trial (during the beta new accounts become
  * testers), two WhatsApp numbers (switched off).
  *
- * LITE IS FREE (founder, 2 Dec 2026): Lite is ₦0, with the website included and no AI. Every other price is unchanged.
- * scripts/ai-discovery-check.mjs fails if the old Lite price comes back on any page or in these scripts.
+ * THE PLAN LINEUP (founder approved 2 Dec 2026, remy-hq decisions/structured.md 2026-12-02 "Plan names" and "Plan
+ * design approved"): Free ₦0 (20 customer conversations a month answered by Remy, a one time setup with Remy, 3 Ask
+ * Remy questions a day), Lite ₦10,000 (200, 10 a day), Basic ₦20,000 (500, 20 a day), Standard ₦40,000 (1,200, was
+ * 1,500; 40 a day). Business Pro and Enterprise are unchanged. Billing is monthly, or prepaid for 3, 6 or 12 months
+ * with a saving; no discount figures are published. During testing, accepted businesses use Relynked free.
+ * scripts/ai-discovery-check.mjs fails if the old figures come back on any page or in these scripts.
  */
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -47,13 +51,16 @@ const crumbs = (items) => ({
 });
 
 // ---------------------------------------------------------------- the plans (see PRICES AND LIMITS above)
+const SAVE = "Pay monthly, or save when you pay for 3, 6 or 12 months.";
 const PLANS = [
-  { key: "lite", name: "Lite", price: 0, desc: "Your website, and orders straight to your app.",
-    lines: ["1 business", "Customers who message Relynked's WhatsApp number with your shop code get your store link", "Orders from your page come straight to your app", "No AI on Lite: Remy does not answer here"] },
-  { key: "basic", name: "Basic", price: 20000, q: 57000, y: 200000, desc: "Remy answers your customers.",
-    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 500 customer chats a month", "Ask Remy: 50 big tasks a month", "Your menu, prices, orders and payments in one place", "Unlimited staff"] },
-  { key: "standard", name: "Standard", price: 40000, q: 114000, y: 400000, desc: "For a busier business, or two.",
-    lines: ["Everything in Basic, plus:", "Up to 2 businesses on one account", "Up to 1,500 customer chats a month, shared", "Ask Remy: 80 big tasks a month, shared", "Priority help"] },
+  { key: "free", name: "Free", price: 0, desc: "Your website, and Remy for your first customers.",
+    lines: ["1 business", "Remy answers 20 customer conversations a month", "A one time setup with Remy", "Ask Remy: 3 questions a day", "Orders from your page come straight to your app"] },
+  { key: "lite", name: "Lite", price: 10000, day: 333, prepay: true, desc: "Remy answers your customers.",
+    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 200 customer conversations a month", "Ask Remy: 10 questions a day", "Orders from your page come straight to your app"] },
+  { key: "basic", name: "Basic", price: 20000, prepay: true, desc: "For a business with more chats every day.",
+    lines: ["1 business", "Remy answers your customers on WhatsApp", "Up to 500 customer conversations a month", "Ask Remy: 20 questions a day", "Your menu, prices, orders and payments in one place", "Unlimited staff"] },
+  { key: "standard", name: "Standard", price: 40000, prepay: true, desc: "For a busier business, or two.",
+    lines: ["Everything in Basic, plus:", "Up to 2 businesses on one account", "Up to 1,200 customer conversations a month, shared", "Ask Remy: 40 questions a day", "Priority help"] },
   { key: "business_pro", name: "Business Pro", price: 100000, desc: "For an owner with several businesses.",
     lines: ["Everything in Standard, plus:", "Up to 5 businesses on one account", "Up to 2,500 customer chats a month, shared", "Ask Remy: 150 big tasks a month, shared"] },
 ];
@@ -62,10 +69,11 @@ const naira = (n) => `₦${n.toLocaleString("en-NG")}`;
  * THE PLAN BANNER (founder, 30 Nov 2026): each card opens with the app's own lime plan banner (Remy repo
  * ui/lookRows.tsx LkPlanBanner): the plan's name in bold and its hand drawn crown with the sparkle on the right.
  * The crowns are the app's PlanCrown drawings, exported 1:1 to assets/plans/<the app's plan key>.svg; Lite is the
- * ace card, as in the app. Each crown keeps the app's relative size through its viewBox width (--vbw).
+ * ace card, as in the app. Free has no crown. Each crown keeps the app's relative size through its viewBox width (--vbw).
  */
 const CROWN_FILE = { lite: "lite", basic: "starter", standard: "standard", business_pro: "business_pro", enterprise: "venue" };
 function planBanner(key, name) {
+  if (!CROWN_FILE[key]) return `<div class="pbn"><b class="pn">${name}</b></div>`;
   const rel = `assets/plans/${CROWN_FILE[key]}.svg`;
   const vbw = Number((readFileSync(join(ROOT, rel), "utf8").match(/viewBox="[\d.]+ [\d.]+ ([\d.]+)/) || [])[1] || 196);
   return `<div class="pbn"><b class="pn">${name}</b>${drawing(rel, { cls: "crown dw", size: 64, style: `--vbw:${vbw}` })}</div>`;
@@ -74,7 +82,7 @@ function planCards() {
   const cards = PLANS.map((p) => `      <div class="plan" data-rise>
         ${planBanner(p.key, p.name)}
         <div class="pp">${p.price === 0 ? "Free<small>₦0</small>" : `${naira(p.price)}<small>a month</small>`}</div>
-        ${p.price === 0 ? '<div class="pq">Nothing to pay.</div>' : p.q ? `<div class="pq">Or ${naira(p.q)} a quarter, ${naira(p.y)} a year.</div>` : '<div class="pq">Paid monthly.</div>'}
+        ${p.price === 0 ? '<div class="pq">Nothing to pay.</div>' : p.prepay ? `<div class="pq">${p.day ? `About ${naira(p.day)} a day. ` : ""}${SAVE}</div>` : '<div class="pq">Paid monthly.</div>'}
         <p class="pd">${p.desc}</p>
         <ul>
           <li class="first">${TICK}<span>Your website included</span></li>
@@ -205,7 +213,7 @@ ${needList({ id: "needs", head: `<h2>What do you <span class="hl">need?</span></
     <div class="band-shot" data-rise>${phone("shop-page", "A test shop's page on relynked.com with its items, a QR code and an Order on WhatsApp button", { cls: "phone-sm" })}</div>
     <div class="band-text" data-rise>
       <h2>A free website with <span class="hl">every plan.</span></h2>
-      <p class="lead">Included in every plan, including the free Lite plan. No extra charge.</p>
+      <p class="lead">Included in every plan, including Free. No extra charge.</p>
       ${pts(["relynked.com/yourname, with your items and prices", "Order on WhatsApp, Directions and a QR code for your counter", "Edit it on the page itself"])}
       <a class="go" href="${needPath(NEEDS[1])}">See the shop page ${ARROW}</a>
     </div>
@@ -228,8 +236,8 @@ ${needList({ id: "needs", head: `<h2>What do you <span class="hl">need?</span></
   <div class="wrap">
     <div class="teaser" data-rise>
       <div>
-        <p class="big">Start free on Lite.</p>
-        <p class="lead" style="margin-top:14px">Your website is included on every plan, and Relynked takes no cut of your sales. Remy answers your customers from Basic at ₦20,000 a month.</p>
+        <p class="big">Start free.</p>
+        <p class="lead" style="margin-top:14px">Free gives you 20 customer conversations a month answered by Remy and your website, and Relynked takes no cut of your sales. Lite is ₦10,000 a month for 200.</p>
       </div>
       <div class="acts" style="margin-top:0"><a class="btn btn-lg" href="/pricing">See every plan ${ARROW}</a></div>
     </div>
@@ -300,7 +308,7 @@ const NEED_BODY = {
   },
   r2: {
     h: "A free website for <span class=\"hl\">your business.</span>",
-    lead: "A free website with every plan: your shop page at relynked.com/yourname. Included in every plan, including the free Lite plan. No extra charge.",
+    lead: "A free website with every plan: your shop page at relynked.com/yourname. Included in every plan, including Free. No extra charge.",
     points: [
       "Your items and prices, sorted the way you sell them, with search.",
       "An Order on WhatsApp button that brings the customer's choice into your chat.",
@@ -335,7 +343,7 @@ const NEED_BODY = {
       "Sizes, colours and other options on each item.",
       "Reseller prices, bulk discounts and promo codes. Relynked works out which price applies, never the AI.",
       "Pre-orders with a ready date.",
-      "Ask Remy big tasks each month: 50 on Basic, 80 on Standard, 150 on Business Pro. Everyday questions are not counted.",
+      "Ask Remy questions every day: 3 on Free, 10 on Lite, 20 on Basic and 40 on Standard, starting again every morning.",
     ],
   },
   r5: {
@@ -427,11 +435,13 @@ ${ctaBand()}`;
 
 // ---------------------------------------------------------------- pricing
 const PRICING_QA = [
-  ["Is my website really included?", "Yes. Your shop page at relynked.com/yourname is part of every plan, including the free Lite plan. There is no extra charge for it."],
-  ["What does Lite not include?", "Lite has no AI. Remy does not answer your customers and there is no Ask Remy. Customers who message Relynked's WhatsApp number with your shop code get your store link, and the orders they place on your page come straight to your app."],
-  ["What is a customer chat?", "One customer's conversation with your business on WhatsApp. If they go quiet for 8 hours and then write again, that is a new chat. Your chats start again every month, even if you pay quarterly or yearly. When a month's chats run out, new chats come to you instead of Remy, and a chat Remy is already in carries on."],
-  ["What is a big task?", "Heavier work in Ask Remy, like reading a photo of your price list or setting up your business. Everyday questions are not counted, and past the limit Remy keeps answering them."],
+  ["Is my website really included?", "Yes. Your shop page at relynked.com/yourname is part of every plan, including Free. There is no extra charge for it."],
+  ["What do I get on Free?", "Remy answers 20 customer conversations a month for your business, sets your business up with you once, and answers 3 of your Ask Remy questions a day. Your website is included, and orders from your page come straight to your app. There is nothing to pay."],
+  ["What is a customer conversation?", "One customer's conversation with your business on WhatsApp, also called a chat. If they go quiet for 8 hours and then write again, that is a new conversation. Your conversations start again every month, even if you pay for 3, 6 or 12 months at once."],
+  ["What happens when a month's conversations run out?", "Remy still finishes the chats it started and never leaves a customer without a reply. We tell you, and you can upgrade or add more."],
+  ["What is an Ask Remy question?", "Something you ask Remy in the Relynked app, like changing a price or asking what sold today. Free has 3 a day, Lite 10, Basic 20 and Standard 40, and they start again every morning. Business Pro counts big tasks a month instead: heavier work like reading a photo of your price list."],
   ["How many staff can I add?", "As many as you like, on Basic and every plan above it."],
+  ["Can I pay for more than one month?", "Yes. Pay monthly, or save when you pay for 3, 6 or 12 months."],
   ["Do you take a percentage of my sales?", "No. Relynked charges one flat price. We take no percentage of your sales and no fee per transaction. Your customers pay you straight into your own bank account, and Relynked never holds that money."],
   ["Are WhatsApp message charges included?", "No. Meta, the company behind WhatsApp, charges for some messages. That charge is not part of your plan."],
   ["How do I pay for my plan?", "From the Plan screen in the app, through Paystack, by card, bank transfer or USSD. When the payment lands, your plan is paid. If a payment goes through twice or is the wrong amount, it goes back to where it came from."],
@@ -444,18 +454,18 @@ const faqLd = (items) => ({
   mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
 });
 function pricing() {
-  const description = "Relynked plans start free: Lite is ₦0, and your website is included on every plan. Remy answers your WhatsApp customers from Basic at ₦20,000. No cut of your sales.";
+  const description = "Relynked plans start free: Free is ₦0 with 20 customer conversations a month answered by Remy, and your website is included on every plan. Lite is ₦10,000 a month for 200. No cut of your sales.";
   const body = `<section class="page-hero">
   <div class="wrap">
     <h1 class="rise" style="max-width:14ch">One flat price. Your website <span class="hl">included.</span></h1>
-    <p class="lead rise d1">No cut of your sales and no fee per transaction. Relynked is in a private beta now, and these are the plans you choose from when you subscribe.</p>
+    <p class="lead rise d1">No cut of your sales and no fee per transaction. Relynked is in testing now: apply to join, and businesses we accept use it free while testing lasts. These are the plans you choose from after.</p>
   </div>
 </section>
 
 <section class="sec-tight" id="plans">
   <div class="wrap">
     ${planCards()}
-    <p class="plan-note">Prices in naira. Quarterly saves 5% and yearly is 10 months for 12, on Basic and Standard. A customer chat is one customer's conversation on WhatsApp; after 8 quiet hours a new message starts a new chat. Meta's charges for WhatsApp messages are not part of your plan. <a href="/terms#chats">How chats are counted</a>.</p>
+    <p class="plan-note">Prices in naira. Pay monthly, or save when you pay for 3, 6 or 12 months. A customer conversation, or chat, is one customer's conversation on WhatsApp; after 8 quiet hours a new message starts a new one. When a month's conversations run out, Remy still finishes the chats it started and never leaves a customer without a reply, and you can upgrade or add more. Ask Remy questions start again every morning. Meta's charges for WhatsApp messages are not part of your plan. <a href="/terms#chats">How chats are counted</a>.</p>
   </div>
 </section>
 
@@ -545,8 +555,9 @@ const FAQ = [
   ["I don't have a business WhatsApp number. Can I still use it?", "Yes. Your shop page works with Relynked's WhatsApp number and your own shop code, so customers still reach you."],
   ["Does Remy answer on Instagram or Facebook Messenger?", "Not yet. Remy answers on WhatsApp today."],
   ["Can Remy understand voice notes?", "Not yet. When a customer sends a voice note, Remy kindly asks them to type."],
-  ["Does Relynked hold my money or take a cut?", "No. Your customers pay straight into your own bank account. Lite is free, the other plans have a flat monthly price, and Relynked takes no percentage of your sales."],
-  ["How much does it cost?", "Lite is free and includes your website, with no AI. Remy answers your customers from Basic at ₦20,000 a month. See the pricing page for every plan."],
+  ["Does Relynked hold my money or take a cut?", "No. Your customers pay straight into your own bank account. Free costs nothing, the other plans have a flat monthly price, and Relynked takes no percentage of your sales."],
+  ["How much does it cost?", "Free gives you 20 customer conversations a month answered by Remy and your website. Lite is ₦10,000 a month for 200, Basic ₦20,000 for 500, Standard ₦40,000 for 1,200. See the pricing page for every plan."],
+  ["What happens when my conversations for the month run out?", "Remy still finishes the chats it started and never leaves a customer without a reply. You can upgrade or add more."],
   ["How do I start?", "Relynked is in a private beta. Join the beta and we send you what to do next."],
 ];
 function faq() {
