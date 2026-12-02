@@ -29,10 +29,10 @@ export const OG = "/assets/og/relynked.png";
 /**
  * The plans with a fixed monthly price, for structured data. The plan lineup approved by the founder on 2 Dec 2026
  * (remy-hq decisions/structured.md, 2026-12-02 "Plan names" and "Plan design approved"): Free ₦0, Lite ₦10,000,
- * Basic ₦20,000, Standard ₦40,000. Business Pro is unchanged (migration 0572).
- * Enterprise is agreed per venue after a call, so it has no fixed price here.
+ * Basic ₦20,000. Standard, Business Pro and Enterprise are "Talk to us" with no price on the site (founder, 2 Dec 2026:
+ * "standard and pro cant be available on the beta it will drain us out... it should be talk to us"), so they have no Offer.
  */
-export const PLAN_OFFERS = [["Free", 0], ["Lite", 10000], ["Basic", 20000], ["Standard", 40000], ["Business Pro", 100000]]
+export const PLAN_OFFERS = [["Free", 0], ["Lite", 10000], ["Basic", 20000]]
   .map(([name, price]) => ({ "@type": "Offer", name: `Relynked ${name}`, price: String(price), priceCurrency: "NGN", url: "https://relynked.com/pricing" }));
 
 /**
