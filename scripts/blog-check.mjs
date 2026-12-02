@@ -18,6 +18,12 @@
  *     naira amount per message, no free allowance figure); never "free forever", "cheapest", a guarantee, "the Remy app",
  *     a Meta partner claim, a review or testimonial, "draft"; none of the switched off features claimed; nothing about
  *     delivery in what Relynked does;
+ *   - layout C (founder, 2 Dec 2026): /blog has one alternating row per article (picture slot, tag, title, hook); each
+ *     article has the split hero (tag, h1, read time, its cover slot), the short answer box, at least one WhatsApp
+ *     example with customer and business bubbles whose replies keep the voice rules and never confirm a payment, a
+ *     picture panel at least every three sections, naira tiles whose figures are in the article's own text (the last
+ *     one Relynked's, lime), and the forest box with "Apply now" to /beta; every picture slot is in IMAGES with alt text
+ *     and a prompt, and every <img> has its width, height and alt, lazy unless it is the page's first picture;
  *   - around the site: the Learn menu and the footer link /blog; _routes.json keeps /blog with the site; the shop pages
  *     never take "blog" or "articles"; robots.txt does not block them; llms.txt lists every article.
  */
@@ -26,7 +32,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { jsonLdBlocks, readVocab, validateJsonLd } from "./check-jsonld.mjs";
 import { DASH, TO_MODELS, hiddenText, region } from "./page-rules.mjs";
-import { ARTICLES, META, META_PRICING } from "./blog-content.mjs";
+import { ARTICLES, IMAGES, META, META_PRICING, NEW_PROMPTS } from "./blog-content.mjs";
+import { articleText, slotFile } from "./build-blog.mjs";
 import { isHandle } from "../functions/_shop.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -77,6 +84,89 @@ function houseRules(rel, text) {
   const bad = ["$0.0125 per message", "₦10 per message", "NGN 60 a message", "1,000 free service messages", "0.8 cents", "€49"];
   const good = ["Lite is ₦10,000 a month for 200 conversations", "₦250,000 for a configured menu", "2 plates of jollof rice: ₦9,000"];
   ok(bad.every((t) => META_RATE.test(t)) && !good.some((t) => META_RATE.test(t)), "the Meta rate check catches rates and passes plan prices", [...bad.filter((t) => !META_RATE.test(t)), ...good.filter((t) => META_RATE.test(t))].join(" | "));
+}
+
+
+// ---------------------------------------------------------------- layout C (founder, 2 Dec 2026)
+const BLOG_CSS_TEXT = read("assets/css/blog.css");
+const slotsUsed = new Set();
+/** Every <img> in a piece of HTML: width, height and alt; lazy unless it is the page's one eager picture. */
+function images(rel, html) {
+  const imgs = [...html.matchAll(/<img\b([^>]*)>/g)].map((m) => m[1]);
+  const bad = imgs.filter((t) => !/\swidth="\d+"/.test(t) || !/\sheight="\d+"/.test(t) || !/\salt="[^"]+"/.test(t) || !(/\sloading="lazy"/.test(t) || /\sfetchpriority="high"/.test(t)));
+  ok(!bad.length && imgs.filter((t) => /fetchpriority="high"/.test(t)).length <= 1, `${rel}: every picture has width, height and alt, and is lazy unless it is the first (${imgs.length})`, bad.slice(0, 2).join(" | "));
+}
+/** A picture slot in the page: the real file when it exists, else the doodle panel. */
+function slotOk(rel, html, id) {
+  slotsUsed.add(id);
+  const m = new RegExp(`<(figure|div) class="pic pic-(sky|sand|tint)[^"]*" data-slot="${id}">([\\s\\S]*?)</\\1>`).exec(html);
+  const file = slotFile(id);
+  return !!m && !!IMAGES[id] && (file ? m[3].includes(`src="${file}"`) : /^<svg\b[^>]*class="dw"/.test(m[3]));
+}
+const REPLY_NEVER = [
+  [/payment (is |has been )?(received|confirmed)|money (has )?(come|entered|arrived|landed)|(we|i) (have )?(received|confirmed) (your|the) (payment|money|transfer)|alert (is |has )?(come|received)/i, "a payment confirmed"],
+  [/on (its|the) way|been delivered|is delivered|(being|is) prepared|rider (is|has)|dispatched/i, "an order on its way, prepared or delivered"],
+  [/🙂|🙃|😏|🙄|😒/u, "a sarcastic emoji"],
+  [/^\s*no\b/i, "a bare \"No\" to open"],
+];
+function layoutC(rel, kind, a, main, html0 = "") {
+  if (kind === "index") {
+    const rows = [...main.matchAll(/<a class="brow( rev)?" href="([^"]+)">([\s\S]*?)<\/a>\n/g)];
+    ok(rows.length === ARTICLES.length && rows.every((r, i) => !!r[1] === (i % 2 === 1)), `${rel}: one row per article, alternating sides (${rows.length})`);
+    for (const [i, x] of ARTICLES.entries()) {
+      const r = rows[i] || [];
+      ok(r[2] === `/blog/${x.slug}` && slotOk(rel, r[3] || "", x.cover) && (r[3] || "").includes(`<span class="tag">${x.tag}</span>`) && unent((/<h2>([^<]+)<\/h2>/.exec(r[3] || "") || [])[1] || "") === x.title && unent((/<p class="hook">([^<]+)<\/p>/.exec(r[3] || "") || [])[1] || "") === x.hook, `${rel}: row ${i + 1} has the cover slot, tag, title and hook of /blog/${x.slug}`);
+    }
+    images(rel, main);
+    return;
+  }
+  const hero = region(main, '<section class="post-hero">', "</section>");
+  ok(/<h1>[^<]+<\/h1>/.test(hero) && hero.includes(`<span class="tag">${a.tag}</span>`) && /<p class="ph-m">\d+ min read · Published /.test(hero) && slotOk(rel, hero, a.cover), `${rel}: the split hero (tag, h1, read time, the ${a.cover} slot)`);
+  const col = region(main, '<div class="legal post-col">', '<h3 id="more">');
+  ok(/^<div class="legal post-col">\s*<div class="short">\s*<h3 id="answer">/.test(col), `${rel}: the short answer box first in the reading column`);
+
+  // WhatsApp examples
+  const chats = [...col.matchAll(/<figure class="chat">([\s\S]*?)<\/figure>/g)].map((m) => [...m[1].matchAll(/<p class="b (in|out)">([\s\S]*?)<\/p>/g)].map((b) => [b[1], textOf(b[2])]));
+  const want = a.sections.flatMap((x) => x.body).filter((b) => b.chat).length;
+  ok(chats.length >= 1 && chats.length === want && chats.every((c) => c.some(([w]) => w === "in") && c.some(([w]) => w === "out")), `${rel}: ${chats.length} WhatsApp example(s), each with customer and business bubbles`);
+  for (const [ci, c] of chats.entries()) {
+    const outs = c.filter(([w]) => w === "out").map(([, t]) => t);
+    for (const [re, what] of REPLY_NEVER) {
+      const hit = outs.find((t) => re.test(t));
+      ok(!hit, `${rel}: chat ${ci + 1}: no reply with ${what}`, hit);
+    }
+    const hon = (t) => (t.match(/\b(ma|sir)\b/g) || []).length;
+    const correction = (t) => /sorry (sir|ma)\b/i.test(t); // a ma or sir correction always carries it
+    ok(outs.every((t) => hon(t) <= 1) && outs.every((t, i) => i === 0 || !hon(t) || !hon(outs[i - 1]) || correction(t)), `${rel}: chat ${ci + 1}: ma or sir at most once a reply and never in two replies in a row`, outs.map(hon).join(","));
+    ok(outs.filter((t) => /₦/.test(t) && /Total/.test(t)).every((t) => /Should I (place|book)/.test(t)), `${rel}: chat ${ci + 1}: every total is read back for a clear yes`);
+    ok(outs.every((t) => (t.match(/₦/g) || []).length < 3 || /- /.test(t)) , `${rel}: chat ${ci + 1}: three or more prices come as a list`);
+  }
+
+  // Picture panels: at least one every three sections, each slot known
+  let run = 0, worst = 0;
+  for (const x of a.sections) { run = x.pic ? 0 : run + 1; worst = Math.max(worst, run); }
+  const inl = a.sections.filter((x) => x.pic);
+  ok(inl.length >= 2 && worst <= 3 && inl.every((x) => slotOk(rel, col, x.pic) && col.indexOf(`data-slot="${x.pic}"`) > col.indexOf(`id="${x.id}"`)), `${rel}: a picture panel at least every three sections (${inl.length} panels, longest run ${worst})`);
+
+  // Naira tiles
+  const tiles = [...col.matchAll(/<div class="stat( hi)?"><p class="fig">([^<]+)<\/p><p>([^<]+)<\/p><\/div>/g)].map((m) => [!!m[1], unent(m[2]), unent(m[3])]);
+  if (a.stats) {
+    const words = articleText(a);
+    ok(tiles.length === a.stats.length && tiles.length >= 2 && tiles.every(([, f]) => /^₦[\d,]+$/.test(f) && words.includes(f)), `${rel}: naira tiles whose figures are in the article's text`, tiles.filter(([, f]) => !words.includes(f)).map(([, f]) => f).join(" "));
+    ok(tiles.every(([hi], i) => hi === (i === tiles.length - 1)) && /Relynked/.test(tiles.at(-1)?.[2] || ""), `${rel}: the last tile is Relynked's, in lime`);
+    ok(col.indexOf('<div class="stats">') < col.indexOf(`id="${a.sections[0].id}"`), `${rel}: the tiles come with the short answer, before the guide`);
+  } else ok(!tiles.length, `${rel}: no naira tiles without figures`);
+
+  // Tables stay tables on phones: each in its own sideways scroll box, with blog.js for the fade and the hint.
+  const tables = (col.match(/<table>/g) || []).length;
+  const boxed = (col.match(/<div class="tbox"><div class="twrap" tabindex="0" role="region" aria-label="[^"]+"><table>/g) || []).length;
+  const js = /<script src="\/assets\/js\/blog\.js\?v=[^"]+" defer><\/script>/.test(main + region(html0, "</main>", "</html>"));
+  ok(boxed === tables && js === tables > 0, `${rel}: ${tables} table(s), each in its own sideways scroll box${tables ? ", with blog.js" : ""}`);
+
+  // The apply box
+  const box = (/<div class="cta-box">([\s\S]*?)<\/a>\s*<\/div>/.exec(col) || [])[0] || "";
+  ok(box.includes('<a class="btn btn-lime" href="/beta">Apply now') && col.indexOf(box) > col.indexOf('id="relynked"') && /Businesses we accept use it free while testing lasts/.test(box), `${rel}: the forest box with the lime "Apply now" to /beta, after how Relynked does it`);
+  images(rel, main);
 }
 
 // ---------------------------------------------------------------- the pages
@@ -140,9 +230,12 @@ for (const [rel, url, kind, a] of pages) {
     ok(!!faq && faq.mainEntity?.length >= 2 && faq.mainEntity.every((q) => q.acceptedAnswer?.text && textOf(main).includes(q.name) && textOf(main).includes(q.acceptedAnswer.text)), `${rel}: FAQPage, every question and answer on the page`);
     ok(nodes.some((n) => n["@type"] === "BreadcrumbList"), `${rel}: breadcrumbs`);
 
-    const article = region(main, '<div class="legal">', '<h3 id="more">');
-    const n = (textOf(article).replace(/^Published .*? · Relynked /, "").match(/[\p{L}\p{N}₦][\p{L}\p{N}₦,.'%]*/gu) || []).length;
-    ok(n >= 1000 && n <= 1950, `${rel}: about 1,000 to 1,800 words (${n} on the page with headings and sources)`);
+    const article = region(main, '<div class="legal post-col">', '<h3 id="more">');
+    // The guide's words: the visual blocks (chat examples, naira tiles, the apply box) are counted apart.
+    const visual = /<figure class="chat">[\s\S]*?<\/figure>|<div class="stats">[\s\S]*?<\/div>\s*<\/div>\n|<div class="cta-box">[\s\S]*?<\/a>\s*<\/div>/g;
+    const count = (h) => (textOf(h).match(/[\p{L}\p{N}₦][\p{L}\p{N}₦,.'%]*/gu) || []).length;
+    const n = count(article.replace(visual, " "));
+    ok(article.length > 0 && n >= 1000 && n <= 1950, `${rel}: about 1,000 to 1,800 words (${n} in the guide with headings and sources, ${count(article) - n} more in the chats, tiles and apply box)`);
     const ia = main.indexOf('id="answer"');
     const ir = main.indexOf('id="relynked"');
     const firstGuide = main.indexOf(`id="${a.sections[0].id}"`);
@@ -166,12 +259,14 @@ for (const [rel, url, kind, a] of pages) {
     if (nivarix) ok(main.includes('href="https://nivarix.com/insights/whatsapp-chatbot-cost-nigeria"') && /not verified market averages/.test(t), `${rel}: Nivarix's figures named, linked and called illustrations`);
   }
 
+  layoutC(rel, kind, a, main, html);
+
   const hid = hiddenText(main + foot);
   ok(!hid.length, `${rel}: no hidden text in the main content or footer`, hid.map(([w, x]) => `${w}: ${x}`).slice(0, 3).join("; "));
   const skips = hiddenText(html).filter(([w]) => /left|skip/.test(w));
   ok(!skips.length && (html.match(/class="skip"/g) || []).length === 1, `${rel}: the only off screen text is the skip link`);
-  const legalBtns = [...region(html, '<div class="legal">', "</section>").matchAll(/<a class="btn[^"]*"([^>]*)>/g)];
-  ok(legalBtns.every((m) => /style="color:var\(--on-forest\)"/.test(m[1])), `${rel}: buttons in the article show their label`);
+  const legalBtns = [...region(html, '<div class="legal', "</section>").matchAll(/<a class="(btn[^"]*)"([^>]*)>/g)];
+  ok(legalBtns.every((m) => /style="color:var\(--on-forest\)"/.test(m[2]) || /\bbtn-lime\b/.test(m[1])), `${rel}: buttons in the article show their label`);
   houseRules(rel, textOf(main) + "\n" + ldText + `\n${title}\n${desc}`);
   ok(!DASH.test(html), `${rel}: no em or en dash in the whole file`);
 }
@@ -192,6 +287,23 @@ const llms = read("llms.txt");
 ok(llms.includes(`${SITE}/blog)`) && ARTICLES.every((x) => llms.includes(`(${SITE}/blog/${x.slug})`)), "llms.txt lists the blog and every article");
 ok(ARTICLES.every((x) => read("llms-full.txt").includes(`${SITE}/blog/${x.slug}`)), "llms-full.txt lists every article");
 ok(new Set(ARTICLES.map((x) => x.slug)).size === ARTICLES.length && ARTICLES.every((x) => x.phrases?.length >= 2), "each article has its own address and its target search phrases written down");
+
+// The picture slots: each has a panel, alt text and a prompt, its doodle exists, and every slot is used.
+{
+  const mock = /^(Cover [1-6]: |In-article: )/;
+  const bad = Object.entries(IMAGES).filter(([id, x]) => !/^(cover|inline)-[a-z-]+$/.test(id) || !["sky", "sand", "tint"].includes(x.bg) || !existsSync(join(root, `assets/doodles/${x.doodle}.svg`)) || !(x.alt?.length >= 20) || !(mock.test(x.prompt) || NEW_PROMPTS[x.prompt]));
+  ok(!bad.length, `IMAGES: ${Object.keys(IMAGES).length} picture slots, each with a panel, a doodle, alt text and a prompt`, bad.map(([id]) => id).join(", "));
+  const unused = Object.keys(IMAGES).filter((id) => !slotsUsed.has(id));
+  ok(!unused.length, "every picture slot is used on a page", unused.join(", "));
+  ok(new Set(ARTICLES.map((x) => x.cover)).size === ARTICLES.length, "each article has its own cover slot");
+  ok(/--sky:/.test(BLOG_CSS_TEXT) && /\.btn-lime\{[^}]*color:var\(--ink\)/.test(BLOG_CSS_TEXT.replace(/\.legal \.btn-lime,/g, "")), "blog.css has the panels and the lime button's dark label");
+  ok(pages.every(([r]) => read(r).includes('<link rel="stylesheet" href="/assets/css/blog.css?v=')), "every blog page loads blog.css");
+  // Phones: a real table (no stacked cards), compact, its own scroll, the first column sticky; the hint only from blog.js.
+  const phone = (BLOG_CSS_TEXT.match(/@media \(max-width:640px\)\{([\s\S]*?)\n\}/) || [])[1] || "";
+  ok(/\.post-col \.twrap\{overflow-x:auto/.test(phone) && /\.post-col thead\{display:table-header-group\}/.test(phone) && /\.post-col td\{display:table-cell/.test(phone) && /font-size:13\.5px/.test(phone) && /td\[data-label\]::before\{display:none\}/.test(phone) && /td:first-child\{position:sticky;left:0;[^}]*background:var\(--bg\)/.test(phone), "blog.css keeps tables as tables on phones: compact, scrolling in their own box, first column sticky");
+  const BLOG_JS_TEXT = read("assets/js/blog.js");
+  ok(/scrollWidth > s\.clientWidth/.test(BLOG_JS_TEXT) && BLOG_JS_TEXT.includes('"Swipe to see more"') && /classList\.toggle\("more"/.test(BLOG_JS_TEXT), "blog.js adds the fade and \"Swipe to see more\" only when a table overflows");
+}
 
 console.log(`\nblog-check: ${passed} passed, ${failed} failed${vocab ? "" : " (no schema.org vocabulary: JSON-LD only parsed)"}`);
 process.exit(failed ? 1 : 0);

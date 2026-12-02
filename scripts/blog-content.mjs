@@ -17,7 +17,67 @@
  *
  * Markup: a string is a paragraph; {ul: []}, {ol: []}, {note: []}, {h4: ""}, {table: {head: [], rows: [[]]}}.
  * Inside any string, [text](/path or https://...) is a link and **text** is bold.
+ *
+ * LAYOUT C, "VISUAL STORY" (founder, 2 Dec 2026). The visual blocks, added around the words, never instead of them:
+ *   - tag, hook: the small label and the one line under the title on /blog.
+ *   - cover: the picture slot for the article's hero and its row on /blog. pic on a section: a picture panel after it,
+ *     one every two or three sections.
+ *   - stats: big naira tiles under the short answer, only where the article has figures. Every figure is written
+ *     exactly as the article's own text has it; the last tile is Relynked's (lime).
+ *   - {chat: {lines: [["in" | "out", text], ...]}} in a section body: a WhatsApp example. "in" is the customer (white,
+ *     left), "out" the business replying with Relynked (green, right). Replies follow remy-hq/voice-and-rules.md: ma by
+ *     default, ma or sir never in two replies in a row, read back with the total, a clear yes, a payment photo stays a
+ *     claim. Never a payment confirmed, an order on its way or delivered, or anything Relynked does not do.
+ *
+ * PICTURES. Every picture is a named slot in IMAGES below. Until the founder's illustrations arrive each slot shows a
+ * soft coloured panel with one of the site's doodles. To use a real picture, save it as assets/blog/<slot id>.webp
+ * (or .jpg, .png), wide 16:9, about 1600 x 900, and run build-blog.mjs: the picture replaces the doodle panel, with the
+ * slot's alt text and its real width and height. `prompt` names the line in the image prompts (style block first).
  */
+
+/** The picture slots: id -> the panel shown until the picture exists, its alt text, and the prompt to draw it. */
+export const IMAGES = {
+  // Covers: the hero of each article and its row on /blog.
+  "cover-whatsapp-automation": { bg: "sky", doodle: "phone", prompt: "Cover 1: WhatsApp automation in Nigeria",
+    alt: "A fabric seller in a Lagos market smiling at her phone, where customer chats are answered in neat bubbles." },
+  "cover-chatbot-cost": { bg: "sand", doodle: "naira-note", prompt: "Cover 2: What a WhatsApp chatbot costs",
+    alt: "A shop owner at a counter choosing between a toolbox, a wall calendar and a small gift box, with a calculator beside them." },
+  "cover-api-providers": { bg: "tint", doodle: "price-tag", prompt: "Cover 3: Choosing a provider",
+    alt: "A man in a small phone shop in Abuja comparing three phones on the counter, one marked with a lime shield." },
+  "cover-ai-replies": { bg: "sky", doodle: "chat-bubble", prompt: "Cover 4: Letting AI reply customers",
+    alt: "A food vendor packing jollof rice while a small helper of lime light answers chats on her phone." },
+  "cover-orders-payments": { bg: "sand", doodle: "motorbike", prompt: "Cover 5: Orders and payments",
+    alt: "A dispatch rider handing a parcel to a customer at a gate while the shop owner checks a tick on her phone." },
+  "cover-bookings": { bg: "tint", doodle: "moon-clock", prompt: "Cover 6: Bookings for salons, barbers, clinics",
+    alt: "A barber and a hairstylist in a bright salon with a tidy wall calendar, one client in the chair and one waiting." },
+  // In the articles.
+  "inline-night": { bg: "sand", doodle: "moon-clock", prompt: "In-article: answering at night",
+    alt: "A shop owner asleep at night while the phone on the bedside table answers customer chats." },
+  "inline-before-after": { bg: "sky", doodle: "chat-bubble", prompt: "In-article: before and after",
+    alt: "The same shop owner twice: stressed under a cloud of chat bubbles, then relaxed with the chats in tidy rows." },
+  "inline-price-list": { bg: "tint", doodle: "price-tag", prompt: "New: In-article: the price list",
+    alt: "A shop owner writing a neat price list in a notebook beside her phone." },
+  "inline-read-back": { bg: "sky", doodle: "receipt-tick", prompt: "New: In-article: reading the order back",
+    alt: "A food vendor looking at an order list with a total on her phone, a green tick beside it." },
+  "inline-bank-check": { bg: "sand", doodle: "naira-note", prompt: "New: In-article: checking the bank app",
+    alt: "A shop owner checking her bank app on her phone while a customer waits calmly at the counter." },
+  "inline-handover": { bg: "tint", doodle: "how-far", prompt: "New: In-article: handing the chat to a person",
+    alt: "A chat bubble being passed from a phone to the shop owner's hand." },
+  "inline-diary": { bg: "sky", doodle: "moon-clock", prompt: "New: In-article: one diary for the salon",
+    alt: "A salon's single diary on the counter, with tidy booked blocks, and a stylist checking it." },
+  "inline-salon": { bg: "sand", doodle: "heart", prompt: "New: In-article: a calm Saturday at the salon",
+    alt: "A calm salon on a Saturday: a client in the chair and a walk-in customer being welcomed." },
+};
+
+/** The new prompts, in the style of the mockup's prompts tab (paste the style block first). */
+export const NEW_PROMPTS = {
+  "New: In-article: the price list": "A market shop owner at her stall writing a neat price list in a notebook, her phone beside it showing tidy chat bubbles, a few goods on the shelf behind her.",
+  "New: In-article: reading the order back": "A food vendor at her stall holding up her phone, which shows a short neat list ending in a bold line and a lime tick, takeaway packs stacked beside her.",
+  "New: In-article: checking the bank app": "A shop owner behind a counter looking carefully at her phone's banking screen with a lime tick, while a customer waits calmly with a shopping bag.",
+  "New: In-article: handing the chat to a person": "A chat bubble gently passing from a glowing phone into the open hand of a smiling shop owner, a lime spark between them.",
+  "New: In-article: one diary for the salon": "A salon counter with one open diary showing tidy lime blocks, a stylist with braids pointing to a free time while a phone shows chat bubbles.",
+  "New: In-article: a calm Saturday at the salon": "A bright Nigerian salon on a calm Saturday, a client relaxed in the chair having braids done and a walk-in customer being welcomed at the door.",
+};
 
 export const PUBLISHED = "2026-12-02";
 export const PUBLISHED_TEXT = "2 December 2026";
@@ -49,6 +109,13 @@ export const ARTICLES = [
     slug: "whatsapp-automation-nigeria",
     title: "WhatsApp automation in Nigeria: what it is, what it costs in 2026, and how to start",
     short: "WhatsApp automation in Nigeria",
+    tag: "Automation", cover: "cover-whatsapp-automation",
+    hook: "₦250,000 for a custom build, or ₦0 to start. Here is the difference.",
+    stats: [
+      ["₦250,000", "A simple custom setup, one time (Nivarix's example)"],
+      ["₦3,200,000", "Or more, for an AI assistant connected to your systems (Nivarix's example)"],
+      ["₦0", "Relynked's Free plan: 20 customer conversations a month"],
+    ],
     description: "A plain guide to WhatsApp automation for Nigerian businesses: what it can do, what custom builds, subscription tools and Relynked's Free plan cost in 2026, and how to start small.",
     phrases: ["WhatsApp automation in Nigeria", "WhatsApp business automation for small business", "WhatsApp automation cost Nigeria"],
     answer: [
@@ -68,12 +135,20 @@ export const ARTICLES = [
             "sort chats so the ones that need you (complaints, money already sent, a customer asking for a person) reach you first;",
             "keep a record of orders, bookings and payments, so nothing lives only in your head.",
           ] },
+          { chat: { lines: [
+            ["in", "Good evening. Abeg how much for the small chops tray?"],
+            ["out", "Good evening ma 👋🏾 The small tray is ₦15,000 and the big tray is ₦25,000. Which one would you like?"],
+            ["in", "Big tray. 2 for Saturday"],
+            ["out", "Here is your order:\n- 2 big trays of small chops: ₦50,000\n**Total: ₦50,000**\nFor Saturday. Should I place the order?"],
+            ["in", "Yes pls"],
+            ["out", "Thank you ma 🙏🏽 Your order is placed. It is order 1052, and the account details for payment come in the next message."],
+          ] } },
           "There are two different things people call WhatsApp automation. The first is the **WhatsApp Business app** on your phone. It is free and has quick replies, labels, a catalogue, and greeting and away messages. The second is the **WhatsApp Business Platform**, Meta's official system that lets software send and receive messages on a business number. It is often called the WhatsApp Business API. Every serious automation tool, chatbot or AI assistant is built on it.",
           "Be careful with tools that copy WhatsApp Web or ask you to install a modified WhatsApp to send messages in bulk. They are not the official platform, and they put your number at risk of a ban.",
         ],
       },
       {
-        id: "cost", h: "What it costs in 2026",
+        id: "cost", h: "What it costs in 2026", pic: "inline-night",
         body: [
           "Prices vary a lot, so here is what the published figures say, with the source for each.",
           { table: { head: ["Option", "What it costs", "What you get", "Fits when"], rows: [
@@ -100,7 +175,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "start", h: "How to start, step by step",
+        id: "start", h: "How to start, step by step", pic: "inline-before-after",
         body: [
           { ol: [
             "Set up the WhatsApp Business app properly: business name, address, hours, a catalogue with prices and photos, a greeting message and an away message.",
@@ -144,6 +219,13 @@ export const ARTICLES = [
     slug: "whatsapp-chatbot-cost-nigeria",
     title: "How much does a WhatsApp chatbot cost in Nigeria?",
     short: "WhatsApp chatbot cost in Nigeria",
+    tag: "Costs", cover: "cover-chatbot-cost",
+    hook: "Build fee, monthly fee, Meta's charges and AI: the four costs, with sources.",
+    stats: [
+      ["₦250,000", "A simple menu and shared inbox, set up once (Nivarix's example)"],
+      ["₦195,000", "A month to run a connected setup, before tax (Nivarix's example)"],
+      ["₦0", "Relynked's Free plan: 20 conversations a month answered by Remy"],
+    ],
     description: "A full cost breakdown of a WhatsApp chatbot in Nigeria in 2026: build fees, monthly platform fees, Meta's message charges and AI usage, with sources, and what Relynked's plans include.",
     phrases: ["WhatsApp chatbot cost Nigeria", "how much does a WhatsApp chatbot cost", "WhatsApp bot price Nigeria"],
     answer: [
@@ -167,7 +249,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "monthly", h: "2. The monthly platform fee",
+        id: "monthly", h: "2. The monthly platform fee", pic: "inline-price-list",
         body: [
           "A bot has to run somewhere. With a custom build you pay for hosting, an inbox for your staff, and somebody to maintain it. Nivarix's worked example of a month's running cost for a connected setup comes to ₦195,000 before tax: ₦55,000 for an inbox platform, ₦25,000 for AI usage, ₦15,000 for hosting, ₦50,000 for monitoring and support, and the rest for message charges.",
           "With a subscription tool, the monthly fee covers most of this. Published starting prices vary: [Yournotify](https://yournotify.com/blog/top-whatsapp-api-providers-in-nigeria) says its plans start at ₦20,000 a month plus usage credits, and [DMly](https://dmly.io/ng/whatsapp-automation) says its plans start at ₦29,000 a month. Many international tools charge in dollars, so their naira cost moves with the exchange rate. Always check what the starting plan really includes: how many users, how many chats, and whether AI replies cost extra.",
@@ -190,10 +272,16 @@ export const ARTICLES = [
         id: "ai", h: "4. AI usage",
         body: [
           "A bot with fixed menus (press 1 for prices, press 2 for location) costs nothing extra to think. A bot that understands free text, such as \"abeg how much be the black one for size 42\", uses an AI model, and AI is charged by use, usually in dollars. With a custom build you pay the AI company yourself. With a subscription tool or an app, ask whether AI replies are included in the plan or billed on top.",
+          { chat: { lines: [
+            ["in", "abeg how much be the black one for size 42"],
+            ["out", "Good afternoon ma 👋🏾 The black sneakers in size 42 are ₦38,000. Would you like to order?"],
+            ["in", "Yes o, 1"],
+            ["out", "Here is your order:\n- 1 pair of black sneakers, size 42: ₦38,000\n**Total: ₦38,000**\nShould I place the order?"],
+          ] } },
         ],
       },
       {
-        id: "hidden", h: "5. The costs people forget",
+        id: "hidden", h: "5. The costs people forget", pic: "inline-before-after",
         body: [
           { ul: [
             "Your time keeping prices up to date. A bot with old prices costs you money in every chat.",
@@ -235,6 +323,8 @@ export const ARTICLES = [
     slug: "whatsapp-business-api-providers-nigeria",
     title: "WhatsApp Business API providers in Nigeria: how to choose",
     short: "Choosing a WhatsApp Business API provider",
+    tag: "Choosing a tool", cover: "cover-api-providers",
+    hook: "The official platform, your own number, your own account. Ask these first.",
     description: "How to choose a WhatsApp Business API provider in Nigeria: the official platform or an unofficial tool, keeping your own number, owning your account, fees, and the questions to ask before you sign up.",
     phrases: ["WhatsApp API providers Nigeria", "WhatsApp Business API Nigeria", "best WhatsApp Business API provider Nigeria"],
     answer: [
@@ -250,7 +340,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "official", h: "Official platform or unofficial tool",
+        id: "official", h: "Official platform or unofficial tool", pic: "inline-bank-check",
         body: [
           "Unofficial tools copy WhatsApp Web, or ask you to install a modified version of WhatsApp, to send messages in bulk or reply automatically. They are often cheap and quick, and that is the trap: WhatsApp can ban numbers that use them, and a ban can take your customer list with it.",
           "Signs that a tool is not the official platform:",
@@ -267,6 +357,12 @@ export const ARTICLES = [
         id: "number", h: "Keeping your own number",
         body: [
           "Your WhatsApp number is how customers find you, so ask about it before anything else. Some providers can connect a number that is already on the WhatsApp Business app, so you keep using the app on your phone alongside the platform. Others need a number that is not on any WhatsApp app, which means a new number or moving your current one off the app. Ask which it is, and what happens to your chat history.",
+          { chat: { lines: [
+            ["in", "Good morning. Una still dey sell the Ankara 6 yards?"],
+            ["out", "Good morning ma 👋🏾 Yes, Ankara 6 yards is ₦18,000. We have it in blue and in wine. Which one would you like?"],
+            ["in", "Wine. I wan talk to the owner about bulk price"],
+            ["out", "Okay. I have passed your question about the bulk price to the owner, and the owner will reply you here."],
+          ] } },
           "Just as important: the WhatsApp Business Account should belong to your business, in your own Meta business account, not the provider's. [Yournotify's guide to providers](https://yournotify.com/blog/top-whatsapp-api-providers-in-nigeria) makes the same point about account ownership: it decides how easily you can move to another provider later.",
         ],
       },
@@ -282,7 +378,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "questions", h: "Questions to ask any provider",
+        id: "questions", h: "Questions to ask any provider", pic: "inline-handover",
         body: [
           { ol: [
             "Do you use the official WhatsApp Business Platform from Meta?",
@@ -325,6 +421,8 @@ export const ARTICLES = [
     slug: "ai-reply-whatsapp-customers",
     title: "How to let AI reply your WhatsApp customers without losing them",
     short: "Letting AI reply your WhatsApp customers",
+    tag: "AI replies", cover: "cover-ai-replies",
+    hook: "Real prices only, Pidgin and respect, and a person when it matters.",
     description: "How to let an AI assistant reply your WhatsApp customers in Nigeria and keep them: real prices only, Pidgin and respect, voice notes, a fast handover to a person, and never inventing payments.",
     phrases: ["AI to reply WhatsApp customers Nigeria", "AI WhatsApp assistant for business", "auto reply WhatsApp customers with AI"],
     answer: [
@@ -347,7 +445,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "grounding", h: "Ground it on your real prices and details",
+        id: "grounding", h: "Ground it on your real prices and details", pic: "inline-price-list",
         body: [
           "An AI assistant is only as right as the information you give it. Before you switch one on, write down:",
           { ul: [
@@ -364,6 +462,13 @@ export const ARTICLES = [
         id: "language", h: "Speak the way your customers speak",
         body: [
           "Your customers write in English, Pidgin, or a mix, often with typos and abbreviations. \"Hw far, d black one still dey?\" is a normal question. The assistant should understand it and answer in the same style, without being playful or overly casual.",
+          { chat: { lines: [
+            ["in", "Hw far, d black one still dey?"],
+            ["out", "Good evening ma 👋🏾 Yes, the black bag is still available. It is ₦22,000. Would you like to order?"],
+            ["in", "I be sir o 😄 Yes, 1"],
+            ["out", "Oh, sorry sir, it's noted 🙏🏽"],
+            ["out", "Here is your order:\n- 1 black bag: ₦22,000\n**Total: ₦22,000**\nShould I place the order?"],
+          ] } },
           "Respect matters too. A customer you do not know is \"ma\" until they tell you they are \"sir\", and a good assistant remembers. Keep replies short, put prices in a clear list, and never open with a bare \"No\".",
         ],
       },
@@ -375,7 +480,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "handover", h: "Hand over to a person, quickly",
+        id: "handover", h: "Hand over to a person, quickly", pic: "inline-night",
         body: [
           "This is the part that keeps customers. The assistant should pass the chat to you or a staff member straight away when:",
           { ul: [
@@ -385,6 +490,12 @@ export const ARTICLES = [
             "a refund, discount or special request comes up.",
           ] },
           "It should not hand over for greetings, small talk or typos: \"How far?\" is a greeting, not a complaint. And it should never promise \"someone will call you in 5 minutes\" unless that is really true.",
+          { chat: { lines: [
+            ["in", "🎤 Voice note (0:14)"],
+            ["out", "Sorry ma, I can't listen to voice notes yet 🙏🏽 Please type your message for me."],
+            ["in", "hw far my food? I order since 2 hours"],
+            ["out", "I'm sorry about the wait. I have passed your message to the owner now, and the owner will reply you here."],
+          ] } },
         ],
       },
       {
@@ -429,6 +540,8 @@ export const ARTICLES = [
     slug: "whatsapp-orders-and-payments-nigeria",
     title: "Taking orders and payments on WhatsApp in Nigeria",
     short: "Orders and payments on WhatsApp",
+    tag: "Orders and payments", cover: "cover-orders-payments",
+    hook: "Read back, confirm, check the bank. Every time.",
     description: "How to take orders and payments on WhatsApp in Nigeria without mistakes: read the order back, number it, send account details safely, confirm transfers in your bank app, stop fake alerts, and agree delivery fees.",
     phrases: ["take orders on WhatsApp Nigeria", "WhatsApp payment confirmation Nigeria", "avoid fake bank alerts WhatsApp orders"],
     answer: [
@@ -457,7 +570,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "account", h: "Send your account details safely",
+        id: "account", h: "Send your account details safely", pic: "inline-read-back",
         body: [
           "Save your account details once, check them twice, and always send the saved version. Typing them fresh in a hurry is how one digit goes wrong. If you use more than one account, say clearly which one each order should go to.",
           "Be wary of anyone in a chat who claims to be from your business and sends different account details. Tell customers you will only ever send your details from your business number, and that you never change accounts in the middle of an order.",
@@ -474,6 +587,14 @@ export const ARTICLES = [
             "paying more than the total, then asking you to send back the difference before the first payment has really arrived.",
           ] },
           "The fix is one routine: a screenshot or alert is a claim until you see the credit in your bank app, with the right amount and the sender's name. Give that job to you or one or two trusted people, never the sales person under pressure, and write down who confirmed each payment. For big orders, wait for the money even when the customer is in a hurry. A real customer understands.",
+          { chat: { lines: [
+            ["in", "I want 2 plates of jollof rice with chicken and 1 zobo"],
+            ["out", "Good afternoon ma 👋🏾 Here is your order:\n- 2 plates of jollof rice with chicken: ₦9,000\n- 1 bottle of zobo: ₦1,500\n**Total: ₦10,500**\nShould I place the order?"],
+            ["in", "Yes"],
+            ["out", "Your order is placed ✅ It is order 1047. Please put 1047 in your transfer narration."],
+            ["in", "I don send am. See the screenshot"],
+            ["out", "Thank you ma 🙏🏽 I have passed it to the owner to check. Order 1047 goes ahead once the money is confirmed in the bank."],
+          ] } },
         ],
       },
       {
@@ -490,7 +611,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "deposits", h: "Deposits, part payments and credit",
+        id: "deposits", h: "Deposits, part payments and credit", pic: "inline-bank-check",
         body: [
           "For orders made to order, such as cakes, outfits or bulk foodstuff, take a deposit and write it on the order with the balance. When the balance comes in, update the order the same day and tell the customer what is left, even if it is zero. If you sell on credit, keep one list of who owes you, how much and since when, and go through it every week.",
         ],
@@ -532,6 +653,8 @@ export const ARTICLES = [
     slug: "whatsapp-bookings-salons-barbers-clinics",
     title: "WhatsApp bookings for salons, barbers and clinics",
     short: "WhatsApp bookings for salons, barbers and clinics",
+    tag: "Bookings", cover: "cover-bookings",
+    hook: "One diary, offered times, a written confirmation and a deposit.",
     description: "How salons, barbers, spas and clinics in Nigeria can take bookings on WhatsApp: a service list with times, one diary, offering free times, written confirmations, deposits, reminders and no shows.",
     phrases: ["WhatsApp booking for salon Nigeria", "barber appointment booking WhatsApp", "clinic appointment booking WhatsApp Nigeria"],
     answer: [
@@ -558,7 +681,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "diary", h: "One diary, used by everyone",
+        id: "diary", h: "One diary, used by everyone", pic: "inline-diary",
         body: [
           "Paper, a phone calendar or an app all work, as long as there is only one and every staff member uses it. Two diaries are how double bookings happen. If customers can ask for a particular stylist or barber, the diary should show each person's time separately.",
         ],
@@ -567,6 +690,14 @@ export const ARTICLES = [
         id: "offer", h: "Offer times, do not ask",
         body: [
           "\"When are you free?\" starts a long back and forth. \"I have Thursday 11am or 3pm, or Friday 10am. Which one works for you?\" usually gets an answer in one message. Offer two or three real free times that fit the length of the service.",
+          { chat: { lines: [
+            ["in", "Good morning. Una dey do knotless braids? I wan come this week"],
+            ["out", "Good morning ma 👋🏾 Yes. Knotless braids, mid back, is ₦25,000 and takes about 5 hours. I have Thursday 11am or 3pm, or Friday 10am. Which one works for you?"],
+            ["in", "Thursday 11"],
+            ["out", "Here is your booking:\n- Knotless braids, mid back: ₦25,000\n- Thursday, 11am\nA deposit of ₦10,000 holds the time. Should I book it?"],
+            ["in", "Yes. I don pay the deposit"],
+            ["out", "Thank you ma 🙏🏽 I have passed it to the owner to check. Thursday at 11am is yours once the ₦10,000 deposit is confirmed in the bank."],
+          ] } },
         ],
       },
       {
@@ -584,7 +715,7 @@ export const ARTICLES = [
         ],
       },
       {
-        id: "deposits", h: "Deposits that customers accept",
+        id: "deposits", h: "Deposits that customers accept", pic: "inline-salon",
         body: [
           "A deposit is the most effective way to cut no shows on long or costly services. Keep it simple: a fixed amount or a share of the price, stated before the booking is confirmed. Say clearly what happens if the customer cancels early, cancels late, or does not come, and apply the same rule to everyone. Check the deposit in your bank app before you hold the slot, as you would any payment.",
         ],
