@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { onRequestPost as me, onRequestGet as meGet } from "../functions/api/beta/todo/me.js";
 import { onRequestPost as tap, onRequestGet as tapGet } from "../functions/api/beta/todo/tap.js";
+import { onRequestPost as rem, onRequestGet as remGet } from "../functions/api/beta/todo/reminders.js";
 import { onRequestPost as openFn, onRequestGet as openGet } from "../functions/api/beta/todo/open.js";
 import { onRequestPost as numStart, onRequestGet as numStartGet } from "../functions/api/beta/todo/number/start.js";
 import { onRequestPost as numFinish, onRequestGet as numFinishGet } from "../functions/api/beta/todo/number/finish.js";
@@ -43,7 +44,7 @@ const ctx = (path, body, env = ENV, origin = null) => {
   return { request: new Request("https://relynked.com/api/beta/todo/" + path, { method: "POST", headers: h, body }), env };
 };
 
-for (const [name, fn, getFn] of [["me", me, meGet], ["tap", tap, tapGet], ["open", openFn, openGet], ["number/start", numStart, numStartGet], ["number/finish", numFinish, numFinishGet], ["handoff/exchange", hExchange, hExchangeGet]]) {
+for (const [name, fn, getFn] of [["me", me, meGet], ["tap", tap, tapGet], ["reminders", rem, remGet], ["open", openFn, openGet], ["number/start", numStart, numStartGet], ["number/finish", numFinish, numFinishGet], ["handoff/exchange", hExchange, hExchangeGet]]) {
   const body = JSON.stringify({ token: TOKEN, item: "final_report", done: true });
   const r = await fn(ctx(name, body));
   const c = calls.at(-1);
@@ -68,6 +69,7 @@ ok(!/[\u2013\u2014]/.test(page + js + css), "no em or en dash in the page, the s
 ok(/<meta name="referrer" content="no-referrer">/.test(page) && /name="robots" content="noindex,nofollow"/.test(page), "no referrer, not indexed");
 ok(/\^#\(\[A-Za-z0-9_-\]\{43\}\)\$/.test(js) && /\^#o=/.test(js) && /history\.replaceState\(null, "", location\.pathname\)/.test(js), "the token is read after the # (and #o= for the email's code) and leaves the address bar at once");
 ok(!/innerHTML|insertAdjacentHTML|outerHTML|document\.write/.test(js), "nothing is built from HTML strings (textContent only)");
+ok(/if \(typeof v\.reminders === "boolean"\) main\.appendChild\(remindersCard\(v\.reminders\)\)/.test(js) && /post\("reminders", \{ token: token, on: want \}\)/.test(js) && /setAttribute\("role", "switch"\)/.test(js) && /paint\(!want\)/.test(js), "morning reminders (0638): a switch shown only when the server says on or off, posted with the token, put back if the server says no");
 ok(/tile\("phone", "WhatsApp number", numberFlow\)/.test(js) && /if \(app\) \{[^}]*tile\("receipt-tick", "Relynked app"/.test(js) && /"tiles" \+ \(app \? "" : " solo"\)/.test(js) && /Or open the link we sent you on WhatsApp or by email\./.test(js), "open screen (option C): a WhatsApp tile always, the Relynked app tile only while the handoff is on, alone it is centred (solo)");
 ok(/r\.status === 404 && r\.json\.error === "gone"/.test(js) && /done\(false\); \}, 2500\)/.test(js), "the handoff counts as on only when the server says so; off on 404 off, no answer or any doubt");
 ok(["phone", "receipt-tick"].every((n) => { try { return /^<svg[\s\S]*class="ink"[\s\S]*<\/svg>\s*$/.test(readFileSync(new URL(`../assets/doodles/${n}.svg`, import.meta.url), "utf8")); } catch { return false; } }) && /\.row2\.more\{display:flex/.test(css), "the tiles' doodles are the site's own traced files; the links under a card never run together");

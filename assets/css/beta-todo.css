@@ -248,6 +248,20 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .td-open .linkbtn.alt{margin-top:10px}
 .td-open p.small{margin-top:14px;font-size:13px;color:var(--t2)}
 @media (prefers-reduced-motion:no-preference){.td-open .tile{transition:transform 150ms var(--ease),border-color 150ms}.td-open .tile:active{transform:scale(.98)}}
+/* Morning reminders: on / off (0638). A switch, 44 px tall to tap. */
+.td-rem{display:flex;align-items:center;gap:14px;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--sh)}
+.td-rem .txt{flex:1;min-width:0}
+.td-rem h2{font-size:15px;font-weight:800;color:var(--forest);letter-spacing:-.01em}
+.td-rem p{margin-top:3px;font-size:13px;color:var(--t2)}
+.td-rem .msg:empty{display:none}
+.td-rem .msg.bad{color:#b3261e}
+.td-rem .switch{flex:none;position:relative;display:flex;align-items:center;justify-content:flex-end;width:76px;height:44px;padding:0 12px;border:0;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--t2);font:700 13px var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.td-rem .switch .knob{position:absolute;left:5px;top:5px;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,20,18,.25)}
+.td-rem .switch[aria-checked="true"]{background:var(--forest);box-shadow:none;color:var(--lime);justify-content:flex-start}
+.td-rem .switch[aria-checked="true"] .knob{left:auto;right:5px}
+.td-rem .switch:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
+.td-rem .switch[disabled]{opacity:.7}
+@media (prefers-reduced-motion:no-preference){.td-rem .switch,.td-rem .switch .knob{transition:background 180ms var(--ease),left 180ms var(--ease),right 180ms var(--ease)}}
 .td-state .ic{width:44px;height:44px;margin:0 auto 12px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
 .td-state .ic svg{width:22px;height:22px}
 .td-note{margin:12px 2px 0;font-size:12.5px;color:var(--t2);text-align:center}
