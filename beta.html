@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=20261130a">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261011c">
 <link rel="stylesheet" href="/assets/css/beta.css?v=20261117b">
-<link rel="stylesheet" href="/assets/css/beta-door.css?v=20261203a">
+<link rel="stylesheet" href="/assets/css/beta-door.css?v=20261203b">
 </head>
 <body class="beta">
 
@@ -176,6 +176,24 @@
         <textarea id="bz-headache" name="headache" rows="3" maxlength="500" placeholder="For example, I miss orders when WhatsApp is busy" aria-describedby="bz-headache-err"></textarea>
         <p class="err" id="bz-headache-err" hidden>Please keep it under 500 characters.</p>
       </div>
+
+      <h3 class="bz-group">Your business online</h3>
+      <fieldset class="f" id="bz-online">
+        <legend>Where can we see your business online? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
+        <p class="help" id="bz-socials-help">Add your business accounts so we can get to know you: a handle like @adakitchen, or a link. Up to 5.</p>
+        <div class="bz-socials" id="bz-socials">
+          <div class="bz-social" data-n="1">
+            <label class="vh" for="bz-social-platform-1">Account 1, where</label>
+            <select id="bz-social-platform-1" name="socialPlatform"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="facebook">Facebook</option><option value="x">X (Twitter)</option><option value="website">Website</option><option value="other">Other</option></select>
+            <label class="vh" for="bz-social-handle-1">Account 1, handle or link</label>
+            <input id="bz-social-handle-1" name="socialHandle" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="@yourbusiness" aria-describedby="bz-socials-help bz-socials-err">
+          </div>
+        </div>
+        <button type="button" class="bz-add" id="bz-social-add">Add another</button>
+        <p class="err" id="bz-socials-err" hidden>Please add at least one account, or tick the box below.</p>
+        <label class="check"><input type="checkbox" id="bz-noSocials" name="noSocials" aria-describedby="bz-noSocials-err"><span>We are not on social media yet</span></label>
+        <p class="err" id="bz-noSocials-err" hidden>Please clear the accounts above, or untick this box.</p>
+      </fieldset>
 
       <h3 class="bz-group">How we reach you</h3>
       <div class="f">
@@ -330,6 +348,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/beta.js?v=20261203a"></script>
+<script src="/assets/js/beta.js?v=20261203b"></script>
 </body>
 </html>

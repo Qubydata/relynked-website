@@ -80,11 +80,128 @@
       return /^[789]\d{9}$/.test(d) ? "+234" + d : "";
     }
 
+    /* ------------------------------------------------ your business online (founder, 2 Dec 2026; API 0643)
+       Rows of where and handle, one to start, "Add another" up to 5, or the tick "We are not on social media yet".
+       One or the other is required. Sent as socials: [{platform, handle}] (filled rows only) and noSocials. The
+       server checks each handle against its platform again (beta/business-application.ts cleanSocialHandle); this is
+       the same rule, so the person sees it before sending. */
+    var SOCIALS_MAX = 5;
+    var socialsBox = document.getElementById("bz-socials");
+    var addBtn = document.getElementById("bz-social-add");
+    var noSocials = document.getElementById("bz-noSocials");
+    var socialsErr = document.getElementById("bz-socials-err");
+    var SOCIAL_LABEL = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", x: "X", website: "website", other: "page" };
+    var SOCIAL_HINT = { instagram: "@yourbusiness", tiktok: "@yourbusiness", facebook: "facebook.com/yourbusiness", x: "@yourbusiness", website: "yourbusiness.com", other: "A link to your page" };
+    var SOCIAL_DOMAINS = { instagram: ["instagram.com", "instagr.am"], tiktok: ["tiktok.com"], facebook: ["facebook.com", "fb.com", "fb.me"], x: ["x.com", "twitter.com"] };
+    var SOCIAL_NAME = { instagram: /^[A-Za-z0-9._]{1,30}$/, tiktok: /^[A-Za-z0-9._]{2,24}$/, facebook: /^[A-Za-z0-9.]{1,50}$/, x: /^[A-Za-z0-9_]{1,15}$/, other: /^[A-Za-z0-9._-]{1,60}$/ };
+    function httpsUrl(t, allowHttp) {
+      if (/^http:\/\//i.test(t)) { if (!allowHttp) return null; t = "https://" + t.slice(7); }
+      else if (!/^https:\/\//i.test(t)) { if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return null; t = "https://" + t; }
+      var u;
+      try { u = new URL(t); } catch (e) { return null; }
+      if (u.protocol !== "https:" || u.username || u.password || u.port || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(u.hostname)) return null;
+      return u;
+    }
+    /* Whether the server will take this handle for this platform. Pure. */
+    function socialOk(platform, raw) {
+      var t = String(raw || "").trim();
+      if (!t || t.length > 120 || /[\s<>"'`\\]/.test(t)) return false;
+      if (platform === "website") return !!httpsUrl(t, false);
+      var name = SOCIAL_NAME[platform];
+      if (!name) return false;
+      if (t.charAt(0) === "@") return name.test(t.slice(1));
+      var explicit = /^https?:\/\//i.test(t) || t.indexOf("/") >= 0;
+      if (platform === "other") {
+        if (!explicit && name.test(t) && !/\.[a-z]{2,24}$/i.test(t)) return true;
+        return !!httpsUrl(t, false);
+      }
+      var low = t.toLowerCase();
+      var onDomain = SOCIAL_DOMAINS[platform].some(function (d) { return low === d || low.indexOf(d + "/") === 0 || low.indexOf("." + d) >= 0; });
+      if (!explicit && !onDomain) return name.test(t);
+      var u = httpsUrl(t, true);
+      if (!u) return false;
+      var host = u.hostname;
+      if (!SOCIAL_DOMAINS[platform].some(function (d) { return host === d || host.slice(-(d.length + 1)) === "." + d; })) return false;
+      var path = u.pathname.replace(/\/+$/, "");
+      if (path.length < 2) return false;
+      if (platform === "facebook" && path === "/profile.php") return /^\?id=\d{1,20}$/.test(u.search);
+      return true;
+    }
+    function socialRows() { return Array.prototype.slice.call(socialsBox.querySelectorAll(".bz-social")); }
+    function rowParts(row) { return { platform: row.querySelector("select"), handle: row.querySelector("input") }; }
+    function renumber() {
+      socialRows().forEach(function (row, i) {
+        var n = i + 1, p = rowParts(row), labels = row.querySelectorAll("label"), rm = row.querySelector(".bz-remove");
+        row.setAttribute("data-n", String(n));
+        p.platform.id = "bz-social-platform-" + n; labels[0].htmlFor = p.platform.id; labels[0].textContent = "Account " + n + ", where";
+        p.handle.id = "bz-social-handle-" + n; labels[1].htmlFor = p.handle.id; labels[1].textContent = "Account " + n + ", handle or link";
+        if (rm) rm.setAttribute("aria-label", "Remove account " + n);
+      });
+      addBtn.hidden = socialRows().length >= SOCIALS_MAX;
+    }
+    function hintFor(row) { var p = rowParts(row); p.handle.placeholder = SOCIAL_HINT[p.platform.value] || ""; }
+    function wireRow(row) { rowParts(row).platform.addEventListener("change", function () { hintFor(row); }); hintFor(row); }
+    wireRow(socialRows()[0]);
+    addBtn.addEventListener("click", function () {
+      if (socialRows().length >= SOCIALS_MAX || noSocials.checked) return;
+      var row = socialRows()[0].cloneNode(true);
+      var p = rowParts(row);
+      p.handle.value = ""; p.handle.removeAttribute("aria-invalid");
+      // A new row starts on a platform not used yet, else Other.
+      var used = socialRows().map(function (r) { return rowParts(r).platform.value; });
+      var next = ["instagram", "tiktok", "facebook", "website", "x", "other"].filter(function (v) { return used.indexOf(v) < 0; })[0] || "other";
+      p.platform.value = next;
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "bz-remove"; rm.textContent = "\u00d7";
+      rm.addEventListener("click", function () {
+        row.remove(); renumber(); showReady();
+        var last = socialRows().slice(-1)[0];
+        (addBtn.hidden ? rowParts(last).handle : addBtn).focus();
+      });
+      row.appendChild(rm);
+      socialsBox.appendChild(row);
+      wireRow(row);
+      renumber();
+      showReady();
+      p.handle.focus();
+    });
+    /* The tick sets the rows aside (kept, not sent) until it is unticked. */
+    noSocials.addEventListener("change", function () {
+      socialRows().forEach(function (row) { var p = rowParts(row); p.platform.disabled = noSocials.checked; p.handle.disabled = noSocials.checked; var rm = row.querySelector(".bz-remove"); if (rm) rm.disabled = noSocials.checked; });
+      addBtn.disabled = noSocials.checked;
+    });
+    /* The filled rows, as sent, each with its row (to show the server's error on the right one). */
+    function filledSocials() {
+      return socialRows().map(function (row) { var p = rowParts(row); return { row: row, platform: p.platform.value, handle: p.handle.value.trim() }; })
+        .filter(function (s) { return s.handle; });
+    }
+    /* What is wrong with the accounts part: null, or {row, text}. */
+    function socialsProblem() {
+      if (noSocials.checked) return null;
+      var filled = filledSocials();
+      if (!filled.length) return { row: null, text: "Please add at least one account, or tick the box below." };
+      for (var i = 0; i < filled.length; i++) {
+        if (!socialOk(filled[i].platform, filled[i].handle)) {
+          var n = socialRows().indexOf(filled[i].row) + 1, pl = filled[i].platform;
+          return { row: filled[i].row, text: pl === "website" ? "Please check account " + n + ": your website's address, for example yourbusiness.com." : "Please check account " + n + ": use @name or a link to your " + SOCIAL_LABEL[pl] + "." };
+        }
+      }
+      return null;
+    }
+    function failSocials(row, text) {
+      socialsErr.textContent = text;
+      socialsErr.hidden = false;
+      var input = rowParts(row || socialRows()[0]).handle;
+      input.setAttribute("aria-invalid", "true");
+      return input;
+    }
+
     /* The API names a wrong field in snake_case (beta/business-application.ts); the page's ids are camelCase. */
     var SERVER_FIELDS = {
       name: "name", email: "email", whatsapp: "whatsapp", business_name: "businessName", business_type: "businessType",
       business_type_other: "businessTypeOther", city: "city", area: "area", messages_per_day: "messagesPerDay",
       channels: "channels", mostly: "mostly", payments: "payments", staff: "staff", records: "records",
+      socials: "socials", no_socials: "noSocials",
       headache: "headache", agree: "agree", agreement_version: "agree"
     };
     function clearErrors() {
@@ -93,6 +210,7 @@
       status.textContent = "";
     }
     function fail(field) {
+      if (field === "socials") { var sp = socialsProblem(); return failSocials(sp && sp.row, sp ? sp.text : "Please add at least one account, or tick the box below."); }
       var err = document.getElementById("bz-" + field + "-err");
       if (err) err.hidden = false;
       var input = form.querySelector('[name="' + field + '"]');
@@ -115,6 +233,7 @@
       if (!ticked("payments").length) bad.push("payments");
       if (!valueOf("staff")) bad.push("staff");
       if (!valueOf("records")) bad.push("records");
+      if (socialsProblem()) bad.push("socials");
       if (valueOf("headache").length > 500) bad.push("headache");
       if (!nigerianNumber(valueOf("whatsapp"))) bad.push("whatsapp");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valueOf("email"))) bad.push("email");
@@ -161,11 +280,14 @@
         return;
       }
       var type = valueOf("businessType");
+      var sentSocials = noSocials.checked ? [] : filledSocials();
       var body = {
         name: valueOf("name"), email: valueOf("email"), whatsapp: nigerianNumber(valueOf("whatsapp")),
         businessName: valueOf("businessName"), businessType: type, businessTypeOther: type === "other" ? valueOf("businessTypeOther") : "",
         city: valueOf("city"), area: valueOf("area"), messagesPerDay: valueOf("messagesPerDay"), channels: ticked("channels"),
         mostly: valueOf("mostly"), payments: ticked("payments"), staff: valueOf("staff"), records: valueOf("records"),
+        socials: noSocials.checked ? [] : sentSocials.map(function (x) { return { platform: x.platform, handle: x.handle }; }),
+        noSocials: noSocials.checked,
         headache: valueOf("headache"), agree: true, agreementVersion: "2026-12",
         // The API keeps no application without it (routes/beta-business.ts: a number of 4000 or more).
         formMs: Date.now() - started
@@ -178,7 +300,12 @@
           if (res.status === 200 && res.j.ok) { thanks(); return; }
           send.disabled = false;
           var field = res.status === 400 && typeof res.j.field === "string" ? (Object.prototype.hasOwnProperty.call(SERVER_FIELDS, res.j.field) ? SERVER_FIELDS[res.j.field] : res.j.field) : "";
-          if (field && document.getElementById("bz-" + field + "-err")) {
+          if (field === "socials" && typeof res.j.index === "number" && sentSocials[res.j.index]) {
+            // The server names the row by its place in the list sent.
+            var bad = sentSocials[res.j.index], n = socialRows().indexOf(bad.row) + 1;
+            failSocials(bad.row, "Please check account " + n + ": use @name or a link to your " + SOCIAL_LABEL[bad.platform] + ".").focus();
+            status.textContent = "Please check the question marked above.";
+          } else if (field && document.getElementById("bz-" + field + "-err")) {
             var el = fail(field);
             status.textContent = "Please check the question marked above.";
             if (el) el.focus();
