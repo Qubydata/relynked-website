@@ -9,7 +9,8 @@
  * a GET to apply is refused; another site's Origin is refused and a preview's own only with the flag; a body that says
  * it is too large is refused unread; the invite word (k) goes to the API with the form and the page hides the form
  * without one; /beta stays a page of the site (_routes.json) and is never a shop name; the page is
- * onboarding only (17 Nov 2026): the short form, no quiz, no pay, no marketing. The business door (2 Dec 2026): the
+ * onboarding only (17 Nov 2026): the short form, no quiz, no pay, no marketing. Your business online (2 Dec 2026,
+ * API 0643): rows of where and handle up to 5, or the tick, sent as socials and noSocials. The business door (2 Dec 2026): the
  * application goes to /beta/business-apply, the page asks every question with the agreed values, demo mode never sends,
  * and WhatsApp numbers are read the ways Nigerians write them.
  */
@@ -128,7 +129,11 @@ const html = readFileSync(join(root, "beta.html"), "utf8");
 const js = readFileSync(join(root, "assets/js/beta.js"), "utf8");
 const css = readFileSync(join(root, "assets/css/beta.css"), "utf8");
 ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(html), "the page has no inline script (CSP: scripts from this site only)");
-ok(!/https?:\/\/(?!relynked\.com|www\.instagram\.com)/.test(html.replace(/xmlns="[^"]+"/g, "")) && !/https?:\/\//.test(js), "no third party script or call");
+// The account check (Your business online) builds https links from what a person typed, only to check them: it calls
+// nothing. Outside it the script holds no address, and every fetch goes to this site's /api/.
+const jsNoAccountCheck = js.replace(/function httpsUrl\(t, allowHttp\) \{[\s\S]*?\n    \}\n/, "");
+ok(!/https?:\/\/(?!relynked\.com|www\.instagram\.com)/.test(html.replace(/xmlns="[^"]+"/g, "")) && !/https?:\/\//.test(jsNoAccountCheck) && jsNoAccountCheck !== js
+  && [...js.matchAll(/fetch\(([^,)]+)/g)].every((m) => /^"\/api\//.test(m[1].trim())), "no third party script or call");
 ok(!/[–—]/.test(html + js + css), "no em or en dash in the page, its script or its styles");
 // Onboarding only (founder, 17 Nov 2026): the testing partner recruits, trains and pays the testers. No quiz, no
 // marketing, no pay; one line sends pay, schedule and training questions to the partner.
@@ -148,7 +153,8 @@ for (const n of ["name", "email", "phone", "phoneType", "city", "ranBusiness", "
 ok((html.match(/name="pidginComfort"/g) || []).length === 4, "Pidgin comfort: four options");
 ok(html.includes("Thanks. Check your email.") && html.includes("We'll email you your role, tasks and codes."), "the success line, the same for everyone (founder, 29 Nov 2026, after the security review)");
 ok((css.match(/var\(--lime\)/g) || []).length === 0 && html.includes('class="btn lime ob-send"'), "lime is used once, on the Submit button (the site's .btn.lime)");
-const ids = [...html.matchAll(/<input[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => !["website", "consent", "bz-website", "bz-agree"].includes(id));
+const ids = [...html.matchAll(/<input[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => !["website", "consent", "bz-website", "bz-agree", "bz-noSocials"].includes(id));
+ok(/<label class="check"><input type="checkbox" id="bz-noSocials"[^>]*><span>We are not on social media yet<\/span><\/label>/.test(html), "the no social media box sits inside its label");
 ok(ids.every((id) => html.includes(`for="${id}"`)), "every text field has a real label", ids.filter((id) => !html.includes(`for="${id}"`)).join(","));
 
 // The business door (founder, 2 Dec 2026).
@@ -194,7 +200,7 @@ const bizBodyLiteral = js.match(/var body = \{\s*name: valueOf\("name"\)[\s\S]*?
 ok(/formMs: Date\.now\(\) - started/.test(bizBodyLiteral), "the business application's posted body carries formMs (the API drops it otherwise)");
 ok(/Date\.now\(\) - started < 4000/.test(js) && !/< 3000/.test(js), "the page's own bot floor is 4 seconds, the API's minFormMs");
 const serverFields = new Function(js.match(/var SERVER_FIELDS = \{[\s\S]*?\};/)[0] + "; return SERVER_FIELDS;")();
-for (const f of ["name", "email", "whatsapp", "business_name", "business_type", "business_type_other", "city", "area", "messages_per_day", "channels", "mostly", "payments", "staff", "records", "headache", "agree", "agreement_version"])
+for (const f of ["name", "email", "whatsapp", "business_name", "business_type", "business_type_other", "city", "area", "messages_per_day", "channels", "mostly", "payments", "staff", "records", "socials", "no_socials", "headache", "agree", "agreement_version"])
   ok(typeof serverFields[f] === "string" && html.includes(`id="bz-${serverFields[f]}-err"`), `the API's field ${f} shows its error on the page (${serverFields[f]})`);
 
 // Required fields (founder, 3 Dec 2026): what the API requires (beta/business-application.ts on release/relynked-2026-11)
@@ -207,14 +213,44 @@ for (const id of ["name", "businessName", "businessTypeOther", "city", "area", "
   ok(new RegExp(`<input id="bz-${id}" aria-required="true"`).test(bizForm), `${id}: aria-required`);
 }
 const legends = bizForm.match(/<legend>[\s\S]*?<\/legend>/g) || [];
-ok(legends.length === 7 && legends.every((l) => l.includes(REQ_MARK)), "every question with choices is marked required (7)");
+ok(legends.length === 8 && legends.every((l) => l.includes(REQ_MARK)), "every question with choices is marked required (8, with where the business is online)");
 for (const n of ["businessType", "messagesPerDay", "mostly", "staff", "records"]) {
   const i = bizForm.indexOf(`name="${n}"`);
   ok(bizForm.lastIndexOf('<div class="chips" role="radiogroup" aria-required="true">', i) > bizForm.lastIndexOf("<legend>", i), `${n}: a required radio group`);
 }
 ok(/id="bz-agree" name="agree" required aria-required="true"/.test(bizForm) && /my application\.&nbsp;<span class="req"/.test(bizForm), "the agreement box: required, marked");
 ok(/biggest headache[^<]*<span class="opt">\(optional\)<\/span><\/label>/.test(bizForm) && !/id="bz-headache"[^>]*\brequired\b/.test(bizForm) && !/headache"\)\.length < /.test(js), "the headache is optional, as on the server");
-ok((bizForm.match(/class="req"/g) || []).length === 16, "16 stars: the note, 7 labels, 7 questions, the agreement");
+ok((bizForm.match(/class="req"/g) || []).length === 17, "17 stars: the note, 7 labels, 8 questions, the agreement");
+
+// Your business online (founder, 2 Dec 2026; API 0643): rows of where and handle, Add another up to 5, or the tick.
+// The follower question was dropped the same day ("we will look up their accounts and see things for ourselves").
+{
+  const online = bizForm.slice(bizForm.indexOf('<h3 class="bz-group">Your business online</h3>'), bizForm.indexOf('<h3 class="bz-group">How we reach you</h3>'));
+  ok(online.length > 0 && bizForm.indexOf("Your business online") > bizForm.indexOf('id="bz-headache"') && bizForm.indexOf("Your business online") < bizForm.indexOf("How we reach you"), "the section Your business online comes after the business questions, before how we reach you");
+  ok(/<legend>Where can we see your business online\? <span class="req"/.test(online), "its question carries the red star");
+  const opts = [...online.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map((m) => m[1]);
+  ok(JSON.stringify(opts) === JSON.stringify(["instagram", "tiktok", "facebook", "x", "website", "other"]), "the platforms are the API's six, in order", JSON.stringify(opts));
+  ok((online.match(/class="bz-social"/g) || []).length === 1 && /id="bz-social-handle-1"[^>]*maxlength="120"/.test(online), "one row to start; a handle is at most 120");
+  ok(/<label class="vh" for="bz-social-platform-1">/.test(online) && /<label class="vh" for="bz-social-handle-1">/.test(online), "each row's select and box has a label for screen readers");
+  ok(online.includes('id="bz-social-add">Add another</button>') && /var SOCIALS_MAX = 5;/.test(js), "Add another, up to 5");
+  ok(online.includes('<span>We are not on social media yet</span>') && /id="bz-noSocials" name="noSocials"/.test(online), "the tick: We are not on social media yet");
+  ok(!/follower/i.test(html + js), "no follower question anywhere (dropped by the founder)");
+  ok(/socials: noSocials\.checked \? \[\] : sentSocials\.map/.test(bizBodyLiteral) && /noSocials: noSocials\.checked/.test(bizBodyLiteral), "the body sends socials and noSocials with the API's keys");
+  ok(serverFields.socials === "socials" && serverFields.no_socials === "noSocials" && html.includes('id="bz-socials-err"') && html.includes('id="bz-noSocials-err"'), "the API's socials and no_socials errors land on the new section");
+  ok(/res\.j\.index/.test(js), "the API's index names the row");
+  // The page's own rule, the same as the API's (beta/business-application.ts cleanSocialHandle).
+  const src = js.match(/var SOCIAL_DOMAINS = [\s\S]*?\n    function socialRows/)[0].replace(/\n    function socialRows$/, "");
+  const socialOk = new Function(src + "; return socialOk;")();
+  const cases = [
+    ["instagram", "@ada.kitchen", true], ["instagram", "ada.kitchen", true], ["instagram", "https://www.instagram.com/ada.kitchen/?igsh=1", true], ["instagram", "instagram.com/ada", true],
+    ["instagram", "https://www.tiktok.com/@ada", false], ["instagram", "https://instagram.com.evil.ng/ada", false], ["instagram", "https://instagram.com/", false], ["instagram", "@ada kitchen", false],
+    ["tiktok", "@ada_kitchen", true], ["tiktok", "https://vm.tiktok.com/ZMabc/", true], ["facebook", "https://web.facebook.com/AdaKitchen", true], ["facebook", "https://www.facebook.com/profile.php?id=1000123", true],
+    ["facebook", "https://www.facebook.com/profile.php", false], ["x", "@ada_k", true], ["x", "https://twitter.com/ada_k", true], ["x", "@ada.k", false],
+    ["website", "adakitchen.ng", true], ["website", "https://adakitchen.ng/menu", true], ["website", "http://adakitchen.ng", false], ["website", "@ada", false], ["website", "javascript:alert(1)", false],
+    ["website", "https://adakitchen.ng:8443", false], ["other", "@ada-store", true], ["other", "jiji.ng/ada", true], ["other", "adastore", true], ["instagram", "<b>", false],
+  ];
+  for (const [p, h, want] of cases) ok(socialOk(p, h) === want, `the page's rule: ${p} ${h} is ${want ? "taken" : "refused"}, as the API`);
+}
 ok(/<button class="btn lime ob-send" type="submit" id="bz-biz-send" aria-disabled="true" aria-describedby="bz-send-hint">Send my application<\/button>/.test(bizForm) && !/id="bz-biz-send"[^>]*\sdisabled/.test(bizForm), "Send starts aria-disabled, never the disabled attribute (it stays focusable)");
 ok(bizForm.includes('<p class="bz-send-hint" id="bz-send-hint">Fill the fields marked * to send.</p>'), "the line under the button while not ready");
 ok(/setAttribute\("aria-disabled", ready \? "false" : "true"\)/.test(js) && /hint\.hidden = ready/.test(js), "the button and the line follow the form");
@@ -256,7 +292,26 @@ else {
     ok(st[0] === "true", "browser: still grey until the agreement is ticked");
     await page.check("#bz-agree");
     st = await state();
-    ok(st[0] === "false" && st[1] === true, "browser: every required field and the tick, no headache: Send is ready and the line goes", JSON.stringify(st));
+    ok(st[0] === "true", "browser: still grey until an account is added or the no social media box is ticked");
+    await page.fill("#bz-social-handle-1", "@ada kitchen");
+    ok((await state())[0] === "true", "browser: a handle with a space: not ready");
+    await page.click("#bz-biz-send", { force: true });
+    ok(await page.isVisible("#bz-socials-err") && (await page.textContent("#bz-socials-err")).includes("account 1") && (await page.evaluate(() => document.activeElement.id)) === "bz-social-handle-1" && (await page.getAttribute("#bz-social-handle-1", "aria-invalid")) === "true" && posts.length === 0, "browser: a tap shows which account is wrong and focuses it, sends nothing");
+    await page.fill("#bz-social-handle-1", "ada.kitchen");
+    st = await state();
+    ok(st[0] === "false" && st[1] === true, "browser: every required field, an account and the tick, no headache: Send is ready and the line goes", JSON.stringify(st));
+    for (let i = 0; i < 4; i++) await page.click("#bz-social-add");
+    ok((await page.locator(".bz-social").count()) === 5 && await page.isHidden("#bz-social-add"), "browser: Add another up to 5 rows, then it goes");
+    ok((await page.inputValue("#bz-social-platform-2")) === "tiktok" && (await page.getAttribute("#bz-social-handle-3", "placeholder")) === "facebook.com/yourbusiness", "browser: a new row starts on a platform not used yet, with its own example");
+    ok((await state())[0] === "false", "browser: empty extra rows do not stop the form");
+    await page.click('.bz-social[data-n="5"] .bz-remove');
+    ok((await page.locator(".bz-social").count()) === 4 && await page.isVisible("#bz-social-add") && (await page.getAttribute('.bz-social[data-n="4"] .bz-remove', "aria-label")) === "Remove account 4", "browser: Remove takes a row away, renumbers, Add another is back");
+    await page.selectOption("#bz-social-platform-2", "website");
+    await page.fill("#bz-social-handle-2", "adakitchen.ng");
+    await page.check("#bz-noSocials");
+    ok((await state())[0] === "false" && await page.isDisabled("#bz-social-handle-1") && await page.isDisabled("#bz-social-add"), "browser: the tick sets the rows aside");
+    await page.uncheck("#bz-noSocials");
+    ok(await page.isEnabled("#bz-social-handle-1"), "browser: unticked, the rows are back");
     await page.check('input[name=businessType][value="other"]');
     ok((await state())[0] === "true", "browser: Other without saying what: not ready");
     await page.fill("#bz-businessTypeOther", "Printing");
@@ -266,6 +321,30 @@ else {
     await page.waitForTimeout(300);
     const sent = posts.at(-1);
     ok(posts.length === 1 && sent && typeof sent.formMs === "number" && sent.formMs >= 4000 && sent.headache === "" && sent.businessTypeOther === "Printing", "browser: a ready form posts with formMs, an empty headache is fine", JSON.stringify(sent));
+    ok(JSON.stringify(sent.socials) === JSON.stringify([{ platform: "instagram", handle: "ada.kitchen" }, { platform: "website", handle: "adakitchen.ng" }]) && sent.noSocials === false && !("followers" in sent), "browser: the filled rows are sent as socials, noSocials false, no followers", JSON.stringify(sent.socials));
+    // The server names a wrong row by its index in the list sent.
+    const page2 = await browser.newPage();
+    const posts2 = [];
+    let answer = { status: 400, body: '{"ok":false,"error":"invalid","field":"socials","index":1}' };
+    await page2.route("**/api/**", (r) => { posts2.push(r.request().postDataJSON?.() ?? null); r.fulfill({ status: answer.status, contentType: "application/json", body: answer.body }); });
+    await page2.goto(`http://localhost:${server.address().port}/beta.html`);
+    await page2.fill("#bz-name", "Ada Obi"); await page2.fill("#bz-businessName", "Ada Kitchen"); await page2.check('input[name=businessType][value="food"]');
+    await page2.fill("#bz-city", "Lagos"); await page2.fill("#bz-area", "Yaba");
+    for (const [n, v] of [["messagesPerDay", "100plus"], ["channels", "whatsapp"], ["mostly", "orders"], ["payments", "cash"], ["staff", "solo"], ["records", "none"]]) await page2.check(`input[name=${n}][value="${v}"]`);
+    await page2.fill("#bz-whatsapp", "0803 123 4567"); await page2.fill("#bz-email", "ada@example.com"); await page2.check("#bz-agree");
+    await page2.fill("#bz-social-handle-1", "@ada");
+    await page2.click("#bz-social-add"); await page2.click("#bz-social-add");
+    await page2.fill("#bz-social-handle-3", "@adafb");
+    await page2.waitForTimeout(4100);
+    await page2.click("#bz-biz-send");
+    await page2.waitForTimeout(300);
+    ok(posts2.length === 1 && posts2[0].socials.length === 2 && await page2.isVisible("#bz-socials-err") && (await page2.getAttribute("#bz-social-handle-3", "aria-invalid")) === "true" && (await page2.textContent("#bz-socials-err")).includes("account 3") && (await page2.evaluate(() => document.activeElement.id)) === "bz-social-handle-3", "browser: the API's index 1 (of the filled rows sent) marks row 3 on the page", JSON.stringify(posts2[0]?.socials));
+    answer = { status: 200, body: '{"ok":true}' };
+    await page2.check("#bz-noSocials");
+    await page2.click("#bz-biz-send");
+    await page2.waitForTimeout(300);
+    ok(posts2.length === 2 && JSON.stringify(posts2[1].socials) === "[]" && posts2[1].noSocials === true && await page2.isVisible("#biz-done"), "browser: ticked, the form sends socials [] and noSocials true, and thanks", JSON.stringify(posts2[1]));
+    await page2.close();
   } finally {
     await browser.close();
     server.close();
