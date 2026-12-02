@@ -72,15 +72,64 @@ const naira = (n) => `₦${n.toLocaleString("en-NG")}`;
 /**
  * THE PLAN BANNER (founder, 30 Nov 2026): each card opens with the app's own lime plan banner (Remy repo
  * ui/lookRows.tsx LkPlanBanner): the plan's name in bold and its hand drawn crown with the sparkle on the right.
- * The crowns are the app's PlanCrown drawings, exported 1:1 to assets/plans/<the app's plan key>.svg; Lite is the
- * ace card, as in the app. Free has no crown. Each crown keeps the app's relative size through its viewBox width (--vbw).
+ * PLAN CROWNS (founder's drawings, traced 2 Dec 2026): one per plan, assets/crowns/crown-<file>.svg, put into the page
+ * itself so CSS sets the ink (currentColor) and the line weight. Each stroke-width in the file becomes --sw (the
+ * root's is also --sw0), and site.css draws every line at --sw / --sw0 of the crown's own screen weight, so the
+ * sparkles and thin details keep their ratio to the main line. Sizes and weights per crown, and --crown-line to make
+ * all of them thicker or thinner, are in site.css (.plan .crown). Coordinates are rounded to whole units (the
+ * drawings are about 1,300 units across and shown under 90 px wide) to keep the page light.
  */
-const CROWN_FILE = { lite: "lite", basic: "starter", standard: "standard", business_pro: "business_pro", enterprise: "venue" };
+const CROWN_FILE = { free: "free", lite: "lite", basic: "basic", standard: "standard", business_pro: "pro", enterprise: "enterprise" };
+const crownCache = new Map();
+/** A traced path (absolute M, C, Q, L, Z) rounded to whole units and written relative, which is about half the text. */
+function relPath(d, file) {
+  const ARGS = { M: 2, L: 2, C: 6, Q: 4, Z: 0 };
+  const toks = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+  let out = "", x = 0, y = 0, sx = 0, sy = 0, i = 0;
+  const put = (v) => { out += (/\d$/.test(out) && v >= 0 ? " " : "") + v; };
+  while (i < toks.length) {
+    const c = toks[i++];
+    if (!(c in ARGS)) throw new Error(`crown-${file}.svg: path command ${c} is not handled by relPath`);
+    if (c === "Z") { out += "z"; x = sx; y = sy; continue; }
+    let first = true;
+    do {
+      const v = toks.slice(i, i + ARGS[c]).map((s) => Math.round(Number(s)));
+      i += ARGS[c];
+      out += first ? c.toLowerCase() : c === "M" ? "l" : "";
+      for (let k = 0; k < v.length; k += 2) { put(v[k] - x); put(v[k + 1] - y); }
+      [x, y] = v.slice(-2);
+      if (c === "M" && first) { sx = x; sy = y; }
+      first = false;
+    } while (i < toks.length && !/[A-Za-z]/.test(toks[i]));
+  }
+  return out;
+}
+function crown(key) {
+  const file = CROWN_FILE[key];
+  if (!file) throw new Error(`no crown for plan ${key}: add assets/crowns/crown-<name>.svg and CROWN_FILE`);
+  if (!crownCache.has(file)) {
+    let t = readFileSync(join(ROOT, `assets/crowns/crown-${file}.svg`), "utf8")
+      .replace(/<\?xml[\s\S]*?\?>/g, "").replace(/<!--[\s\S]*?-->/g, "").trim();
+    const root = t.match(/^<svg\b[^>]*>/);
+    if (!root) throw new Error(`crown-${file}.svg does not start with <svg>`);
+    const vb = (root[0].match(/viewBox="([^"]+)"/) || [])[1];
+    const sw0 = (root[0].match(/stroke-width="([\d.]+)"/) || [])[1];
+    if (!vb || !sw0) throw new Error(`crown-${file}.svg needs a viewBox and a stroke-width on its root`);
+    const [, , w, h] = vb.split(/\s+/).map(Number);
+    const round = (s) => s.replace(/-?\d+(\.\d+)?/g, (n) => String(Math.round(Number(n))));
+    let body = t.slice(root[0].length)
+      .replace(/\sd="([^"]*)"/g, (_, v) => ` d="${relPath(v, file)}"`)
+      .replace(/\s(cx|cy|r|rx|ry)="([^"]*)"/g, (_, a, v) => ` ${a}="${round(v)}"`)
+      .replace(/\sstroke-width="([\d.]+)"/g, (_, v) => ` style="--sw:${v}"`)
+      .replace(/\s+/g, " ").replace(/> </g, "><").trim();
+    const open = root[0].replace(/\s(width|height|class|style|stroke-width|aria-hidden|role|focusable)="[^"]*"/g, "").replace(/>$/, "");
+    const H = Math.round((80 * h) / w);
+    crownCache.set(file, `${open} class="crown crown-${file}" width="80" height="${H}" style="--sw0:${sw0};--sw:${sw0}" aria-hidden="true" focusable="false">${body}`);
+  }
+  return crownCache.get(file);
+}
 function planBanner(key, name) {
-  if (!CROWN_FILE[key]) return `<div class="pbn"><b class="pn">${name}</b></div>`;
-  const rel = `assets/plans/${CROWN_FILE[key]}.svg`;
-  const vbw = Number((readFileSync(join(ROOT, rel), "utf8").match(/viewBox="[\d.]+ [\d.]+ ([\d.]+)/) || [])[1] || 196);
-  return `<div class="pbn"><b class="pn">${name}</b>${drawing(rel, { cls: "crown dw", size: 64, style: `--vbw:${vbw}` })}</div>`;
+  return `<div class="pbn" data-plan="${key}"><b class="pn">${name}</b>${crown(key)}</div>`;
 }
 function planCards() {
   const cards = PLANS.map((p) => `      <div class="plan" data-rise>

@@ -15,7 +15,10 @@ mask = remove_small_objects(mask, 200)
 mask = binary_closing(mask, disk(2))
 dots = []
 shapes = []
+sparkles = []
+from skimage.morphology import convex_hull_image
 lab, nlab = ndi.label(mask)
+W0 = mask.shape[1]
 d0 = ndi.distance_transform_edt(mask)
 sw0 = float(np.median(d0[skeletonize(mask)]) * 2)
 for i, sl in enumerate(ndi.find_objects(lab), 1):
@@ -24,6 +27,18 @@ for i, sl in enumerate(ndi.find_objects(lab), 1):
     if max(h, w) < sw0 * 2.6 and comp.sum() / (h * w) > 0.6:
         cy, cx = ndi.center_of_mass(comp)
         dots.append((sl[1].start + cx, sl[0].start + cy, (h + w) / 4))
+        mask[sl][comp] = False
+    elif max(h, w) < W0 * 0.13 and 0.6 < h / w < 1.8 and (lambda f: f.sum() / max(1, convex_hull_image(f).sum()))(ndi.binary_fill_holes(comp)) < 0.75:
+        ys_, xs_ = np.nonzero(comp)
+        ys_ = ys_ + sl[0].start; xs_ = xs_ + sl[1].start
+        skc = skeletonize(comp)
+        wloc = max(4.0, float(np.median(d0[sl][skc])) * 2) if skc.any() else sw0 * 0.6
+        hw = wloc / 2
+        top = (xs_[ys_ == ys_.min()].mean(), ys_.min() + hw)
+        bot = (xs_[ys_ == ys_.max()].mean(), ys_.max() - hw)
+        lef = (xs_.min() + hw, ys_[xs_ == xs_.min()].mean())
+        rig = (xs_.max() - hw, ys_[xs_ == xs_.max()].mean())
+        sparkles.append((top, rig, bot, lef, wloc))
         mask[sl][comp] = False
     elif (d0[sl][comp] > sw0 * 0.9).sum() > comp.sum() * 0.3:
         from skimage.measure import find_contours
@@ -107,6 +122,20 @@ def rdp(p, eps):
     if best > eps: return rdp(p[:idx+1], eps)[:-1] + rdp(p[idx:], eps)
     return [p[0], p[-1]]
 
+def star(t, r, b, l):
+    cx = (l[0] + r[0]) / 2; cy = (t[1] + b[1]) / 2
+    k = 0.18
+    def q(a, c):
+        mx, my = (a[0] + c[0]) / 2, (a[1] + c[1]) / 2
+        return (cx + (mx - cx) * k, cy + (my - cy) * k)
+    pts = [t, r, b, l]
+    d = f"M{t[0]:.1f} {t[1]:.1f}"
+    for i in range(4):
+        a, c = pts[i], pts[(i + 1) % 4]
+        qx, qy = q(a, c)
+        d += f" Q{qx:.1f} {qy:.1f} {c[0]:.1f} {c[1]:.1f}"
+    return d + "Z"
+
 def smooth(p):
     # catmull-rom to cubic bezier, (x, y) order
     P = [(x, y) for y, x in p]
@@ -137,6 +166,7 @@ svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {x1-
        f'fill="none" stroke="currentColor" stroke-width="{stroke:.1f}" stroke-linecap="round" stroke-linejoin="round">\n'
        + "\n".join((f'  <path d="{d}"/>' if abs(w - stroke) < stroke * 0.2 else f'  <path d="{d}" stroke-width="{w:.1f}"/>') for d, w in ds if d)
        + "".join(f'\n  <path d="{smooth(rdp([(round(y,1), round(x,1)) for y, x in sh], 1.2))}" fill="currentColor" fill-rule="evenodd" stroke="none"/>' for sh in shapes)
+       + "".join(f'\n  <path d="{star(*sp[:4])}" stroke-width="{sp[4]:.1f}" class="sparkle"/>' for sp in sparkles)
        + "".join(f'\n  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="currentColor" stroke="none"/>' for x, y, r in dots) + "\n</svg>\n")
 open(out, "w").write(svg)
 print(f"paths={len(ds)} stroke={stroke:.1f} size={W}x{H}")

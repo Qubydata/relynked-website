@@ -31,3 +31,5 @@ jobs:
         run: node scripts/shop-edge-check.mjs
       - name: AI discovery pages (llms.txt, /for-ai-assistants, /questions)
         run: node scripts/ai-discovery-check.mjs
+      - name: Each plan card has its own crown
+        run: node scripts/plan-crowns-check.mjs

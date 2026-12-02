@@ -273,8 +273,21 @@ a.tile-alt:hover{border-color:var(--ink-3)}
 /* The plan banner, as the app's Subscription banner (Remy repo styles/look-settings.css .lk-plan): lime gradient,
    rounded, the name in bold, the plan's own crown with its sparkle on the right, near black ink in both. */
 .plan .pbn{position:relative;display:flex;align-items:center;min-height:92px;margin:-10px -6px 4px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--lime-2) 0%,var(--lime) 100%);color:#0B0C0D;overflow:hidden;isolation:isolate}
-.plan .pn{font-family:var(--d);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;line-height:1.1;color:#0B0C0D;padding-right:92px}
-.plan .crown{position:absolute;right:12px;top:50%;width:calc(var(--vbw,196) * 84px / 196);height:auto;transform:translateY(-50%);--doodle-ink:#0B0C0D}
+.plan .pn{font-family:var(--d);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;line-height:1.1;color:#0B0C0D;padding-right:100px}
+/* Plan crowns (assets/crowns, put in the page by build-site.mjs crown()). --crown-line makes every crown thicker
+   (above 1) or thinner (below 1) from here. Each crown has its width (--cw) and its main line in screen pixels (--cpx);
+   every other line keeps its ratio to the main line (--sw / --sw0 from the file), and vector-effect keeps the weight
+   in screen pixels whatever the drawing's size. The detailed ones (Business Pro, Enterprise) are drawn a little larger
+   with a lighter line, so their bands, jewels and laurels stay apart at the 330 px mobile card. */
+.plans{--crown-line:1}
+.plan .crown{position:absolute;right:14px;top:50%;width:var(--cw,72px);height:auto;transform:translateY(-50%);color:#0B0C0D;overflow:visible;pointer-events:none}
+.plan .crown *{vector-effect:non-scaling-stroke;stroke-width:calc(var(--cpx,2px) * var(--crown-line,1) * var(--sw) / var(--sw0))}
+.plan .crown-free{--cw:70px;--cpx:2.1px}
+.plan .crown-lite{--cw:74px;--cpx:1.9px}
+.plan .crown-basic{--cw:66px;--cpx:1.9px}
+.plan .crown-standard{--cw:78px;--cpx:1.9px}
+.plan .crown-pro{--cw:76px;--cpx:1.35px}
+.plan .crown-enterprise{--cw:82px;--cpx:1.2px}
 .plan .pp{font-family:var(--d);font-weight:800;font-size:1.9rem;letter-spacing:-.03em;line-height:1.1}
 .plan .pp small{display:block;font-family:var(--b);font-size:.88rem;font-weight:600;color:var(--ink-3);letter-spacing:0;margin-top:4px}
 .plan .pq{font-size:.86rem;color:var(--ink-3)}

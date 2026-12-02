@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 184 152" data-tier="lite">
-<!-- Lite (the ace card, AceDoodle): the app's own plan drawing, exported 1:1 from the Relynked owner app (Qubydata/Remy, integration/assistant-first,
-     src/next/ui/DoodleBackdrop.tsx PlanCrown) with react-dom/server renderToStaticMarkup, 30 Nov 2026. The sparkle is
-     part of the drawing. Line in currentColor inside <g class="ink">, so the site's CSS colours it (--doodle-ink). -->
-<g class="mark" fill="currentColor"></g>
-<g class="ink" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-10 138 90)" stroke-width="6.6"><path d="M110 34H166Q176 34 176 44V136Q176 146 166 146H110Q100 146 100 136V44Q100 34 110 34Z"></path><path d="M122 112L138 66L154 112M127.5 97H148.5"></path><path d="M108 58L113 44L118 58"></path><path d="M158 122L163 136L168 122"></path></g><path d="M68 14L74 36M34 33L48.5 46M14 62L35 68.5"></path></g>
-</svg>

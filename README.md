@@ -47,6 +47,12 @@ header with its menus, footer, the seven needs, the plan offers). Run, in this o
     node scripts/build-shop-routes.mjs   _routes.json (every file, folder and _redirects source stays static)
     node scripts/build-headers.mjs       _headers
 
+The plan cards on the pricing page each open with their own crown, the founder's drawings traced to
+`assets/crowns/crown-<plan>.svg` (tracer in `assets/crowns/src/trace.py`). `build-site.mjs` puts them into the page,
+so the ink is the text colour and the line weight is CSS: `--crown-line` on `.plans` in `site.css` makes every crown
+thicker or thinner, and each crown's width and main line are next to it. `node scripts/plan-crowns-check.mjs` checks
+that every card has its own.
+
 Edit the scripts, not the generated pages. Careers, press, the dashboard, the waitlist and the beta
 pages are hand written and keep their own look.
 
