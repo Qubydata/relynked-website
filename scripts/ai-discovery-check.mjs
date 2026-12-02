@@ -168,7 +168,10 @@ function fileFor(u) {
 for (const rel of ["llms.txt", "llms-full.txt"]) {
   ok(existsSync(join(root, rel)), `${rel} exists`);
   const t = read(rel);
-  houseRules(rel, t);
+  // The blog's own link lines are titles that scripts/blog-check.mjs checks with the blog's rules (a guide may be about
+  // fake transfer receipts or which advert brought a chat without claiming a switched off feature, 2 Dec 2026).
+  ok(!DASH.test(t), `${rel}: no em or en dash, blog titles included`);
+  houseRules(rel, t.replace(/^- \[[^\]]+\]\(https:\/\/relynked\.com\/blog\/[a-z0-9-]+\)$/gm, ""));
   ok(t.includes(`${SITE}/beta`), `${rel}: names the application at ${SITE}/beta`);
   ok(t.includes("RC 9837720") && t.includes("Relynked never holds customers' money"), `${rel}: the trust facts`);
   const links = [...t.matchAll(/https:\/\/relynked\.com[^\s)>,]*/g)].map((m) => m[0].replace(/[.:;]+$/, ""));

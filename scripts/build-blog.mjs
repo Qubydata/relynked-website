@@ -158,7 +158,7 @@ function applyBand() {
 // ---------------------------------------------------------------- /blog
 
 function index() {
-  const description = "Practical guides for Nigerian businesses that sell or take bookings on WhatsApp: automation, chatbot costs, choosing an API provider, AI replies, orders and payments, and bookings.";
+  const description = "Practical guides for Nigerian businesses that sell or take bookings on WhatsApp: automation and its costs, AI replies, orders, fake transfers, prices, stock, sales records, debtors, staff and adverts.";
   const body = `<section class="blog-top">
   <div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / Blog</p>
