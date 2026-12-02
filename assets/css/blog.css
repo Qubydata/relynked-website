@@ -101,3 +101,24 @@
 .legal .btn-lime,.btn-lime{background:var(--lime);border-color:var(--lime);color:var(--ink)}
 .legal .btn-lime:hover,.btn-lime:hover{background:var(--lime-2);border-color:var(--lime-2);color:var(--ink)}
 .btn-lime:focus-visible{outline-color:var(--lime)}
+
+/* Tables on phones (founder, 2 Dec 2026): a real table, not stacked cards. Compact type, its own sideways scroll
+   (the page never scrolls sideways), the first column sticky, a fade on the right edge while there is more to see
+   and a "Swipe to see more" hint (both added by blog.js only when the table overflows). Desktop unchanged. */
+.tbox{position:relative}
+.tbox::after{content:"";position:absolute;top:1px;right:1px;bottom:1px;width:32px;border-radius:0 var(--r-sm) var(--r-sm) 0;background:linear-gradient(to right,rgba(17,20,18,0),rgba(17,20,18,.13));pointer-events:none;opacity:0;transition:opacity .2s}
+.tbox.more::after{opacity:1}
+.legal .swipe{margin:-18px 0 26px;font-size:.82rem;color:var(--ink-3)}
+@media (max-width:640px){
+  .legal.post-col .twrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;max-width:100%}
+  .legal.post-col table{min-width:0;width:100%;font-size:13.5px;border-collapse:separate;border-spacing:0}
+  .legal.post-col thead{display:table-header-group}
+  .legal.post-col tr{display:table-row;border:0;padding:0}
+  .legal.post-col th,.legal.post-col td{display:table-cell;min-width:8.5rem;padding:9px 11px;line-height:1.45;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+  .legal.post-col th:last-child,.legal.post-col td:last-child{border-right:0}
+  .legal.post-col tbody tr:last-child td{border-bottom:0}
+  .legal.post-col thead th{font-size:.7rem;padding:10px 11px}
+  .legal.post-col td[data-label]::before{display:none}
+  .legal.post-col th:first-child,.legal.post-col td:first-child{position:sticky;left:0;z-index:1;min-width:6.5rem;max-width:8.5rem;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+  .legal.post-col thead th:first-child{background:var(--soft);z-index:2}
+}

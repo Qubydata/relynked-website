@@ -24,7 +24,9 @@ const APPLY_LABEL = "Apply for the beta";
 export const BLOG_ID = `${SITE}/blog#blog`;
 const path = (a) => `/blog/${a.slug}`;
 /** Bump after changing assets/css/blog.css, so phones do not keep the old file. */
-export const BLOG_CSS = "/assets/css/blog.css?v=20261202d";
+export const BLOG_CSS = "/assets/css/blog.css?v=20261202e";
+/** The tables' fade and "Swipe to see more" hint on phones; bump with blog.js. */
+export const BLOG_JS = "/assets/js/blog.js?v=20261202e";
 
 // ---------------------------------------------------------------- pictures (layout C)
 
@@ -115,12 +117,13 @@ function block(b) {
   if (b.note) return `      <div class="note">\n${b.note.map((l) => `        <p>${inline(l)}</p>`).join("\n")}\n      </div>`;
   if (b.table) {
     const { head, rows } = b.table;
-    return `      <div class="twrap"><table>
+    // Layout C on phones (founder, 2 Dec 2026): still a table, scrolling sideways in its own box (blog.css, blog.js).
+    return `      <div class="tbox"><div class="twrap" tabindex="0" role="region" aria-label="${esc(head.join(", "))}: a table that scrolls sideways on small screens"><table>
         <thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
         <tbody>
 ${rows.map((r) => `          <tr>${r.map((c, i) => `<td data-label="${esc(head[i])}">${inline(c)}</td>`).join("")}</tr>`).join("\n")}
         </tbody>
-      </table></div>`;
+      </table></div></div>`;
   }
   throw new Error(`unknown block ${JSON.stringify(b).slice(0, 80)}`);
 }
@@ -246,7 +249,7 @@ ${others.map((o) => `        <li><a href="${path(o)}">${esc(o.title)}</a></li>`)
   </div>
 </section>
 
-${applyBand()}`;
+${applyBand()}${a.sections.some((x) => x.body.some((b) => b.table)) ? `\n<script src="${BLOG_JS}" defer></script>` : ""}`;
   const text = articleText(a);
   return page({
     title: `${a.title} · Relynked`,

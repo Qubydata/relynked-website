@@ -109,7 +109,7 @@ const REPLY_NEVER = [
   [/🙂|🙃|😏|🙄|😒/u, "a sarcastic emoji"],
   [/^\s*no\b/i, "a bare \"No\" to open"],
 ];
-function layoutC(rel, kind, a, main) {
+function layoutC(rel, kind, a, main, html0 = "") {
   if (kind === "index") {
     const rows = [...main.matchAll(/<a class="brow( rev)?" href="([^"]+)">([\s\S]*?)<\/a>\n/g)];
     ok(rows.length === ARTICLES.length && rows.every((r, i) => !!r[1] === (i % 2 === 1)), `${rel}: one row per article, alternating sides (${rows.length})`);
@@ -156,6 +156,12 @@ function layoutC(rel, kind, a, main) {
     ok(tiles.every(([hi], i) => hi === (i === tiles.length - 1)) && /Relynked/.test(tiles.at(-1)?.[2] || ""), `${rel}: the last tile is Relynked's, in lime`);
     ok(col.indexOf('<div class="stats">') < col.indexOf(`id="${a.sections[0].id}"`), `${rel}: the tiles come with the short answer, before the guide`);
   } else ok(!tiles.length, `${rel}: no naira tiles without figures`);
+
+  // Tables stay tables on phones: each in its own sideways scroll box, with blog.js for the fade and the hint.
+  const tables = (col.match(/<table>/g) || []).length;
+  const boxed = (col.match(/<div class="tbox"><div class="twrap" tabindex="0" role="region" aria-label="[^"]+"><table>/g) || []).length;
+  const js = /<script src="\/assets\/js\/blog\.js\?v=[^"]+" defer><\/script>/.test(main + region(html0, "</main>", "</html>"));
+  ok(boxed === tables && js === tables > 0, `${rel}: ${tables} table(s), each in its own sideways scroll box${tables ? ", with blog.js" : ""}`);
 
   // The apply box
   const box = (/<div class="cta-box">([\s\S]*?)<\/a>\s*<\/div>/.exec(col) || [])[0] || "";
@@ -253,7 +259,7 @@ for (const [rel, url, kind, a] of pages) {
     if (nivarix) ok(main.includes('href="https://nivarix.com/insights/whatsapp-chatbot-cost-nigeria"') && /not verified market averages/.test(t), `${rel}: Nivarix's figures named, linked and called illustrations`);
   }
 
-  layoutC(rel, kind, a, main);
+  layoutC(rel, kind, a, main, html);
 
   const hid = hiddenText(main + foot);
   ok(!hid.length, `${rel}: no hidden text in the main content or footer`, hid.map(([w, x]) => `${w}: ${x}`).slice(0, 3).join("; "));
@@ -292,6 +298,11 @@ ok(new Set(ARTICLES.map((x) => x.slug)).size === ARTICLES.length && ARTICLES.eve
   ok(new Set(ARTICLES.map((x) => x.cover)).size === ARTICLES.length, "each article has its own cover slot");
   ok(/--sky:/.test(BLOG_CSS_TEXT) && /\.btn-lime\{[^}]*color:var\(--ink\)/.test(BLOG_CSS_TEXT.replace(/\.legal \.btn-lime,/g, "")), "blog.css has the panels and the lime button's dark label");
   ok(pages.every(([r]) => read(r).includes('<link rel="stylesheet" href="/assets/css/blog.css?v=')), "every blog page loads blog.css");
+  // Phones: a real table (no stacked cards), compact, its own scroll, the first column sticky; the hint only from blog.js.
+  const phone = (BLOG_CSS_TEXT.match(/@media \(max-width:640px\)\{([\s\S]*?)\n\}/) || [])[1] || "";
+  ok(/\.post-col \.twrap\{overflow-x:auto/.test(phone) && /\.post-col thead\{display:table-header-group\}/.test(phone) && /\.post-col td\{display:table-cell/.test(phone) && /font-size:13\.5px/.test(phone) && /td\[data-label\]::before\{display:none\}/.test(phone) && /td:first-child\{position:sticky;left:0;[^}]*background:var\(--bg\)/.test(phone), "blog.css keeps tables as tables on phones: compact, scrolling in their own box, first column sticky");
+  const BLOG_JS_TEXT = read("assets/js/blog.js");
+  ok(/scrollWidth > s\.clientWidth/.test(BLOG_JS_TEXT) && BLOG_JS_TEXT.includes('"Swipe to see more"') && /classList\.toggle\("more"/.test(BLOG_JS_TEXT), "blog.js adds the fade and \"Swipe to see more\" only when a table overflows");
 }
 
 console.log(`\nblog-check: ${passed} passed, ${failed} failed${vocab ? "" : " (no schema.org vocabulary: JSON-LD only parsed)"}`);
