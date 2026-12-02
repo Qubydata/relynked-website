@@ -80,6 +80,13 @@
       return /^[789]\d{9}$/.test(d) ? "+234" + d : "";
     }
 
+    /* The API names a wrong field in snake_case (beta/business-application.ts); the page's ids are camelCase. */
+    var SERVER_FIELDS = {
+      name: "name", email: "email", whatsapp: "whatsapp", business_name: "businessName", business_type: "businessType",
+      business_type_other: "businessTypeOther", city: "city", area: "area", messages_per_day: "messagesPerDay",
+      channels: "channels", mostly: "mostly", payments: "payments", staff: "staff", records: "records",
+      headache: "headache", agree: "agree", agreement_version: "agree"
+    };
     function clearErrors() {
       form.querySelectorAll(".err").forEach(function (e) { e.hidden = true; });
       form.querySelectorAll("[aria-invalid]").forEach(function (e) { e.removeAttribute("aria-invalid"); });
@@ -135,8 +142,9 @@
         }
         return;
       }
-      // A robot fills the hidden box, or sends in under three seconds: it sees the same thanks, and nothing is sent.
-      if (demo || document.getElementById("bz-website").value || Date.now() - started < 3000) {
+      // A robot fills the hidden box, or sends in under four seconds (the API's own floor, minFormMs): it sees the same
+      // thanks, and nothing is sent.
+      if (demo || document.getElementById("bz-website").value || Date.now() - started < 4000) {
         thanks();
         return;
       }
@@ -146,7 +154,9 @@
         businessName: valueOf("businessName"), businessType: type, businessTypeOther: type === "other" ? valueOf("businessTypeOther") : "",
         city: valueOf("city"), area: valueOf("area"), messagesPerDay: valueOf("messagesPerDay"), channels: ticked("channels"),
         mostly: valueOf("mostly"), payments: ticked("payments"), staff: valueOf("staff"), records: valueOf("records"),
-        headache: valueOf("headache"), agree: true, agreementVersion: "2026-12"
+        headache: valueOf("headache"), agree: true, agreementVersion: "2026-12",
+        // The API keeps no application without it (routes/beta-business.ts: a number of 4000 or more).
+        formMs: Date.now() - started
       };
       send.disabled = true;
       status.textContent = "Sending...";
@@ -155,8 +165,9 @@
         .then(function (res) {
           if (res.status === 200 && res.j.ok) { thanks(); return; }
           send.disabled = false;
-          if (res.status === 400 && typeof res.j.field === "string" && document.getElementById("bz-" + res.j.field + "-err")) {
-            var el = fail(res.j.field);
+          var field = res.status === 400 && typeof res.j.field === "string" ? (Object.prototype.hasOwnProperty.call(SERVER_FIELDS, res.j.field) ? SERVER_FIELDS[res.j.field] : res.j.field) : "";
+          if (field && document.getElementById("bz-" + field + "-err")) {
+            var el = fail(field);
             status.textContent = "Please check the question marked above.";
             if (el) el.focus();
           } else if (res.status === 429) {

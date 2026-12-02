@@ -189,5 +189,13 @@ ok(/<title>Try Relynked for your business · Relynked<\/title>/.test(html) && /<
 for (const m of ["og:type", "og:site_name", "og:title", "og:description", "og:image", "og:image:width", "og:image:height", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"]) ok(html.includes(`"${m}"`), `${m}, like the site's other pages`);
 ok(/if \(invite \|\| params\.get\("demo"\) !== null\)[\s\S]{0,200}robots\.content = "noindex"/.test(js), "a tester link (?k=) or a demo (?demo=1) says noindex");
 
+// Review fixes (2 Dec 2026): the API keeps no application without formMs, and names wrong fields in snake_case.
+const bizBodyLiteral = js.match(/var body = \{\s*name: valueOf\("name"\)[\s\S]*?\n      \};/)?.[0] ?? "";
+ok(/formMs: Date\.now\(\) - started/.test(bizBodyLiteral), "the business application's posted body carries formMs (the API drops it otherwise)");
+ok(/Date\.now\(\) - started < 4000/.test(js) && !/< 3000/.test(js), "the page's own bot floor is 4 seconds, the API's minFormMs");
+const serverFields = new Function(js.match(/var SERVER_FIELDS = \{[\s\S]*?\};/)[0] + "; return SERVER_FIELDS;")();
+for (const f of ["name", "email", "whatsapp", "business_name", "business_type", "business_type_other", "city", "area", "messages_per_day", "channels", "mostly", "payments", "staff", "records", "headache", "agree", "agreement_version"])
+  ok(typeof serverFields[f] === "string" && html.includes(`id="bz-${serverFields[f]}-err"`), `the API's field ${f} shows its error on the page (${serverFields[f]})`);
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
