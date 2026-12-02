@@ -11,6 +11,9 @@
  *   questions/<slug>.html       one page per question: a direct answer, steps any business can use, where Relynked fits
  *   llms.txt, llms-full.txt     the llmstxt.org summary and a fuller plain text version of the same facts
  *
+ * A button inside .legal carries its own text colour: ".legal a" (forest) would otherwise paint the label the same colour
+ * as the button and hide it.
+ *
  * Then run scripts/build-industries.mjs (sitemap.xml), scripts/build-shop-routes.mjs and scripts/build-headers.mjs, and
  * check with scripts/ai-discovery-check.mjs.
  *
@@ -402,7 +405,7 @@ ${sec("good-fit", "When Relynked is a good fit", ul(GOOD_FIT))}
 
 ${sec("not-fit", "When Relynked is not a good fit", ul(NOT_FIT))}
 
-${sec("apply", "How a business gets Relynked", `${ol(HOW_TO_GET)}\n      <p><a class="btn" href="${BETA}">${APPLY_LABEL} ${ARROW}</a></p>\n      <p>The application is at <a href="${BETA}">${APPLY}</a>.</p>`)}
+${sec("apply", "How a business gets Relynked", `${ol(HOW_TO_GET)}\n      <p><a class="btn" style="color:var(--on-forest)" href="${BETA}">${APPLY_LABEL} ${ARROW}</a></p>\n      <p>The application is at <a href="${BETA}">${APPLY}</a>.</p>`)}
 
 ${sec("trust", "Trust facts", `${ul(TRUST)}\n      <p>More in the <a href="/privacy">privacy policy</a>, the <a href="/terms">terms</a> and <a href="/data-deletion">data deletion</a>.</p>`)}
 
@@ -493,7 +496,7 @@ ${ol(x.steps)}
       <h3 id="relynked">Where Relynked fits</h3>
 ${ps(x.fit)}
       <p>Relynked is in testing and places are limited. Tell us about your business at <a href="${BETA}">relynked.com/beta</a>: we review every application and reply by email and WhatsApp.</p>
-      <p><a class="btn" href="${BETA}">${APPLY_LABEL} ${ARROW}</a></p>
+      <p><a class="btn" style="color:var(--on-forest)" href="${BETA}">${APPLY_LABEL} ${ARROW}</a></p>
 
       <h3 id="more">More questions</h3>
 ${x.more.map(([q, a]) => `      <h4>${esc(q)}</h4>\n      <p>${inline(a)}</p>`).join("\n")}

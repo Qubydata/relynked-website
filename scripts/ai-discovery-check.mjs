@@ -201,6 +201,9 @@ for (const [rel, url, kind] of pages) {
     for (const [r2, u2, k2] of pages) if (k2 === "question") ok(html.includes(`href="${u2.replace(SITE, "")}"`), `${rel}: links ${u2.replace(SITE, "")}`);
   }
 
+  // ".legal a" is forest, the same as a button's background: a button in the article must set its own text colour.
+  const legalBtns = [...region(html, '<div class="legal">', "</section>").matchAll(/<a class="btn[^"]*"([^>]*)>/g)];
+  ok(legalBtns.every((m) => /style="color:var\(--on-forest\)"/.test(m[1])), `${rel}: buttons in the article show their label`);
   const main = region(html, "<main", "</main>");
   const foot = region(html, "<footer", "</footer>");
   const hid = hiddenText(main + foot);
