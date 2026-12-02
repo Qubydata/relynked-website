@@ -16,6 +16,11 @@
  *     the same kit (scene). The to-do page's screens are an invented test shop (Mama Put Grill, Ikeja); the frames in
  *     assets/learn/app were captured the same way (the Relynked app against its mock API, 390 x 797 at 2x, 300 x 613
  *     WebP) for the guides the to-do list has no loop for: staff, bank account, settings search and help.
+ *   - Public page, so nothing an abuser or a competitor could use (audit, 2 Dec 2026): no exact limits, holds, timers,
+ *     counts or how a check works inside, only what the owner must do ("check your bank app"); no internal names,
+ *     billing or plan internals; no phone numbers, addresses or names that could be real (0803 000 0000 style only);
+ *     nothing that is not live. Where a to-do frame showed one of these, the learn copy in assets/learn/app is edited
+ *     (sign-in-*, shop-page-*, orders-*, business, photo-menu, home, settings, staff-*), and /beta/todo stays as it is.
  */
 
 /** The topic groups, in the order an owner needs them. `doodle` is a file in assets/doodles. */
@@ -49,7 +54,7 @@ export const GUIDES = [
       "Type the 6 digit code WhatsApp sends you.",
       "You are in. Never share that code: Relynked will never ask you for it.",
     ],
-    frames: [[T("sign_in/1"), 64.6, 47.9, 0], [T("sign_in/2"), 50.0, 56.6, 1], [T("sign_in/3"), 50.0, 18.8, 2], [T("sign_in/4"), null, null, 2], [T("sign_in/5"), null, null, 3]],
+    frames: [[T("sign_in/1"), 64.6, 47.9, 0], [A("sign-in-2"), 50.0, 56.6, 1], [A("sign-in-3"), 50.0, 18.8, 2], [A("sign-in-4"), null, null, 2], [T("sign_in/5"), null, null, 3]],
     keywords: "login log in code otp number phone account",
   },
   {
@@ -102,7 +107,7 @@ export const GUIDES = [
       "Send it. Remy reads each item and price it can see.",
       "Check each card and tap <b>Confirm</b>, or <b>Apply all</b> when they are all right.",
     ],
-    frames: [[T("three_ways/4"), 10.8, 95.5, 0], [T("three_ways/5"), 26.9, 85.1, 1], [T("three_ways/6"), 89.2, 95.5, 2], [T("three_ways/7"), null, null, 3]],
+    frames: [[T("three_ways/4"), 10.8, 95.5, 0], [A("photo-menu"), 26.9, 89.6, 1], [T("three_ways/6"), 89.2, 95.5, 2], [T("three_ways/7"), null, null, 3]],
     keywords: "price list photo picture gallery camera menu board import upload",
   },
   {
@@ -141,7 +146,7 @@ export const GUIDES = [
       "Pick a layout, the banner and your colour.",
       "Your page changes at once. Your items and prices are read fresh each time someone opens it.",
     ],
-    frames: [[T("shop_page/1"), 33.3, 97.4, 0], [T("shop_page/2"), 56.9, 13.9, 1], [T("shop_page/3"), null, null, 2]],
+    frames: [[A("shop-page-1"), 33.3, 97.4, 0], [T("shop_page/2"), 56.9, 13.9, 1], [T("shop_page/3"), null, null, 2]],
     keywords: "shop page website store link banner colour color layout publish online",
   },
   {
@@ -154,7 +159,7 @@ export const GUIDES = [
       "Paste it in your WhatsApp status, your Instagram bio or a flyer. Customers see your items and tap to order on WhatsApp.",
       "For a QR code customers can scan, open <b>Settings</b>, <b>Connect</b>, <b>WhatsApp</b>, then <b>How customers reach you</b>.",
     ],
-    frames: [[A("home"), 83.7, 93.0, 0], [T("shop_page/4"), 80.8, 97.4, 1], [T("shop_page/5"), null, null, 2]],
+    frames: [[A("home"), 83.7, 93.0, 0], [A("shop-page-4"), 80.8, 97.4, 1], [A("shop-page-5"), null, null, 2]],
     keywords: "share link qr code status bio flyer copy link",
   },
 
@@ -207,7 +212,7 @@ export const GUIDES = [
       "Tap an order to open it, then tap <b>Ready</b> when it is ready. The customer is told.",
       "To cancel, tap <b>Cancel or change</b> and say what happened, like An item finished.",
     ],
-    frames: [[T("orders/1"), 14.6, 47.6, 0], [T("orders/2"), 51.0, 37.3, 1], [T("orders/3"), 18.2, 69.3, 1], [T("orders/4"), 51.0, 23.1, 2], [T("orders/5"), 60.8, 55.1, 2], [T("orders/6"), 61.0, 55.6, 2], [T("orders/7"), null, null, 2]],
+    frames: [[T("orders/1"), 14.6, 47.6, 0], [A("orders-2"), 51.0, 37.3, 1], [A("orders-3"), 18.2, 69.3, 1], [A("orders-4"), 51.0, 23.1, 2], [A("orders-5"), 60.8, 55.1, 2], [A("orders-6"), 61.0, 55.6, 2], [A("orders-7"), null, null, 2]],
     keywords: "orders ready cancel order status picked up preparing waiting",
   },
   {
@@ -305,7 +310,7 @@ export const GUIDES = [
       "Tap <b>Opening hours</b>.",
       "Switch each day on or off and set the times. Or tell Remy, like: We close at 9pm on Sundays.",
     ],
-    frames: [[T("shop_details/1"), 53.6, 19.2, 0], [T("shop_details/2"), 53.6, 16.7, 1], [T("shop_details/3"), null, null, 2]],
+    frames: [[A("business"), 53.6, 19.2, 0], [T("shop_details/2"), 53.6, 16.7, 1], [T("shop_details/3"), null, null, 2]],
     keywords: "opening hours open close time days holiday business hours",
   },
   {
