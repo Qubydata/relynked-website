@@ -115,12 +115,24 @@
       if (!ticked("payments").length) bad.push("payments");
       if (!valueOf("staff")) bad.push("staff");
       if (!valueOf("records")) bad.push("records");
-      if (valueOf("headache").length < 3) bad.push("headache");
+      if (valueOf("headache").length > 500) bad.push("headache");
       if (!nigerianNumber(valueOf("whatsapp"))) bad.push("whatsapp");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valueOf("email"))) bad.push("email");
       if (!document.getElementById("bz-agree").checked) bad.push("agree");
       return bad;
     }
+    /* READY (founder, 3 Dec 2026): the Send button looks grey until every required field is filled and the box ticked.
+       It stays focusable with aria-disabled; a tap while not ready shows the errors and focuses the first (below). */
+    var hint = document.getElementById("bz-send-hint");
+    function showReady() {
+      var ready = check().length === 0;
+      send.setAttribute("aria-disabled", ready ? "false" : "true");
+      hint.hidden = ready;
+    }
+    form.addEventListener("input", showReady);
+    form.addEventListener("change", showReady);
+    showReady();
+
     function thanks() {
       form.hidden = true;
       done.hidden = false;

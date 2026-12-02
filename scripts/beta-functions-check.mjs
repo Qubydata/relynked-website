@@ -197,5 +197,80 @@ const serverFields = new Function(js.match(/var SERVER_FIELDS = \{[\s\S]*?\};/)[
 for (const f of ["name", "email", "whatsapp", "business_name", "business_type", "business_type_other", "city", "area", "messages_per_day", "channels", "mostly", "payments", "staff", "records", "headache", "agree", "agreement_version"])
   ok(typeof serverFields[f] === "string" && html.includes(`id="bz-${serverFields[f]}-err"`), `the API's field ${f} shows its error on the page (${serverFields[f]})`);
 
+// Required fields (founder, 3 Dec 2026): what the API requires (beta/business-application.ts on release/relynked-2026-11)
+// is marked with a red star and a hidden "(required)"; the headache is optional; the button looks grey until ready.
+const bizForm = html.slice(html.indexOf('<form id="biz-form"'), html.indexOf("</form>", html.indexOf('<form id="biz-form"')));
+const REQ_MARK = '<span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span>';
+ok(bizForm.includes("Fields marked <span class=\"req\" aria-hidden=\"true\">*</span>") && /are required\./.test(bizForm), "the form starts with: Fields marked * are required");
+for (const id of ["name", "businessName", "businessTypeOther", "city", "area", "whatsapp", "email"]) {
+  ok(new RegExp(`<label for="bz-${id}">[^<]+ ${REQ_MARK.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</label>`).test(bizForm), `${id}: a red star and "required" for screen readers by its label`);
+  ok(new RegExp(`<input id="bz-${id}" aria-required="true"`).test(bizForm), `${id}: aria-required`);
+}
+const legends = bizForm.match(/<legend>[\s\S]*?<\/legend>/g) || [];
+ok(legends.length === 7 && legends.every((l) => l.includes(REQ_MARK)), "every question with choices is marked required (7)");
+for (const n of ["businessType", "messagesPerDay", "mostly", "staff", "records"]) {
+  const i = bizForm.indexOf(`name="${n}"`);
+  ok(bizForm.lastIndexOf('<div class="chips" role="radiogroup" aria-required="true">', i) > bizForm.lastIndexOf("<legend>", i), `${n}: a required radio group`);
+}
+ok(/id="bz-agree" name="agree" required aria-required="true"/.test(bizForm) && /my application\.&nbsp;<span class="req"/.test(bizForm), "the agreement box: required, marked");
+ok(/biggest headache[^<]*<span class="opt">\(optional\)<\/span><\/label>/.test(bizForm) && !/id="bz-headache"[^>]*\brequired\b/.test(bizForm) && !/headache"\)\.length < /.test(js), "the headache is optional, as on the server");
+ok((bizForm.match(/class="req"/g) || []).length === 16, "16 stars: the note, 7 labels, 7 questions, the agreement");
+ok(/<button class="btn lime ob-send" type="submit" id="bz-biz-send" aria-disabled="true" aria-describedby="bz-send-hint">Send my application<\/button>/.test(bizForm) && !/id="bz-biz-send"[^>]*\sdisabled/.test(bizForm), "Send starts aria-disabled, never the disabled attribute (it stays focusable)");
+ok(bizForm.includes('<p class="bz-send-hint" id="bz-send-hint">Fill the fields marked * to send.</p>'), "the line under the button while not ready");
+ok(/setAttribute\("aria-disabled", ready \? "false" : "true"\)/.test(js) && /hint\.hidden = ready/.test(js), "the button and the line follow the form");
+ok(readFileSync(join(root, "assets/css/beta-door.css"), "utf8").includes(".beta .ob-send[aria-disabled=true]{background:#e6e9e9"), "not ready looks grey");
+
+// The same, in a real browser where Playwright is installed (skipped, and said, where it is not).
+let pw = null;
+try { pw = (await import("node:module")).createRequire(import.meta.url)("playwright"); } catch { pw = null; }
+if (!pw) console.log("  skip  the browser checks (no Playwright here)");
+else {
+  const http = await import("node:http");
+  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+  const server = http.createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    try {
+      const body = readFileSync(join(root, path === "/" ? "beta.html" : path));
+      res.writeHead(200, { "content-type": types[path.slice(path.lastIndexOf("."))] || "application/octet-stream" });
+      res.end(body);
+    } catch { res.writeHead(404); res.end(); }
+  });
+  await new Promise((r) => server.listen(0, r));
+  const browser = await pw.chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const posts = [];
+    await page.route("**/api/**", (r) => { posts.push(r.request().postDataJSON?.() ?? null); r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }); });
+    await page.goto(`http://localhost:${server.address().port}/beta.html`);
+    const state = () => page.evaluate(() => [document.getElementById("bz-biz-send").getAttribute("aria-disabled"), document.getElementById("bz-send-hint").hidden, document.getElementById("bz-biz-send").disabled]);
+    let st = await state();
+    ok(st[0] === "true" && st[1] === false && st[2] === false, "browser: an empty form shows a grey, focusable Send and the line", JSON.stringify(st));
+    // Playwright treats aria-disabled as not enabled; a person's tap still reaches the button, so this one is forced.
+    await page.click("#bz-biz-send", { force: true });
+    ok(await page.isVisible("#bz-name-err") && await page.isVisible("#bz-agree-err") && (await page.evaluate(() => document.activeElement.id)) === "bz-name" && posts.length === 0, "browser: a tap while not ready shows the errors, focuses the first missing field, sends nothing");
+    await page.fill("#bz-name", "Ada Obi"); await page.fill("#bz-businessName", "Ada Kitchen"); await page.check('input[name=businessType][value="food"]');
+    await page.fill("#bz-city", "Lagos"); await page.fill("#bz-area", "Yaba");
+    for (const [n, v] of [["messagesPerDay", "lt10"], ["channels", "whatsapp"], ["mostly", "orders"], ["payments", "cash"], ["staff", "solo"], ["records", "none"]]) await page.check(`input[name=${n}][value="${v}"]`);
+    await page.fill("#bz-whatsapp", "0803 123 4567"); await page.fill("#bz-email", "ada@example.com");
+    st = await state();
+    ok(st[0] === "true", "browser: still grey until the agreement is ticked");
+    await page.check("#bz-agree");
+    st = await state();
+    ok(st[0] === "false" && st[1] === true, "browser: every required field and the tick, no headache: Send is ready and the line goes", JSON.stringify(st));
+    await page.check('input[name=businessType][value="other"]');
+    ok((await state())[0] === "true", "browser: Other without saying what: not ready");
+    await page.fill("#bz-businessTypeOther", "Printing");
+    ok((await state())[0] === "false", "browser: Other with words: ready");
+    await page.waitForTimeout(4100);
+    await page.click("#bz-biz-send");
+    await page.waitForTimeout(300);
+    const sent = posts.at(-1);
+    ok(posts.length === 1 && sent && typeof sent.formMs === "number" && sent.formMs >= 4000 && sent.headache === "" && sent.businessTypeOther === "Printing", "browser: a ready form posts with formMs, an empty headache is fine", JSON.stringify(sent));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
