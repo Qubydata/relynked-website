@@ -318,7 +318,7 @@ function overview() {
   const body = `<section class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1 class="rise">Relynked runs your shop. Remy answers your <span class="hl">customers.</span></h1>
+      <h1 class="rise">Relynked runs your business. Remy answers your <span class="hl">customers.</span></h1>
       <p class="lead rise d1">One app for what you sell, your orders, your money and your staff. Remy is the assistant inside it: it replies your customers on WhatsApp and helps you run the shop by chat.</p>
       <div class="acts rise d2"><a class="btn btn-lg" href="${BETA}">${BETA_LABEL} ${ARROW}</a><a class="btn btn-2 btn-lg" href="/how-it-works">How it works</a></div>
     </div>
