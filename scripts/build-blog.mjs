@@ -172,7 +172,6 @@ function index() {
 ${ARTICLES.map((a, i) => `    <a class="brow${i % 2 ? " rev" : ""}" href="${path(a)}">
       ${pic(a.cover, { eager: i === 0 })}
       <div class="brow-t">
-        <span class="tag">${esc(a.tag)}</span>
         <h2>${esc(a.title)}</h2>
         <p class="hook">${esc(a.hook)}</p>
         <p class="desc">${esc(a.description)}</p>
@@ -209,7 +208,6 @@ function article(a) {
   const body = `<section class="post-hero">
   <div class="ph-t">
     <p class="crumbs"><a href="/">Home</a> / <a href="/blog">Blog</a></p>
-    <span class="tag">${esc(a.tag)}</span>
     <h1>${esc(a.title)}</h1>
     <p class="ph-m">${minutes(a)} min read · Published ${PUBLISHED_TEXT} · Relynked</p>
   </div>
