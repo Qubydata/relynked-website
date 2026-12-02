@@ -145,7 +145,7 @@ ${p.lines.map((l) => (/^Everything in/.test(l) ? `          <li class="plus"><sp
       </div>`);
   cards.push(`      <div class="plan" data-rise>
         ${planBanner("enterprise", "Enterprise")}
-        <div class="pp">From ${naira(150000)}<small>a venue, a month</small></div>
+        <div class="pp">Talk to us</div>
         <div class="pq">Agreed with you after a call.</div>
         <p class="pd">For bars, restaurants and shops with venues.</p>
         <ul>
