@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tester onboarding · Relynked</title>
-<meta name="description" content="Relynked beta tester onboarding. Your testing partner has signed you up: fill this in and we email your tasks and codes.">
+<title>Try Relynked for your business · Relynked</title>
+<meta name="description" content="Relynked is in testing. Apply with a few questions about your business. We review every application and reply by email and WhatsApp.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://relynked.com/beta">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Relynked">
-<meta property="og:title" content="Relynked beta: tester onboarding">
-<meta property="og:description" content="Your testing partner has signed you up. Fill this in and we email your tasks and codes.">
+<meta property="og:title" content="Try Relynked for your business">
+<meta property="og:description" content="Relynked is in testing and places are limited. Apply with a few questions about your business.">
 <meta property="og:url" content="https://relynked.com/beta">
 <meta property="og:image" content="https://relynked.com/assets/img/og-relynked.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,11 +19,11 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#FDFDFD">
-<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=20261130a">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261011c">
 <link rel="stylesheet" href="/assets/css/beta.css?v=20261117b">
+<link rel="stylesheet" href="/assets/css/beta-door.css?v=20261202a">
 </head>
 <body class="beta">
 
@@ -34,6 +34,175 @@
 </header>
 
 <main class="ob-wrap" id="main">
+
+  <div id="business-door">
+
+  <section class="ob-intro" aria-labelledby="bz-title">
+    <p class="ob-eye">Early access</p>
+    <h1 id="bz-title">Try Relynked for your business</h1>
+    <p class="ob-lead">Relynked is in testing and places are limited. Tell us about your business. We review every application and reply by email and WhatsApp.</p>
+    <ol class="ob-steps" aria-label="How it works">
+      <li><span class="n" aria-hidden="true">1</span><span>Answer a few questions</span></li>
+      <li><span class="n" aria-hidden="true">2</span><span>We review your application</span></li>
+      <li><span class="n" aria-hidden="true">3</span><span>We email and WhatsApp you when you can start</span></li>
+    </ol>
+  </section>
+
+  <section class="ob-card" id="business" aria-labelledby="bz-form-title" tabindex="-1">
+    <h2 class="bz-form-title" id="bz-form-title">Your application</h2>
+    <form id="biz-form" novalidate>
+      <div class="hp" aria-hidden="true">
+        <label for="bz-website">Leave this empty</label>
+        <input id="bz-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <h3 class="bz-group">About you</h3>
+      <div class="f">
+        <label for="bz-name">Your name</label>
+        <input id="bz-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="bz-name-err">
+        <p class="err" id="bz-name-err" hidden>Please write your name.</p>
+      </div>
+      <div class="f">
+        <label for="bz-businessName">Business name</label>
+        <input id="bz-businessName" name="businessName" type="text" autocomplete="organization" required minlength="2" maxlength="80" aria-describedby="bz-businessName-err">
+        <p class="err" id="bz-businessName-err" hidden>Please write the name of your business.</p>
+      </div>
+      <fieldset class="f">
+        <legend>What kind of business</legend>
+        <div class="chips">
+          <label class="ob-chip"><input type="radio" name="businessType" value="food" required aria-describedby="bz-businessType-err"><span>Food</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="fashion"><span>Fashion</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="beauty_salon"><span>Beauty and salon</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="barber"><span>Barber</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="phones_gadgets"><span>Phones and gadgets</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="groceries"><span>Groceries</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="pharmacy"><span>Pharmacy</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="laundry"><span>Laundry</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="events"><span>Events</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="services"><span>Services</span></label>
+          <label class="ob-chip"><input type="radio" name="businessType" value="other"><span>Other</span></label>
+        </div>
+        <p class="err" id="bz-businessType-err" hidden>Please pick what kind of business.</p>
+        <div class="sub" id="bz-type-other-wrap" hidden>
+          <label for="bz-businessTypeOther">What do you do?</label>
+          <input id="bz-businessTypeOther" name="businessTypeOther" type="text" maxlength="80" placeholder="For example, printing" aria-describedby="bz-businessTypeOther-err">
+          <p class="err" id="bz-businessTypeOther-err" hidden>Please say what kind of business.</p>
+        </div>
+      </fieldset>
+      <div class="f">
+        <label for="bz-city">City</label>
+        <input id="bz-city" name="city" type="text" autocomplete="address-level2" required minlength="2" maxlength="60" placeholder="Lagos, Benin City, Abuja" aria-describedby="bz-city-err">
+        <p class="err" id="bz-city-err" hidden>Please write your city or town.</p>
+      </div>
+      <div class="f">
+        <label for="bz-area">Area</label>
+        <input id="bz-area" name="area" type="text" autocomplete="address-level3" required minlength="2" maxlength="60" placeholder="Yaba, Ugbowo, Wuse 2" aria-describedby="bz-area-err">
+        <p class="err" id="bz-area-err" hidden>Please write your area.</p>
+      </div>
+
+      <h3 class="bz-group">How you work</h3>
+      <fieldset class="f">
+        <legend>About how many customer messages do you get a day?</legend>
+        <div class="chips">
+          <label class="ob-chip"><input type="radio" name="messagesPerDay" value="lt10" required aria-describedby="bz-messagesPerDay-err"><span>Under 10</span></label>
+          <label class="ob-chip"><input type="radio" name="messagesPerDay" value="10to30"><span>10 to 30</span></label>
+          <label class="ob-chip"><input type="radio" name="messagesPerDay" value="30to100"><span>30 to 100</span></label>
+          <label class="ob-chip"><input type="radio" name="messagesPerDay" value="100plus"><span>More than 100</span></label>
+        </div>
+        <p class="err" id="bz-messagesPerDay-err" hidden>Please pick one.</p>
+      </fieldset>
+      <fieldset class="f">
+        <legend>Where do customers reach you?</legend>
+        <p class="help">Tick all that apply.</p>
+        <div class="chips">
+          <label class="ob-chip"><input type="checkbox" name="channels" value="whatsapp" aria-describedby="bz-channels-err"><span>WhatsApp</span></label>
+          <label class="ob-chip"><input type="checkbox" name="channels" value="instagram"><span>Instagram</span></label>
+          <label class="ob-chip"><input type="checkbox" name="channels" value="facebook"><span>Facebook</span></label>
+          <label class="ob-chip"><input type="checkbox" name="channels" value="calls"><span>Calls</span></label>
+          <label class="ob-chip"><input type="checkbox" name="channels" value="walk_in"><span>Walk in</span></label>
+          <label class="ob-chip"><input type="checkbox" name="channels" value="tiktok"><span>TikTok</span></label>
+        </div>
+        <p class="err" id="bz-channels-err" hidden>Please pick at least one.</p>
+      </fieldset>
+      <fieldset class="f">
+        <legend>What do you do most?</legend>
+        <div class="chips">
+          <label class="ob-chip"><input type="radio" name="mostly" value="orders" required aria-describedby="bz-mostly-err"><span>Orders</span></label>
+          <label class="ob-chip"><input type="radio" name="mostly" value="bookings"><span>Bookings</span></label>
+          <label class="ob-chip"><input type="radio" name="mostly" value="both"><span>Both</span></label>
+        </div>
+        <p class="err" id="bz-mostly-err" hidden>Please pick one.</p>
+      </fieldset>
+      <fieldset class="f">
+        <legend>How do customers pay?</legend>
+        <p class="help">Tick all that apply.</p>
+        <div class="chips">
+          <label class="ob-chip"><input type="checkbox" name="payments" value="transfer" aria-describedby="bz-payments-err"><span>Transfer</span></label>
+          <label class="ob-chip"><input type="checkbox" name="payments" value="cash"><span>Cash</span></label>
+          <label class="ob-chip"><input type="checkbox" name="payments" value="pos"><span>POS</span></label>
+          <label class="ob-chip"><input type="checkbox" name="payments" value="pay_on_delivery"><span>Pay on delivery</span></label>
+          <label class="ob-chip"><input type="checkbox" name="payments" value="card_link"><span>Card link</span></label>
+        </div>
+        <p class="err" id="bz-payments-err" hidden>Please pick at least one.</p>
+      </fieldset>
+      <fieldset class="f">
+        <legend>How many people work with you?</legend>
+        <div class="chips">
+          <label class="ob-chip"><input type="radio" name="staff" value="solo" required aria-describedby="bz-staff-err"><span>Just me</span></label>
+          <label class="ob-chip"><input type="radio" name="staff" value="2to5"><span>2 to 5</span></label>
+          <label class="ob-chip"><input type="radio" name="staff" value="6plus"><span>6 or more</span></label>
+        </div>
+        <p class="err" id="bz-staff-err" hidden>Please pick one.</p>
+      </fieldset>
+      <fieldset class="f">
+        <legend>How do you keep records today?</legend>
+        <div class="chips">
+          <label class="ob-chip"><input type="radio" name="records" value="notebook" required aria-describedby="bz-records-err"><span>Notebook</span></label>
+          <label class="ob-chip"><input type="radio" name="records" value="excel"><span>Excel</span></label>
+          <label class="ob-chip"><input type="radio" name="records" value="an_app"><span>An app</span></label>
+          <label class="ob-chip"><input type="radio" name="records" value="none"><span>Not really</span></label>
+        </div>
+        <p class="err" id="bz-records-err" hidden>Please pick one.</p>
+      </fieldset>
+      <div class="f">
+        <label for="bz-headache">What is the biggest headache in your business right now?</label>
+        <textarea id="bz-headache" name="headache" rows="3" required minlength="3" maxlength="300" placeholder="For example, I miss orders when WhatsApp is busy" aria-describedby="bz-headache-err"></textarea>
+        <p class="err" id="bz-headache-err" hidden>Please tell us in a few words.</p>
+      </div>
+
+      <h3 class="bz-group">How we reach you</h3>
+      <div class="f">
+        <label for="bz-whatsapp">WhatsApp number</label>
+        <input id="bz-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="0803 123 4567" aria-describedby="bz-whatsapp-help bz-whatsapp-err">
+        <p class="help" id="bz-whatsapp-help">Use the number you will sign in to Relynked with. We reply here.</p>
+        <p class="err" id="bz-whatsapp-err" hidden>Please check your WhatsApp number, for example 0803 123 4567.</p>
+      </div>
+      <div class="f">
+        <label for="bz-email">Email</label>
+        <input id="bz-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="bz-email-err">
+        <p class="err" id="bz-email-err" hidden>Please check your email address.</p>
+      </div>
+      <div class="f consent">
+        <label class="check"><input type="checkbox" id="bz-agree" name="agree" required aria-describedby="bz-agree-err"><span>I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy policy</a>, and Relynked may email or WhatsApp me about my application.</span></label>
+        <p class="err" id="bz-agree-err" hidden>Please tick to agree.</p>
+      </div>
+
+      <button class="btn lime ob-send" type="submit" id="bz-biz-send">Send my application</button>
+      <p class="status" id="bz-biz-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="done" id="biz-done" tabindex="-1" hidden>
+      <svg class="done-mk" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27.5"/><path d="M19.5 33l8.5 8.7 17-19.2"/></svg>
+      <h2>Thanks. We have your application.</h2>
+      <p>We review every application and reply by email and WhatsApp, usually within 2 days.</p>
+    </div>
+  </section>
+
+  <p class="ob-note">Here from a testing partner? Open the link they sent you.</p>
+
+  </div>
+
+  <div id="tester-door" hidden>
 
   <section class="ob-intro" aria-labelledby="ob-title">
     <p class="ob-eye">Beta testers</p>
@@ -47,7 +216,6 @@
   </section>
 
   <section class="ob-card" aria-label="Tester details">
-    <p class="ob-closed" id="invite-note" hidden>Open the link your testing partner sent you.</p>
     <p class="ob-closed" id="closed-note" hidden>Sign up for this sprint is closed. Your testing partner will tell you when the next one opens.</p>
 
     <form id="beta-form" novalidate>
@@ -143,6 +311,8 @@
   </section>
 
   <p class="ob-note">Questions about pay, schedule or training? Ask your testing partner.</p>
+
+  </div>
 </main>
 
 <footer class="ob-foot">
@@ -152,6 +322,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/beta.js?v=20261119a"></script>
+<script src="/assets/js/beta.js?v=20261202a"></script>
 </body>
 </html>

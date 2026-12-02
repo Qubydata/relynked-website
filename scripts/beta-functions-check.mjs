@@ -9,13 +9,16 @@
  * a GET to apply is refused; another site's Origin is refused and a preview's own only with the flag; a body that says
  * it is too large is refused unread; the invite word (k) goes to the API with the form and the page hides the form
  * without one; /beta stays a page of the site (_routes.json) and is never a shop name; the page is
- * onboarding only (17 Nov 2026): the short form, no quiz, no pay, no marketing.
+ * onboarding only (17 Nov 2026): the short form, no quiz, no pay, no marketing. The business door (2 Dec 2026): the
+ * application goes to /beta/business-apply, the page asks every question with the agreed values, demo mode never sends,
+ * and WhatsApp numbers are read the ways Nigerians write them.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { onRequestGet as settings } from "../functions/api/beta/settings.js";
 import { onRequestPost as apply, onRequestGet as applyGet } from "../functions/api/beta/apply.js";
+import { onRequestPost as businessApply, onRequestGet as businessApplyGet } from "../functions/api/beta/business-apply.js";
 import { betaApi, originAllowed } from "../functions/api/beta/_proxy.js";
 import { isHandle } from "../functions/_shop.js";
 
@@ -132,9 +135,11 @@ ok(!/[–—]/.test(html + js + css), "no em or en dash in the page, its script 
 ok(!/wrongPrice|"total"|name="bug"|name="pidgin"|chapman|9500/i.test(html + js) && !/quiz/i.test(html), "no quiz on the page or in its script");
 ok(!/name="minutes"|minutes:/.test(html + js), "no minutes a day asked");
 ok(!/₦|naira|bonus|paid|earn|per active day|data top up|#pay\b/i.test(html + js), "no pay shown: no amount, no bonus, no pay timing");
-ok((html.match(/\bpay\b/gi) || []).length === 1 && html.includes("Questions about pay, schedule or training? Ask your testing partner."), "the one pay line: ask your testing partner");
+const testerHtml = html.slice(html.indexOf('id="tester-door"'));
+ok((testerHtml.match(/\bpay\b/gi) || []).length === 1 && html.includes("Questions about pay, schedule or training? Ask your testing partner."), "the one pay line: ask your testing partner");
 ok(!/<nav\b|class="links"|burger|<figure|faq|fluted|bh-flute|orb|class="sprite"|<symbol/i.test(html), "no menu, no hero chat, no FAQ, no glass, no doodle sprite");
-ok(html.includes('id="invite-note" hidden>Open the link your testing partner sent you.</p>') && /get\("k"\)/.test(js) && /k: invite/.test(js) && /invite-note"\)\.hidden = false/.test(js), "with no invite word in the link: one plain line, and the form is hidden; with one, it is sent as k");
+ok(/get\("k"\)/.test(js) && /k: invite/.test(js) && html.includes('<div id="tester-door" hidden>') && /testerDoor\.hidden = false/.test(js) && /businessDoor\.hidden = true/.test(js), "with no invite word the tester form stays hidden and the business door shows; with one, the tester form shows and the word is sent as k");
+ok(html.includes("Here from a testing partner? Open the link they sent you."), "the business door keeps one small line for testers");
 ok(html.includes("are kept by Relynked and shared with your testing partner"), "the consent line says the details are shared with the testing partner");
 ok(html.includes("Relynked beta: tester onboarding") && html.includes("Your testing partner has signed you up."), "the title and the one line");
 ok((html.match(/<ol class="ob-steps"[\s\S]*?<\/ol>/)?.[0].match(/<li>/g) || []).length === 3, "three steps");
@@ -143,8 +148,33 @@ for (const n of ["name", "email", "phone", "phoneType", "city", "ranBusiness", "
 ok((html.match(/name="pidginComfort"/g) || []).length === 4, "Pidgin comfort: four options");
 ok(html.includes("Thanks. Check your email.") && html.includes("We'll email you your role, tasks and codes."), "the success line, the same for everyone (founder, 29 Nov 2026, after the security review)");
 ok((css.match(/var\(--lime\)/g) || []).length === 0 && html.includes('class="btn lime ob-send"'), "lime is used once, on the Submit button (the site's .btn.lime)");
-const ids = [...html.matchAll(/<input[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => id !== "website" && id !== "consent");
+const ids = [...html.matchAll(/<input[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).filter((id) => !["website", "consent", "bz-website", "bz-agree"].includes(id));
 ok(ids.every((id) => html.includes(`for="${id}"`)), "every text field has a real label", ids.filter((id) => !html.includes(`for="${id}"`)).join(","));
+
+// The business door (founder, 2 Dec 2026).
+globalThis.fetch = async (url, init = {}) => {
+  calls.push({ url: String(url), init, headers: new Headers(init.headers || {}) });
+  return answer();
+};
+answer = () => new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "content-type": "application/json" } });
+const before2 = calls.length;
+const bizBody = JSON.stringify({ name: "Ada", businessName: "Ada Foods" });
+r = await businessApply(ctx("POST", bizBody, ENV, { "content-type": "application/json" }));
+c = calls.at(-1);
+ok(calls.length === before2 + 1 && c.url === "https://api.example.com/beta/business-apply" && c.init.body === bizBody && c.headers.get("x-relynked-proxy") === SECRET && !c.headers.has("cookie"), "a business application goes to /beta/business-apply as typed, with the secret, without the cookie");
+ok(r.status === 200 && r.headers.get("cache-control") === "no-store", "and is never kept");
+ok((await businessApplyGet()).status === 405, "a GET to business-apply is refused");
+ok(html.includes("Try Relynked for your business") && html.includes('id="business"') && html.includes("Send my application"), "the business door: its heading, the #business anchor and the button");
+ok(html.includes("Thanks. We have your application.") && html.includes("We review every application and reply by email and WhatsApp, usually within 2 days."), "the business thanks lines");
+for (const n of ["name", "email", "whatsapp", "businessName", "businessType", "businessTypeOther", "city", "area", "messagesPerDay", "channels", "mostly", "payments", "staff", "records", "headache", "agree"]) ok(new RegExp(`id="biz-form"[\\s\\S]*name="${n}"`).test(html) && js.includes(`${n}:`) , `the business form asks ${n} and the script sends it`);
+for (const v of ["food", "fashion", "beauty_salon", "barber", "phones_gadgets", "groceries", "pharmacy", "laundry", "events", "services", "other", "lt10", "10to30", "30to100", "100plus", "whatsapp", "instagram", "facebook", "calls", "walk_in", "tiktok", "orders", "bookings", "both", "transfer", "cash", "pos", "pay_on_delivery", "card_link", "solo", "2to5", "6plus", "notebook", "excel", "an_app", "none"]) ok(html.includes(`value="${v}"`), `option ${v}`);
+ok(/agreementVersion: "2026-12"/.test(js) && /agree: true/.test(js), "the agreement version is sent");
+ok(/demo/.test(js) && /if \(demo \|\|/.test(js), "demo mode never calls the API");
+ok(!/draft|legal review/i.test(html), "no draft or legal review wording on the page");
+ok(!/[\u2013\u2014]/.test(html) && !/[\u2013\u2014]/.test(js), "no em or en dashes");
+const nn = new Function(js.match(/function nigerianNumber\(raw\) \{[\s\S]*?\n    \}/)[0] + "; return nigerianNumber;")();
+ok(["0803 123 4567", "803 123 4567", "+234 803 123 4567", "2348031234567", "0803-123-4567"].every((x) => nn(x) === "+2348031234567"), "WhatsApp numbers in every common way become +2348031234567");
+ok(["", "12345", "0603 123 4567", "+44 7700 900123", "0803 123 456"].every((x) => nn(x) === ""), "and anything else is refused");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
