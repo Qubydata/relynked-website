@@ -40,6 +40,10 @@
   } else {
     business();
     if (wantsBusiness) {
+      // THE OPEN BETA (founder, 5 Dec 2026): the page leads with Start now (beta.relynked.com); the form is the fallback,
+      // folded away, for when the app says "Apply first" (its button links here, to #business). Opened for that link.
+      var fallback = document.getElementById("bz-fallback");
+      if (fallback) fallback.open = true;
       var target = document.getElementById("business");
       if (target) window.requestAnimationFrame(function () { target.scrollIntoView(); });
     }
