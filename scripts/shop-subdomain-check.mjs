@@ -186,6 +186,8 @@ const loop = await hit("https://mama-put.relynked.com/");
 ok(loop.res.status === 503 && loop.res.headers.get("cache-control") === "no-store" && !loop.res.headers.has("location"), "a redirect back to this same host is refused (503, never kept), never a loop");
 upstream = () => new Response(null, { status: 301, headers: { location: "/mama-put" } });
 ok((await hit("https://mama-put.relynked.com/")).res.status === 503, "the same with a relative address");
+upstream = () => new Response(null, { status: 301, headers: { location: "https://mama-put.relynked.com/" } });
+ok((await hit("https://mama-put.relynked.com./")).res.status === 503, "the same when the visitor's host ends in a dot (mama-put.relynked.com.)");
 upstream = null;
 const slash = await hit("https://mama-put.relynked.com/mama-put?r=K7Q4M");
 ok(slash.res.status === 301 && /max-age=300\b/.test(slash.res.headers.get("cache-control") || ""), "the Worker's own 301 (/<handle> to /) is kept 5 minutes, so a rollback is quick");

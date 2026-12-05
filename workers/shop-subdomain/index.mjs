@@ -283,7 +283,8 @@ export default {
       if (!next) return notFound(route.handle, zone, method);
       // Never back to this same host: that is a loop (a secret that differs between this Worker and the site makes the
       // site answer every request as a visitor's, with a 301 here). Not kept anywhere (independent review S1).
-      if (new URL(next).host === url.host) return selfLoop();
+      const bare = (h) => h.toLowerCase().replace(/\.$/, "");
+      if (bare(new URL(next).hostname) === bare(url.hostname)) return selfLoop();
       out.set("location", next);
     }
     out.set("strict-transport-security", HSTS);
