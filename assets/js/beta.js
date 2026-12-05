@@ -5,7 +5,9 @@
    address and sent with the form, so the tester types nothing. With no word the page still shows, with one line
    asking them to open their link, and no form. The server decides whether the word is right. */
 /* THE BUSINESS DOOR (founder, 2 Dec 2026): nobody just opens the app and starts. Without a link word the page leads
-   with a business application (#business): a few questions, then we review it and reply by email and WhatsApp. It
+   with a business application (#business): a few questions, then we review it and reply by email and WhatsApp. Since
+   Dec 2026 the short form (founder approved, about a minute): name, WhatsApp, email, business name, what they sell,
+   messages a day, one optional link, the agreement (API 0646). It
    posts /api/beta/business-apply through the same Pages Function proxy. With ?k=WORD the tester form shows as before,
    and the business door is hidden unless the address asks for #business. ?demo=1 never calls the API: it shows the
    thanks screen, for trying the page on a preview. */
@@ -65,9 +67,6 @@
       var el = form.querySelector('[name="' + name + '"]:checked') || form.querySelector('[name="' + name + '"]:not([type=radio]):not([type=checkbox])');
       return el ? el.value.trim() : "";
     }
-    function ticked(name) {
-      return Array.prototype.map.call(form.querySelectorAll('[name="' + name + '"]:checked'), function (c) { return c.value; });
-    }
     /* A Nigerian WhatsApp number in any of the ways people write it: 0803 123 4567, 803 123 4567, +234 803 123 4567,
        2348031234567, with spaces or dashes. Answers +2348031234567, or "" when it is not one. Pure. */
     function nigerianNumber(raw) {
@@ -80,18 +79,10 @@
       return /^[789]\d{9}$/.test(d) ? "+234" + d : "";
     }
 
-    /* ------------------------------------------------ your business online (founder, 2 Dec 2026; API 0643)
-       Rows of where and handle, one to start, "Add another" up to 5, or the tick "We are not on social media yet".
-       One or the other is required. Sent as socials: [{platform, handle}] (filled rows only) and noSocials. The
-       server checks each handle against its platform again (beta/business-application.ts cleanSocialHandle); this is
-       the same rule, so the person sees it before sending. */
-    var SOCIALS_MAX = 5;
-    var socialsBox = document.getElementById("bz-socials");
-    var addBtn = document.getElementById("bz-social-add");
-    var noSocials = document.getElementById("bz-noSocials");
-    var socialsErr = document.getElementById("bz-socials-err");
-    var SOCIAL_LABEL = { instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", x: "X", website: "website", other: "page" };
-    var SOCIAL_HINT = { instagram: "@yourbusiness", tiktok: "@yourbusiness", facebook: "facebook.com/yourbusiness", x: "@yourbusiness", website: "yourbusiness.com", other: "A link to your page" };
+    /* ------------------------------------------------ the one link (founder, Dec 2026; API 0646)
+       "Your Instagram, TikTok or website link", optional: an @name or a link, one box. The server finds the platform
+       and checks it again (beta/business-application.ts cleanLink, cleanSocialHandle); this is the same rule, so the
+       person sees it before sending. */
     var SOCIAL_DOMAINS = { instagram: ["instagram.com", "instagr.am"], tiktok: ["tiktok.com"], facebook: ["facebook.com", "fb.com", "fb.me"], x: ["x.com", "twitter.com"] };
     var SOCIAL_NAME = { instagram: /^[A-Za-z0-9._]{1,30}$/, tiktok: /^[A-Za-z0-9._]{2,24}$/, facebook: /^[A-Za-z0-9.]{1,50}$/, x: /^[A-Za-z0-9_]{1,15}$/, other: /^[A-Za-z0-9._-]{1,60}$/ };
     function httpsUrl(t, allowHttp) {
@@ -127,82 +118,28 @@
       if (platform === "facebook" && path === "/profile.php") return /^\?id=\d{1,20}$/.test(u.search);
       return true;
     }
-    function socialRows() { return Array.prototype.slice.call(socialsBox.querySelectorAll(".bz-social")); }
-    function rowParts(row) { return { platform: row.querySelector("select"), handle: row.querySelector("input") }; }
-    function renumber() {
-      socialRows().forEach(function (row, i) {
-        var n = i + 1, p = rowParts(row), labels = row.querySelectorAll("label"), rm = row.querySelector(".bz-remove");
-        row.setAttribute("data-n", String(n));
-        p.platform.id = "bz-social-platform-" + n; labels[0].htmlFor = p.platform.id; labels[0].textContent = "Account " + n + ", where";
-        p.handle.id = "bz-social-handle-" + n; labels[1].htmlFor = p.handle.id; labels[1].textContent = "Account " + n + ", handle or link";
-        if (rm) rm.setAttribute("aria-label", "Remove account " + n);
+    /* Whether the server will take what is in the link box (empty is fine: the link is optional). Pure. */
+    function linkOk(raw) {
+      var t = String(raw || "").trim();
+      if (!t) return true;
+      if (t.length > 120 || /[\s<>"'`\\]/.test(t)) return false;
+      if (t.charAt(0) === "@") return socialOk("other", t);
+      if (!(/^[a-z][a-z0-9+.-]*:\/\//i.test(t) || t.indexOf("/") >= 0 || t.indexOf(".") >= 0)) return socialOk("other", t);
+      var u = httpsUrl(t, true);
+      if (!u) return false;
+      var host = u.hostname, platform = "website";
+      ["instagram", "tiktok", "facebook", "x"].forEach(function (p) {
+        if (platform === "website" && SOCIAL_DOMAINS[p].some(function (d) { return host === d || host.slice(-(d.length + 1)) === "." + d; })) platform = p;
       });
-      addBtn.hidden = socialRows().length >= SOCIALS_MAX;
-    }
-    function hintFor(row) { var p = rowParts(row); p.handle.placeholder = SOCIAL_HINT[p.platform.value] || ""; }
-    function wireRow(row) { rowParts(row).platform.addEventListener("change", function () { hintFor(row); }); hintFor(row); }
-    wireRow(socialRows()[0]);
-    addBtn.addEventListener("click", function () {
-      if (socialRows().length >= SOCIALS_MAX || noSocials.checked) return;
-      var row = socialRows()[0].cloneNode(true);
-      var p = rowParts(row);
-      p.handle.value = ""; p.handle.removeAttribute("aria-invalid");
-      // A new row starts on a platform not used yet, else Other.
-      var used = socialRows().map(function (r) { return rowParts(r).platform.value; });
-      var next = ["instagram", "tiktok", "facebook", "website", "x", "other"].filter(function (v) { return used.indexOf(v) < 0; })[0] || "other";
-      p.platform.value = next;
-      var rm = document.createElement("button");
-      rm.type = "button"; rm.className = "bz-remove"; rm.textContent = "\u00d7";
-      rm.addEventListener("click", function () {
-        row.remove(); renumber(); showReady();
-        var last = socialRows().slice(-1)[0];
-        (addBtn.hidden ? rowParts(last).handle : addBtn).focus();
-      });
-      row.appendChild(rm);
-      socialsBox.appendChild(row);
-      wireRow(row);
-      renumber();
-      showReady();
-      p.handle.focus();
-    });
-    /* The tick sets the rows aside (kept, not sent) until it is unticked. */
-    noSocials.addEventListener("change", function () {
-      socialRows().forEach(function (row) { var p = rowParts(row); p.platform.disabled = noSocials.checked; p.handle.disabled = noSocials.checked; var rm = row.querySelector(".bz-remove"); if (rm) rm.disabled = noSocials.checked; });
-      addBtn.disabled = noSocials.checked;
-    });
-    /* The filled rows, as sent, each with its row (to show the server's error on the right one). */
-    function filledSocials() {
-      return socialRows().map(function (row) { var p = rowParts(row); return { row: row, platform: p.platform.value, handle: p.handle.value.trim() }; })
-        .filter(function (s) { return s.handle; });
-    }
-    /* What is wrong with the accounts part: null, or {row, text}. */
-    function socialsProblem() {
-      if (noSocials.checked) return null;
-      var filled = filledSocials();
-      if (!filled.length) return { row: null, text: "Please add at least one account, or tick the box below." };
-      for (var i = 0; i < filled.length; i++) {
-        if (!socialOk(filled[i].platform, filled[i].handle)) {
-          var n = socialRows().indexOf(filled[i].row) + 1, pl = filled[i].platform;
-          return { row: filled[i].row, text: pl === "website" ? "Please check account " + n + ": your website's address, for example yourbusiness.com." : "Please check account " + n + ": use @name or a link to your " + SOCIAL_LABEL[pl] + "." };
-        }
-      }
-      return null;
-    }
-    function failSocials(row, text) {
-      socialsErr.textContent = text;
-      socialsErr.hidden = false;
-      var input = rowParts(row || socialRows()[0]).handle;
-      input.setAttribute("aria-invalid", "true");
-      return input;
+      // The website rule refuses http; the link box is lighter: http becomes https first (u is https), as on the server.
+      return socialOk(platform, platform === "website" ? u.href : t);
     }
 
     /* The API names a wrong field in snake_case (beta/business-application.ts); the page's ids are camelCase. */
     var SERVER_FIELDS = {
       name: "name", email: "email", whatsapp: "whatsapp", business_name: "businessName", business_type: "businessType",
-      business_type_other: "businessTypeOther", city: "city", area: "area", messages_per_day: "messagesPerDay",
-      channels: "channels", mostly: "mostly", payments: "payments", staff: "staff", records: "records",
-      socials: "socials", no_socials: "noSocials",
-      headache: "headache", agree: "agree", agreement_version: "agree"
+      business_type_other: "businessTypeOther", messages_per_day: "messagesPerDay", link: "link",
+      agree: "agree", agreement_version: "agree"
     };
     function clearErrors() {
       form.querySelectorAll(".err").forEach(function (e) { e.hidden = true; });
@@ -210,7 +147,6 @@
       status.textContent = "";
     }
     function fail(field) {
-      if (field === "socials") { var sp = socialsProblem(); return failSocials(sp && sp.row, sp ? sp.text : "Please add at least one account, or tick the box below."); }
       var err = document.getElementById("bz-" + field + "-err");
       if (err) err.hidden = false;
       var input = form.querySelector('[name="' + field + '"]');
@@ -220,23 +156,16 @@
     }
     function check() {
       var bad = [];
+      // In the form's order, so the first one wrong is the first one focused.
       if (valueOf("name").length < 2) bad.push("name");
+      if (!nigerianNumber(valueOf("whatsapp"))) bad.push("whatsapp");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valueOf("email"))) bad.push("email");
       if (valueOf("businessName").length < 2) bad.push("businessName");
       var type = valueOf("businessType");
       if (!type) bad.push("businessType");
       if (type === "other" && valueOf("businessTypeOther").length < 2) bad.push("businessTypeOther");
-      if (valueOf("city").length < 2) bad.push("city");
-      if (valueOf("area").length < 2) bad.push("area");
       if (!valueOf("messagesPerDay")) bad.push("messagesPerDay");
-      if (!ticked("channels").length) bad.push("channels");
-      if (!valueOf("mostly")) bad.push("mostly");
-      if (!ticked("payments").length) bad.push("payments");
-      if (!valueOf("staff")) bad.push("staff");
-      if (!valueOf("records")) bad.push("records");
-      if (socialsProblem()) bad.push("socials");
-      if (valueOf("headache").length > 500) bad.push("headache");
-      if (!nigerianNumber(valueOf("whatsapp"))) bad.push("whatsapp");
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valueOf("email"))) bad.push("email");
+      if (!linkOk(valueOf("link"))) bad.push("link");
       if (!document.getElementById("bz-agree").checked) bad.push("agree");
       return bad;
     }
@@ -280,15 +209,12 @@
         return;
       }
       var type = valueOf("businessType");
-      var sentSocials = noSocials.checked ? [] : filledSocials();
+      // The short form (founder, Dec 2026; API 0646): nothing else is asked, and the server stores the rest as not asked.
       var body = {
         name: valueOf("name"), email: valueOf("email"), whatsapp: nigerianNumber(valueOf("whatsapp")),
         businessName: valueOf("businessName"), businessType: type, businessTypeOther: type === "other" ? valueOf("businessTypeOther") : "",
-        city: valueOf("city"), area: valueOf("area"), messagesPerDay: valueOf("messagesPerDay"), channels: ticked("channels"),
-        mostly: valueOf("mostly"), payments: ticked("payments"), staff: valueOf("staff"), records: valueOf("records"),
-        socials: noSocials.checked ? [] : sentSocials.map(function (x) { return { platform: x.platform, handle: x.handle }; }),
-        noSocials: noSocials.checked,
-        headache: valueOf("headache"), agree: true, agreementVersion: "2026-12",
+        messagesPerDay: valueOf("messagesPerDay"), link: valueOf("link"),
+        agree: true, agreementVersion: "2026-12",
         // The API keeps no application without it (routes/beta-business.ts: a number of 4000 or more).
         formMs: Date.now() - started
       };
@@ -300,12 +226,7 @@
           if (res.status === 200 && res.j.ok) { thanks(); return; }
           send.disabled = false;
           var field = res.status === 400 && typeof res.j.field === "string" ? (Object.prototype.hasOwnProperty.call(SERVER_FIELDS, res.j.field) ? SERVER_FIELDS[res.j.field] : res.j.field) : "";
-          if (field === "socials" && typeof res.j.index === "number" && sentSocials[res.j.index]) {
-            // The server names the row by its place in the list sent.
-            var bad = sentSocials[res.j.index], n = socialRows().indexOf(bad.row) + 1;
-            failSocials(bad.row, "Please check account " + n + ": use @name or a link to your " + SOCIAL_LABEL[bad.platform] + ".").focus();
-            status.textContent = "Please check the question marked above.";
-          } else if (field && document.getElementById("bz-" + field + "-err")) {
+          if (field && document.getElementById("bz-" + field + "-err")) {
             var el = fail(field);
             status.textContent = "Please check the question marked above.";
             if (el) el.focus();
