@@ -7,7 +7,7 @@
  * Holds: the three calls go to the API as POST with the proxy secret and the visitor's address, the token in the
  * body and never in an address; a GET is refused; nothing is ever kept (no-store); the two pages stay pages of the
  * site (_routes.json); no inline script, no third party call (not even fonts: they are the site's own), no
- * dash; drawn as the app's Ask Remy screen; under 60 KB in all; the token
+ * dash; drawn as the app's Ask Remy screen; under 62 KB in all (60 until the catch-up check-ins, 0648); the token
  * is read after the # and nothing is built from HTML strings.
  */
 import { readFileSync } from "node:fs";
@@ -76,7 +76,7 @@ for (const [name, html] of Object.entries(pages)) {
   ok(/<header class="asknav">[\s\S]*class="ro"[\s\S]*<\/header>/.test(html) && html.includes('class="thd dwp"') && html.includes('class="pillrow"'), `${name}: the app's Ask Remy screen: the head with the orb, the doodle wallpaper, the forest pill`);
   ok(html.includes('content="noindex,nofollow"') && html.includes('name="referrer" content="no-referrer"'), `${name}: never indexed, and no referrer leaves the page`);
   const doodle = readFileSync(join(root, "assets/beta/doodle.svg"));
-  ok(Buffer.byteLength(html) + Buffer.byteLength(js) + Buffer.byteLength(css) < 60 * 1024 && Buffer.byteLength(html) + Buffer.byteLength(js) + Buffer.byteLength(css) + doodle.length < 85 * 1024, `${name}: the page under 60 KB, under 85 KB with the wallpaper (before compression)`, String(Buffer.byteLength(html) + Buffer.byteLength(js) + Buffer.byteLength(css) + doodle.length));
+  ok(Buffer.byteLength(html) + Buffer.byteLength(js) + Buffer.byteLength(css) < 62 * 1024 && Buffer.byteLength(html) + Buffer.byteLength(js) + Buffer.byteLength(css) + doodle.length < 87 * 1024, `${name}: the page under 62 KB, under 87 KB with the wallpaper (before compression)`, String(Buffer.byteLength(html) + Buffer.byteLength(js) + Buffer.byteLength(css) + doodle.length));
 }
 ok(!/[–—]/.test(pages.checkin + pages.feedback + js + css), "no em or en dash in the pages, the script or the styles");
 ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/.test(js), "nothing on the page is built from HTML strings");
