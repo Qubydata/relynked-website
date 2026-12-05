@@ -356,14 +356,16 @@
     booted = true;
   }
 
-  function earlier() { return view.days.filter(function (d) { return d.index < view.sprint.dayIndex; }); }
+  function earlier() { var l = view.days.filter(function (d) { return d.index < view.sprint.dayIndex; }); return late() ? l.reverse() : l; }
+  /* After the tester's own last day: catch-up check-ins for any of their test days (latest first). */
+  function late() { var s = view.sprint; return s.dayIndex !== null && s.lastIndex !== null && s.dayIndex > s.lastIndex; }
   function dayLabel(d) {
     for (var i = 0; i < view.days.length; i++) if (view.days[i].index === d) return view.days[i].label;
     return "Day " + d;
   }
   var STATUS = { done: "done", failed: "didn't work", stuck: "got stuck" };
   var SAID = { done: "Done", failed: "Didn't work", stuck: "Got stuck" };
-  function toToday() { mode = "day"; day = view.sprint.dayIndex; idx = null; changing = null; }
+  function toToday() { mode = late() ? "days" : "day"; day = view.sprint.dayIndex; idx = null; changing = null; }
   function shopNames(refs) {
     return view.shops.filter(function (s) { return (refs || []).indexOf(s.ref) >= 0; }).map(function (s) { return s.name; }).join(", ");
   }
@@ -393,7 +395,7 @@
     $("title").textContent = (s.dayIndex >= 0 ? dayLabel(day) : "Day") + " check-in";
     if (s.dayIndex === null || s.dayIndex === undefined) return message("Not started yet.", "We will email you the start day. Keep this link, it is the only one you need.");
     if (s.dayIndex < 0) return message("Not open yet.", "The sprint starts on " + niceDay(s.starts) + ". Come back to this link that day.");
-    if (day !== s.dayIndex) return renderClosedDay();
+    if (day !== s.dayIndex && !late()) return renderClosedDay();
     var tasks = todays();
     if (!tasks.length) {
       if (s.dayIndex > s.lastIndex) return message("The sprint is over.", "Thank you for testing with us.");
@@ -404,7 +406,7 @@
     var done = tasks.filter(answered).length;
     status(done + " of " + tasks.length + " done");
     progress(0, 0);   // the line under the head is for the final questions only
-    backFn = idx > 0 ? backTo(function () { idx--; changing = tasks[idx].key; }) : null;
+    backFn = idx > 0 ? backTo(function () { idx--; changing = tasks[idx].key; }) : late() ? backTo(toToday) : null;
     backBtn.setAttribute("aria-disabled", String(!backFn));
     items = [];
     var dayWord = day === 0 ? "Setup day" : dayLabel(day);
@@ -533,7 +535,7 @@
     var head = el("div", "ready-head");
     head.appendChild(clone("orbtpl"));
     head.appendChild(el("h2", "", dayLabel(day) + " done"));
-    head.appendChild(el("p", "", last ? "One more thing below." : "See you tomorrow."));
+    head.appendChild(el("p", "", last ? "One more thing below." : late() ? "Thank you." : "See you tomorrow."));
     ready.appendChild(head);
     tasks.forEach(function (t, i) {
       var r = resultOf(t.key);
@@ -548,7 +550,7 @@
       ready.appendChild(b);
     });
     card.appendChild(ready);
-    remy("end:" + day, ["That's everything for today. Thank you."], [card]);
+    remy("end:" + day, [late() ? "That's everything for that day." : "That's everything for today. Thank you."], [card]);
     if (last) {
       var q = el("div", "cv-card");
       var hd = el("div", "cv-head");
@@ -600,9 +602,13 @@
   }
   function renderDays() {
     side();
-    status("Closed, read only");
-    $("title").textContent = "Earlier days";
-    remy("days", ["Which day?"], [chips(earlier().map(function (d) { return { label: d.label, on: forward(function () { mode = "day"; day = d.index; }) }; }))]);
+    var lt = late();
+    status(lt ? "" : "Closed, read only");
+    if (lt) { backFn = null; backBtn.setAttribute("aria-disabled", "true"); }
+    $("title").textContent = lt ? "Your test days" : "Earlier days";
+    var c = earlier().map(function (d) { return { label: d.label, on: forward(function () { mode = "day"; day = d.index; idx = null; changing = null; }) }; });
+    if (lt && view.feedback.open) c.push({ label: "Final questions", quiet: true, on: forward(function () { mode = "questions"; }) });
+    remy("days", [lt ? "Your test days are over, but you can still check in for them. Which day?" : "Which day?"], [chips(c)]);
     paint();
   }
   function renderShops() {
@@ -786,7 +792,8 @@
       step = Math.max(0, Number(store.get("qstep")) || 0);
       qmax = step;
       // After the last day the link goes straight to the final questions.
-      if (v.feedback.open && s.dayIndex > s.lastIndex) mode = "questions";
+      // 0648: after the last day, the test days to check in for (latest first), the final questions there too.
+      if (v.feedback.open && s.dayIndex > s.lastIndex) mode = v.days.length ? "days" : "questions";
       render();
       // Back to a day already started: the first task not answered, "Welcome back".
       var tasks = v.tasks.filter(function (t) { return t.day === day; });
