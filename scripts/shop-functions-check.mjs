@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isHandle, isPageRef, NOT_A_PAGE, shopsOn, tiktokQuery, TIKTOK_KEYS } from "../functions/_shop.js";
+import { isHandle, isPageRef, NOT_A_PAGE, shopsOn, subdomainRedirectOn, subdomainTarget, tiktokQuery, TIKTOK_KEYS } from "../functions/_shop.js";
 import { onRequest as page } from "../functions/[handle].js";
 import { onRequest as rest } from "../functions/[handle]/[[rest]].js";
 import { onRequest as short } from "../functions/s/[code].js";
@@ -278,11 +278,63 @@ apiAnswers = (url) =>
     return new Promise((res) => setTimeout(() => { events.push(`end ${what}`); res(slowApi(url)); }, 30));
   };
   arrival = { ref: "TK7Q4M2P" };
-  const both = await asPage("/mama-put?utm_source=tiktok&utm_campaign=x");
+  // (With the subdomain move possible the page is asked first, so a page that moves never counts an arrival here: see below.)
+  const both = await asPage("/mama-put?utm_source=tiktok&utm_campaign=x", { env: { ...ON, SHOP_SUBDOMAIN_REDIRECT: "off" } });
   ok(events.indexOf("start page") >= 0 && events.indexOf("start page") < events.indexOf("end arrival") && events.indexOf("start arrival") < events.indexOf("end page") && both.text.includes('data-cf="TK7Q4M2P"'), "the ref and the page are asked for together (Promise.all), not one after the other", events.join(", "));
   apiAnswers = slowApi;
   const caps = await asPage("/Mama-Put?r=K7Q4M");
   ok(caps.res.status === 301 && caps.res.headers.get("location") === "https://relynked.com/mama-put?r=K7Q4M", "capital letters redirect and keep the ref");
+}
+apiAnswers = null;
+
+console.log("\nrelynked.com/<handle> moves to <handle>.relynked.com (301) only when the API says the page lives there");
+{
+  /** The API's page, its canonical address on the subdomain (SHOP_SUBDOMAINS_ENABLED on the API) or on the path. */
+  let canonical = "https://mama-put.relynked.com";
+  let mark = "ok";
+  let arrivals = 0;
+  apiAnswers = (url) => {
+    if (url.endsWith("/arrival")) {
+      arrivals++;
+      return new Response(JSON.stringify({ ref: "TK7Q4M2P" }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (url.endsWith("/shop-pages/nobody-here")) return new Response("gone", { status: 404, headers: { "cache-control": "no-store" } });
+    return new Response("<html><body>page</body></html>", { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", link: `<${canonical}>; rel="canonical"`, "x-relynked-subdomain": mark } });
+  };
+  ok(subdomainRedirectOn(ON) && !subdomainRedirectOn({ ...ON, SHOP_WORKER_SECRET: "" }) && !subdomainRedirectOn({ ...ON, SHOP_SUBDOMAIN_REDIRECT: "off" }), "the move needs the Worker's secret here, and SHOP_SUBDOMAIN_REDIRECT=off stops it");
+  const moved = await asPage("/mama-put");
+  ok(moved.res.status === 301 && moved.res.headers.get("location") === "https://mama-put.relynked.com/", "a page whose canonical address is its subdomain: 301 there", `${moved.res.status} ${moved.res.headers.get("location")}`);
+  ok(/max-age=3600/.test(moved.res.headers.get("cache-control") || "") && moved.text === "", "kept an hour (so turning it off is felt within the hour), no body");
+  const withQ = await asPage("/mama-put?r=K7Q4M&utm_source=tiktok&ttclid=abc");
+  ok(withQ.res.headers.get("location") === "https://mama-put.relynked.com/?r=K7Q4M&utm_source=tiktok&ttclid=abc" && arrivals === 0, "the query goes with it (printed TikTok links keep their ref) and no arrival is counted here: it is counted once, on the subdomain");
+  ok((await asPage("/mama-put", { method: "HEAD" })).res.status === 301, "HEAD moves too");
+  const post = await asRest("/mama-put/order", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  ok(post.res.status === 200, "a cart posted by an old page here still works (never redirected)");
+  const photo = await asRest(`/mama-put/photo/${"0".repeat(8)}-0000-0000-0000-${"0".repeat(12)}-t.jpg`);
+  ok(photo.res.status === 200, "an old page's photo here still works (never redirected)");
+  const viaWorker = await asPage("/mama-put", { headers: { "x-relynked-worker": "w".repeat(40), "x-relynked-visitor": "198.51.100.4" } });
+  ok(viaWorker.res.status === 200 && viaWorker.text.includes("page"), "the Worker's own request is served, never sent back to the subdomain (no loop)");
+  const fakeWorker = await asPage("/mama-put", { headers: { "x-relynked-worker": "x".repeat(40) } });
+  ok(fakeWorker.res.status === 301, "a request that only claims to be the Worker is moved like any other");
+  ok((await asPage("/mama-put", { env: { ...ON, SHOP_SUBDOMAIN_REDIRECT: "off" } })).res.status === 200, "SHOP_SUBDOMAIN_REDIRECT=off: the page answers here again");
+  ok((await asPage("/mama-put", { env: { ...ON, SHOP_WORKER_SECRET: undefined } })).res.status === 200, "no Worker secret on this project: never moved");
+  ok((await asPage("/nobody-here")).res.status === 404, "a name with no page is not moved (the API's 404)");
+  mark = "no";
+  ok((await asPage("/mama-put")).res.status === 200, "a handle the API marks as not allowed a subdomain (a brand name claimed under an older rule) is never moved");
+  mark = "ok";
+  const passed = await asPage("/mama-put", { headers: { "x-relynked-worker": "w".repeat(40) } });
+  ok(passed.res.headers.get("x-relynked-subdomain") === "ok", "the API's mark is passed back to the Worker");
+  canonical = "https://relynked.com/mama-put";
+  const stays = await asPage("/mama-put?utm_source=tiktok&utm_campaign=x");
+  ok(stays.res.status === 200 && stays.text.includes('data-cf="TK7Q4M2P"') && arrivals === 1, "the API's switch off (canonical on the path): the page answers here, its TikTok ref still read once");
+  for (const c of ["https://evil.example", "https://other.relynked.com", "https://mama-put.relynked.com.evil.example", "http://mama-put.relynked.com", "https://mama-put.relynked.com/x"]) {
+    canonical = c;
+    ok((await asPage("/mama-put")).res.status === 200, `a canonical address that is not exactly the page's own subdomain is never followed (${c})`);
+  }
+  const fake = (link, status = 200) => ({ status, headers: new Headers(link ? { link, "x-relynked-subdomain": "ok" } : {}) });
+  ok(subdomainTarget(fake('<https://floor.relynked.com>; rel="canonical"'), "floor", "https://relynked.com/floor") === null, "a Relynked host word never moves");
+  ok(subdomainTarget(fake('<https://mama-put.relynked.com/>; rel="canonical"', 301), "mama-put", "https://relynked.com/mama-put") === null, "only a 200 page moves");
+  ok(subdomainTarget(fake('<https://mama-put.relynked.com/>; rel="canonical"'), "mama-put", "https://relynked.com/mama-put?r=K7Q4M") === "https://mama-put.relynked.com/?r=K7Q4M", "a trailing slash on the canonical address is the same address");
 }
 apiAnswers = null;
 

@@ -37,13 +37,27 @@
  * Cloudflare. Nothing else of the visitor's is passed on: no cookies, no
  * referrer.
  *
- * <handle>.relynked.com (the Worker in the backend repo, deploy/shop-subdomains-worker)
+ * <handle>.relynked.com (the Worker in this repo, workers/shop-subdomain)
  * asks this same function for relynked.com/<handle>. That request comes from
  * Cloudflare, so the Worker names the visitor in x-relynked-visitor and proves
  * it is the Worker with x-relynked-worker (SHOP_WORKER_SECRET, 32 characters
  * or more, the same on the Worker and on this Pages project). Without a match
  * the header is ignored and the request's own address counts.
+ *
+ * relynked.com/<handle> MOVES TO <handle>.relynked.com (founder, Dec 2026), with
+ * a 301 so every printed QR code and shared link keeps working. The API decides
+ * the address: a page whose canonical address (its Link header) is exactly
+ * https://<handle>.relynked.com, which it is only while the API's
+ * SHOP_SUBDOMAINS_ENABLED is "true", is sent there with its query, for GET and
+ * HEAD of the page itself. Never for a request from the Worker (that would
+ * loop), never for a photo, a report or a cart (old pages still draw those
+ * links here, and they keep working), never for a Relynked host word, and
+ * never while this project lacks SHOP_WORKER_SECRET (no Worker, no subdomain)
+ * or has SHOP_SUBDOMAIN_REDIRECT=off (the quick way back: pages answer here
+ * again, with no deploy of the API).
  */
+
+import { isRelynkedHost } from "./_hosts.js";
 
 /** Constant time comparison of two strings. */
 function same(a, b) {
@@ -53,13 +67,42 @@ function same(a, b) {
   return diff === 0;
 }
 
+/** Whether this request came from the shop subdomain Worker: it carries the Worker's secret. */
+export function fromWorker(request, env) {
+  const secret = env.SHOP_WORKER_SECRET || "";
+  return secret.length >= 32 && same(request.headers.get("x-relynked-worker"), secret);
+}
+
 /** The visitor's address: the Worker's word for it when the Worker proves itself, else Cloudflare's. */
 export function visitorOf(request, env) {
-  const secret = env.SHOP_WORKER_SECRET || "";
-  if (secret.length >= 32 && same(request.headers.get("x-relynked-worker"), secret)) {
-    return request.headers.get("x-relynked-visitor") || "";
-  }
+  if (fromWorker(request, env)) return request.headers.get("x-relynked-visitor") || "";
   return request.headers.get("cf-connecting-ip") || "";
+}
+
+/** Whether relynked.com/<handle> may be sent on to <handle>.relynked.com at all: the Worker is set up and the way back is not on. */
+export function subdomainRedirectOn(env) {
+  return (env.SHOP_WORKER_SECRET || "").length >= 32 && env.SHOP_SUBDOMAIN_REDIRECT !== "off";
+}
+
+/**
+ * Where relynked.com/<handle> goes when the page's own canonical address is its subdomain, or null. Only the exact
+ * https://<handle>.<this host> the API names, so nothing else can ever be redirected to. Pure.
+ */
+export function subdomainTarget(page, handle, requestUrl) {
+  if (!page || page.status !== 200 || !isHandle(handle) || isRelynkedHost(handle)) return null;
+  // Only a handle the API says may have its own subdomain (today's full handle rules: never a brand name).
+  if (page.headers.get(SUBDOMAIN_HEADER) !== "ok") return null;
+  const url = new URL(requestUrl);
+  const want = `https://${handle}.${url.hostname}`;
+  const link = page.headers.get("link") || "";
+  const m = /^<([^>]+)>;\s*rel="?canonical"?$/.exec(link.trim());
+  const canonical = m ? m[1].replace(/\/$/, "") : "";
+  return canonical === want ? `${want}/${url.search}` : null;
+}
+
+/** The 301 to the page's own host. Kept an hour by browsers and the edge, so turning it off is felt within the hour. */
+export function movedTo(location) {
+  return new Response(null, { status: 301, headers: { location, "cache-control": "public, max-age=3600", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
 }
 
 // Names that are never a shop page: the site's own pages and folders, Relynked's own paths and host words
@@ -100,7 +143,10 @@ export function shopsOn(env) {
   return env.SHOP_PAGES_ENABLED === "true" && /^https:\/\/[a-z0-9.-]+$/.test(env.SHOP_PAGES_API || "") && (env.SHOP_PAGES_PROXY_SECRET || "").length >= 32;
 }
 
-const PASS_BACK = ["content-type", "cache-control", "content-security-policy", "x-robots-tag", "location", "link", "retry-after", "referrer-policy", "x-content-type-options", "x-frame-options", "permissions-policy"];
+/** The API's word on whether a handle may be served on its own subdomain ("ok" or "no"); the Worker reads it. */
+export const SUBDOMAIN_HEADER = "x-relynked-subdomain";
+
+const PASS_BACK = ["content-type", "cache-control", "content-security-policy", "x-robots-tag", "location", "link", "retry-after", "referrer-policy", "x-content-type-options", "x-frame-options", "permissions-policy", SUBDOMAIN_HEADER];
 
 /** The longest a page is served past its freshness while the edge asks the API again (seconds). */
 export const MAX_STALE_S = 5;
@@ -260,6 +306,16 @@ export async function servePage(context) {
   const handle = raw.toLowerCase();
   if (!shopsOn(context.env) || !isHandle(handle)) return context.next();
   if (raw !== handle) return Response.redirect(new URL(`/${handle}` + new URL(context.request.url).search, context.request.url).toString(), 301);
+  const { request, env } = context;
+  // relynked.com/<handle> to <handle>.relynked.com: the page is asked for first (kept at the edge, so this is cheap), and
+  // only a page whose canonical address is its subdomain moves. A TikTok ref is then read there, on the subdomain.
+  if (!fromWorker(request, env) && subdomainRedirectOn(env) && (request.method === "GET" || request.method === "HEAD")) {
+    const page = await toApi(context, `/shop-pages/${handle}`);
+    const to = subdomainTarget(page, handle, request.url);
+    if (to) return movedTo(to);
+    const ref = request.method === "GET" ? await refFor(context, handle) : null;
+    return ref ? withRef(page, ref) : page;
+  }
   // A TikTok link or ad (API 0614): its ref, read here on the server, asked for while the page itself is fetched.
   const [ref, page] = await Promise.all([context.request.method === "GET" ? refFor(context, handle) : Promise.resolve(null), toApi(context, `/shop-pages/${handle}`)]);
   return ref ? withRef(page, ref) : page;
