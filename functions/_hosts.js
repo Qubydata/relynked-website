@@ -5,7 +5,7 @@
  * One list, used by the shop subdomain Worker (workers/shop-subdomain, which passes every one of these straight through
  * to wherever it already points) and by functions/_shop.js (which never sends relynked.com/<word> to <word>.relynked.com).
  * The API keeps the same list (relynked server/api/src/shop-pages/reserved-hosts.ts RESERVED_HOSTS) and refuses every
- * one of them as a handle, as does the database (shop_handle_blocked, migration 0649). scripts/shop-subdomain-check.mjs
+ * one of them as a handle, as does the database (shop_handle_blocked, migration 0650). scripts/shop-subdomain-check.mjs
  * compares this list with the API's when the backend checkout sits next to this one, in both directions.
  *
  * Add a word here AND in reserved-hosts.ts AND in a new migration that replaces shop_handle_blocked. A new Relynked
