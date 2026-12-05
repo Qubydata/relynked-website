@@ -109,7 +109,8 @@
         if (!Object.keys(pending).length) tick(key, "", "Saved");
       } else if (r.status === 409 || r.status === 400 || r.status === 404 || r.status === 413) {
         delete pending[key];
-        tick(key, "err", r.status === 409 ? "This is closed now, so it was not saved." : r.status === 404 ? "This link no longer works." : "That could not be saved. Please check it.");
+        if (r.status === 409) { touched = false; load(); }   // the server's answers replace the screen
+        tick(key, "err", r.status === 409 ? "This day is closed now, so it was not saved." : r.status === 404 ? "This link no longer works." : "That could not be saved. Please check it.");
       } else {
         tick(key, "wait", "Saved on this phone. Sending again soon.");
         store.set("pending", pending);
