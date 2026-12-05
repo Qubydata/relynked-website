@@ -29,6 +29,8 @@ jobs:
         run: node scripts/shop-functions-check.mjs
       - name: The edge cache
         run: node scripts/shop-edge-check.mjs
+      - name: The shop subdomain Worker (<handle>.relynked.com)
+        run: node scripts/shop-subdomain-check.mjs
       - name: AI discovery pages (llms.txt, /for-ai-assistants, /questions)
         run: node scripts/ai-discovery-check.mjs
       - name: The blog (/blog, /blog/<slug>)

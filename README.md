@@ -116,6 +116,17 @@ own files are kept out of the function by `_routes.json`: run `node scripts/buil
 deploy (the deploy line above does) and add any new reserved word to `NOT_A_PAGE` in `functions/_shop.js`.
 Test it on the preview first (`--branch shop-staging`, preview environment variables) with `node scripts/shop-e2e.mjs`.
 
+### Every shop on its own address: `<handle>.relynked.com` (founder, Dec 2026)
+
+`workers/shop-subdomain` is a small Worker for the route `*.relynked.com/*` (with a proxied wildcard DNS record). It
+asks this project's shop function for `relynked.com/<handle>` with its secret `SHOP_WORKER_SECRET` (the same value on
+the Worker and on this Pages project), so the page, photos, cache and limits are the same ones. Relynked's own hosts
+(`functions/_hosts.js`, the same list as the API's `reserved-hosts.ts`) pass straight through. Once the API's
+`SHOP_SUBDOMAINS_ENABLED` is `true`, a page's canonical address is its subdomain and `relynked.com/<handle>` answers
+301 there, with its query (never for photos, reports or carts, never for the Worker's own request).
+`SHOP_SUBDOMAIN_REDIRECT=off` on this project stops the 301 at once. Not deployed from here: steps, order and
+rollback are in `remy-hq/runbooks/shop-subdomains.md`. Check with `node scripts/shop-subdomain-check.mjs` (also in CI).
+
 ## AI discovery pages (founder, 2 Dec 2026)
 
 `/for-ai-assistants` (a factual brief: what Relynked is, who it is for, what it does today, when it is and is not a

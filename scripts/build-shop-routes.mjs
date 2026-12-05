@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const SKIP = new Set(["functions", "scripts", "reference", "docs", "node_modules", ".git", ".github", ".wrangler", "README.md", "_routes.json", "_headers", "_redirects"]);
+const SKIP = new Set(["functions", "scripts", "workers", "reference", "docs", "node_modules", ".git", ".github", ".wrangler", "README.md", "_routes.json", "_headers", "_redirects"]);
 
 /** The rules for the folder `dir`, from what is on disk. Pure but for reading the folder. */
 export function shopRoutes(dir = root) {
