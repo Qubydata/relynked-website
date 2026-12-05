@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css?v=20261130a">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261011c">
 <link rel="stylesheet" href="/assets/css/beta.css?v=20261117b">
-<link rel="stylesheet" href="/assets/css/beta-door.css?v=20261203b">
+<link rel="stylesheet" href="/assets/css/beta-door.css?v=20261205a">
 </head>
 <body class="beta">
 
@@ -47,7 +47,7 @@
     <h1 id="bz-title">Try Relynked for your business</h1>
     <p class="ob-lead">Relynked is in testing and places are limited. Tell us about your business. We review every application and reply by email and WhatsApp.</p>
     <ol class="ob-steps" aria-label="How it works">
-      <li><span class="n" aria-hidden="true">1</span><span>Answer a few questions</span></li>
+      <li><span class="n" aria-hidden="true">1</span><span>Answer a few questions, about a minute</span></li>
       <li><span class="n" aria-hidden="true">2</span><span>We review your application</span></li>
       <li><span class="n" aria-hidden="true">3</span><span>We email and WhatsApp you when you can start</span></li>
     </ol>
@@ -70,12 +70,26 @@
         <p class="err" id="bz-name-err" hidden>Please write your name.</p>
       </div>
       <div class="f">
+        <label for="bz-whatsapp">WhatsApp number <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
+        <input id="bz-whatsapp" aria-required="true" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="0803 123 4567" aria-describedby="bz-whatsapp-help bz-whatsapp-err">
+        <p class="help" id="bz-whatsapp-help">Use the number you will sign in to Relynked with. We reply here.</p>
+        <p class="err" id="bz-whatsapp-err" hidden>Please check your WhatsApp number, for example 0803 123 4567.</p>
+      </div>
+      <div class="f">
+        <label for="bz-email">Email <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
+        <input id="bz-email" aria-required="true" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="bz-email-help bz-email-err">
+        <p class="help" id="bz-email-help">We email you here when you are accepted.</p>
+        <p class="err" id="bz-email-err" hidden>Please check your email address.</p>
+      </div>
+
+      <h3 class="bz-group">Your business</h3>
+      <div class="f">
         <label for="bz-businessName">Business name <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
         <input id="bz-businessName" aria-required="true" name="businessName" type="text" autocomplete="organization" required minlength="2" maxlength="80" aria-describedby="bz-businessName-err">
         <p class="err" id="bz-businessName-err" hidden>Please write the name of your business.</p>
       </div>
       <fieldset class="f">
-        <legend>What kind of business <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
+        <legend>What do you sell? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
         <div class="chips" role="radiogroup" aria-required="true">
           <label class="ob-chip"><input type="radio" name="businessType" value="food" required aria-describedby="bz-businessType-err"><span>Food</span></label>
           <label class="ob-chip"><input type="radio" name="businessType" value="fashion"><span>Fashion</span></label>
@@ -89,25 +103,13 @@
           <label class="ob-chip"><input type="radio" name="businessType" value="services"><span>Services</span></label>
           <label class="ob-chip"><input type="radio" name="businessType" value="other"><span>Other</span></label>
         </div>
-        <p class="err" id="bz-businessType-err" hidden>Please pick what kind of business.</p>
+        <p class="err" id="bz-businessType-err" hidden>Please pick what you sell.</p>
         <div class="sub" id="bz-type-other-wrap" hidden>
-          <label for="bz-businessTypeOther">What do you do? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
-          <input id="bz-businessTypeOther" aria-required="true" name="businessTypeOther" type="text" maxlength="80" placeholder="For example, printing" aria-describedby="bz-businessTypeOther-err">
-          <p class="err" id="bz-businessTypeOther-err" hidden>Please say what kind of business.</p>
+          <label for="bz-businessTypeOther">What do you sell? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
+          <input id="bz-businessTypeOther" aria-required="true" name="businessTypeOther" type="text" maxlength="60" placeholder="For example, printing" aria-describedby="bz-businessTypeOther-err">
+          <p class="err" id="bz-businessTypeOther-err" hidden>Please say what you sell, in a few words.</p>
         </div>
       </fieldset>
-      <div class="f">
-        <label for="bz-city">City <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
-        <input id="bz-city" aria-required="true" name="city" type="text" autocomplete="address-level2" required minlength="2" maxlength="60" placeholder="Lagos, Benin City, Abuja" aria-describedby="bz-city-err">
-        <p class="err" id="bz-city-err" hidden>Please write your city or town.</p>
-      </div>
-      <div class="f">
-        <label for="bz-area">Area <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
-        <input id="bz-area" aria-required="true" name="area" type="text" autocomplete="address-level3" required minlength="2" maxlength="60" placeholder="Yaba, Ugbowo, Wuse 2" aria-describedby="bz-area-err">
-        <p class="err" id="bz-area-err" hidden>Please write your area.</p>
-      </div>
-
-      <h3 class="bz-group">How you work</h3>
       <fieldset class="f">
         <legend>About how many customer messages do you get a day? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
         <div class="chips" role="radiogroup" aria-required="true">
@@ -118,95 +120,13 @@
         </div>
         <p class="err" id="bz-messagesPerDay-err" hidden>Please pick one.</p>
       </fieldset>
-      <fieldset class="f">
-        <legend>Where do customers reach you? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
-        <p class="help">Tick all that apply.</p>
-        <div class="chips">
-          <label class="ob-chip"><input type="checkbox" name="channels" value="whatsapp" aria-describedby="bz-channels-err"><span>WhatsApp</span></label>
-          <label class="ob-chip"><input type="checkbox" name="channels" value="instagram"><span>Instagram</span></label>
-          <label class="ob-chip"><input type="checkbox" name="channels" value="facebook"><span>Facebook</span></label>
-          <label class="ob-chip"><input type="checkbox" name="channels" value="calls"><span>Calls</span></label>
-          <label class="ob-chip"><input type="checkbox" name="channels" value="walk_in"><span>Walk in</span></label>
-          <label class="ob-chip"><input type="checkbox" name="channels" value="tiktok"><span>TikTok</span></label>
-        </div>
-        <p class="err" id="bz-channels-err" hidden>Please pick at least one.</p>
-      </fieldset>
-      <fieldset class="f">
-        <legend>What do you do most? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
-        <div class="chips" role="radiogroup" aria-required="true">
-          <label class="ob-chip"><input type="radio" name="mostly" value="orders" required aria-describedby="bz-mostly-err"><span>Orders</span></label>
-          <label class="ob-chip"><input type="radio" name="mostly" value="bookings"><span>Bookings</span></label>
-          <label class="ob-chip"><input type="radio" name="mostly" value="both"><span>Both</span></label>
-        </div>
-        <p class="err" id="bz-mostly-err" hidden>Please pick one.</p>
-      </fieldset>
-      <fieldset class="f">
-        <legend>How do customers pay? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
-        <p class="help">Tick all that apply.</p>
-        <div class="chips">
-          <label class="ob-chip"><input type="checkbox" name="payments" value="transfer" aria-describedby="bz-payments-err"><span>Transfer</span></label>
-          <label class="ob-chip"><input type="checkbox" name="payments" value="cash"><span>Cash</span></label>
-          <label class="ob-chip"><input type="checkbox" name="payments" value="pos"><span>POS</span></label>
-          <label class="ob-chip"><input type="checkbox" name="payments" value="pay_on_delivery"><span>Pay on delivery</span></label>
-          <label class="ob-chip"><input type="checkbox" name="payments" value="card_link"><span>Card link</span></label>
-        </div>
-        <p class="err" id="bz-payments-err" hidden>Please pick at least one.</p>
-      </fieldset>
-      <fieldset class="f">
-        <legend>How many people work with you? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
-        <div class="chips" role="radiogroup" aria-required="true">
-          <label class="ob-chip"><input type="radio" name="staff" value="solo" required aria-describedby="bz-staff-err"><span>Just me</span></label>
-          <label class="ob-chip"><input type="radio" name="staff" value="2to5"><span>2 to 5</span></label>
-          <label class="ob-chip"><input type="radio" name="staff" value="6plus"><span>6 or more</span></label>
-        </div>
-        <p class="err" id="bz-staff-err" hidden>Please pick one.</p>
-      </fieldset>
-      <fieldset class="f">
-        <legend>How do you keep records today? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
-        <div class="chips" role="radiogroup" aria-required="true">
-          <label class="ob-chip"><input type="radio" name="records" value="notebook" required aria-describedby="bz-records-err"><span>Notebook</span></label>
-          <label class="ob-chip"><input type="radio" name="records" value="excel"><span>Excel</span></label>
-          <label class="ob-chip"><input type="radio" name="records" value="an_app"><span>An app</span></label>
-          <label class="ob-chip"><input type="radio" name="records" value="none"><span>Not really</span></label>
-        </div>
-        <p class="err" id="bz-records-err" hidden>Please pick one.</p>
-      </fieldset>
       <div class="f">
-        <label for="bz-headache">What is the biggest headache in your business right now? <span class="opt">(optional)</span></label>
-        <textarea id="bz-headache" name="headache" rows="3" maxlength="500" placeholder="For example, I miss orders when WhatsApp is busy" aria-describedby="bz-headache-err"></textarea>
-        <p class="err" id="bz-headache-err" hidden>Please keep it under 500 characters.</p>
+        <label for="bz-link">Your Instagram, TikTok or website link <span class="opt">(optional)</span></label>
+        <input id="bz-link" name="link" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="@yourbusiness or yourbusiness.com" aria-describedby="bz-link-help bz-link-err">
+        <p class="help" id="bz-link-help">So we can get to know your business. A handle like @adakitchen, or a link.</p>
+        <p class="err" id="bz-link-err" hidden>Please check the link, for example @yourbusiness or yourbusiness.com.</p>
       </div>
 
-      <h3 class="bz-group">Your business online</h3>
-      <fieldset class="f" id="bz-online">
-        <legend>Where can we see your business online? <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></legend>
-        <p class="help" id="bz-socials-help">Add your business accounts so we can get to know you: a handle like @adakitchen, or a link. Up to 5.</p>
-        <div class="bz-socials" id="bz-socials">
-          <div class="bz-social" data-n="1">
-            <label class="vh" for="bz-social-platform-1">Account 1, where</label>
-            <select id="bz-social-platform-1" name="socialPlatform"><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="facebook">Facebook</option><option value="x">X (Twitter)</option><option value="website">Website</option><option value="other">Other</option></select>
-            <label class="vh" for="bz-social-handle-1">Account 1, handle or link</label>
-            <input id="bz-social-handle-1" name="socialHandle" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="@yourbusiness" aria-describedby="bz-socials-help bz-socials-err">
-          </div>
-        </div>
-        <button type="button" class="bz-add" id="bz-social-add">Add another</button>
-        <p class="err" id="bz-socials-err" hidden>Please add at least one account, or tick the box below.</p>
-        <label class="check"><input type="checkbox" id="bz-noSocials" name="noSocials" aria-describedby="bz-noSocials-err"><span>We are not on social media yet</span></label>
-        <p class="err" id="bz-noSocials-err" hidden>Please clear the accounts above, or untick this box.</p>
-      </fieldset>
-
-      <h3 class="bz-group">How we reach you</h3>
-      <div class="f">
-        <label for="bz-whatsapp">WhatsApp number <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
-        <input id="bz-whatsapp" aria-required="true" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="0803 123 4567" aria-describedby="bz-whatsapp-help bz-whatsapp-err">
-        <p class="help" id="bz-whatsapp-help">Use the number you will sign in to Relynked with. We reply here.</p>
-        <p class="err" id="bz-whatsapp-err" hidden>Please check your WhatsApp number, for example 0803 123 4567.</p>
-      </div>
-      <div class="f">
-        <label for="bz-email">Email <span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></label>
-        <input id="bz-email" aria-required="true" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="bz-email-err">
-        <p class="err" id="bz-email-err" hidden>Please check your email address.</p>
-      </div>
       <div class="f consent">
         <label class="check"><input type="checkbox" id="bz-agree" name="agree" required aria-required="true" aria-describedby="bz-agree-err"><span>I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy policy</a>, and Relynked may email or WhatsApp me about my application.&nbsp;<span class="req" aria-hidden="true">*</span><span class="vh"> (required)</span></span></label>
         <p class="err" id="bz-agree-err" hidden>Please tick to agree.</p>
@@ -348,6 +268,6 @@
   </div>
 </footer>
 
-<script src="/assets/js/beta.js?v=20261203b"></script>
+<script src="/assets/js/beta.js?v=20261205a"></script>
 </body>
 </html>
