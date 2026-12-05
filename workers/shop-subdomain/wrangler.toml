@@ -1,0 +1,15 @@
+# The Worker for <handle>.relynked.com (index.mjs; steps in remy-hq/runbooks/shop-subdomains.md).
+# NOT DEPLOYED. Deploy from this folder with an API token that can edit Workers scripts and routes:
+#   npx wrangler deploy
+#   npx wrangler secret put SHOP_WORKER_SECRET      (the same value as on the relynked Pages project)
+# The route below is left commented out on purpose: add it (here or in the dashboard) only after the wildcard DNS
+# record exists and the "no Worker" routes for Relynked's own hosts are in place.
+name = "relynked-shop-subdomain"
+main = "index.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+# [[routes]]
+# pattern = "*.relynked.com/*"
+# zone_name = "relynked.com"

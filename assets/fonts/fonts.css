@@ -1,0 +1,107 @@
+/*
+ * THE SITE'S FONTS, SERVED FROM relynked.com ITSELF (2026-11-30).
+ *
+ * Until now every page asked Google Fonts for a stylesheet and then for the
+ * files, two Google hosts, which hands each visitor's address and the page
+ * they are on to Google. Under the Nigeria Data Protection Act that is a
+ * transfer we do not need to make, so the files live here, as the owner app's
+ * do (remy src/next/styles/fonts.css). Fewer origins is also a faster first
+ * paint on a slow line: no extra DNS look-up or TLS handshake before a letter.
+ *
+ * Source: the official Google Fonts builds as packaged by Fontsource 5.3.0
+ * (@fontsource-variable/archivo, manrope, jetbrains-mono, montserrat).
+ * Every family is
+ * SIL Open Font License 1.1; the licence of each sits beside the files
+ * (OFL-<Family>.txt).
+ *
+ * Only the latin and latin-ext subsets, normal style. Where Google served one variable
+ * file for all the weights a page asked for, the same variable file is used
+ * here, so the type is the same to the pixel. (30 Nov 2026: the fonts only the
+ * unlisted Shift mock-up used, Anton, Newsreader, IBM Plex Mono and Caveat, went
+ * with that page, and Inter with the waitlist page.) A browser downloads a file only
+ * when a page uses that family, weight range and character range: latin for
+ * everyday text, latin-ext when a page shows e.g. the naira sign (U+20A6).
+ *
+ * font-display: swap, as with Google. The main pages preload the two latin
+ * files they paint first (archivo-latin, manrope-latin); a preload must name
+ * the exact same URL as below, so keep these URLs free of ?v= queries. If a
+ * file ever changes, give it a new name rather than reusing the old one.
+ *
+ * Which pages use what:
+ *   Archivo, Manrope                  the main site and industries (assets/css/site.css)
+ *   Archivo, Manrope, JetBrains Mono  beta, dashboard, careers, press (assets/css/styles.css)
+ *   Montserrat                        beta/checkin, beta/feedback
+ */
+
+/* Archivo */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Manrope */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/assets/fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/assets/fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* JetBrains Mono */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Montserrat */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/montserrat-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/montserrat-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+

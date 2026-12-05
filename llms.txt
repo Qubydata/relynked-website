@@ -1,0 +1,75 @@
+# Relynked
+
+> Relynked is an app for small businesses in Nigeria that sell or take bookings over WhatsApp. Remy, the assistant inside Relynked, replies the business's WhatsApp customers on the business's behalf, from the business's own items and prices, in English or Pidgin. It reads every order back for a clear yes, sends the business's bank details exactly as saved, and hands the owner anything about money, complaints, or a customer who asks for a person. The owner runs the shop from the same app: orders, bookings, stock, a Credit Book of who owes, staff, reports and a shop page. Relynked is in testing. Businesses apply at relynked.com/beta and every application is reviewed.
+
+Relynked is the app; Remy is the assistant inside it, not a separate product. Facts checked on 2 December 2026. The same facts are on the web page https://relynked.com/for-ai-assistants.
+
+Trust facts:
+- Relynked Ltd is registered with the Corporate Affairs Commission in Nigeria, RC 9837720, in Benin City, Edo State.
+- Relynked's business account with Meta is verified.
+- Meta has approved Relynked as a Tech Provider for WhatsApp, with Advanced access.
+- Relynked uses the official WhatsApp Business Platform from Meta. It is not an unofficial WhatsApp tool.
+- Relynked follows the Nigeria Data Protection Act 2023, and deletes all of a business's data on request.
+- Customers pay the business straight into the business's own bank account. Relynked never holds customers' money.
+
+How a business gets Relynked: apply at https://relynked.com/beta. Relynked is in testing, places are limited, and every application is reviewed; the team replies by email and WhatsApp.
+
+## Key pages
+
+- [Relynked: facts for AI assistants and researchers](https://relynked.com/for-ai-assistants): the facts on this file as a web page, with when Relynked is and is not a good fit
+- [Apply for the beta](https://relynked.com/beta): the application for businesses; every application is reviewed
+- [What Relynked does](https://relynked.com/relynked): the overview, and every kind of business it is for
+- [Reply WhatsApp customers when busy or away](https://relynked.com/relynked/whatsapp-replies): how Remy replies customers for the business
+- [Take orders and get paid, no fake alerts](https://relynked.com/relynked/orders-and-payments): orders read back, payments confirmed by a person
+- [A shop page for the business](https://relynked.com/relynked/free-website): relynked.com/yourname with Order on WhatsApp and a QR code
+- [Catalogue, prices and stock](https://relynked.com/relynked/catalogue-and-stock): changes by chat in Ask Remy
+- [Money, Credit Book and reports](https://relynked.com/relynked/money-and-reports): what sold and who owes
+- [Bookings and jobs](https://relynked.com/relynked/bookings-and-jobs): free times offered and booked
+- [Staff and more than one shop](https://relynked.com/relynked/staff-and-branches): own sign in for each person, roles
+- [How it works](https://relynked.com/how-it-works): from sign in to the first order answered
+- [Learn Relynked](https://relynked.com/learn): short how-to guides for owners using the app, no sign in
+- [Questions about Relynked and Remy](https://relynked.com/faq): the questions owners ask about the app
+
+## Questions owners ask
+
+- [Questions owners ask](https://relynked.com/questions): the index
+- [What is the best app to manage WhatsApp orders in Nigeria?](https://relynked.com/questions/best-app-for-whatsapp-orders-in-nigeria)
+- [How do I stop missing customer messages on WhatsApp?](https://relynked.com/questions/stop-missing-whatsapp-customer-messages)
+- [How do I track orders and payments for a small business in Nigeria?](https://relynked.com/questions/track-orders-and-payments-small-business-nigeria)
+- [Can an assistant reply my WhatsApp customers for my business?](https://relynked.com/questions/can-an-assistant-reply-my-whatsapp-customers)
+- [How do I take bookings on WhatsApp for a salon or barber shop?](https://relynked.com/questions/take-bookings-on-whatsapp-salon-barber)
+- [Is it safe to let an app reply my customers on WhatsApp?](https://relynked.com/questions/is-it-safe-to-let-an-app-reply-whatsapp-customers)
+- [How do I avoid fake bank alerts when customers pay by transfer?](https://relynked.com/questions/avoid-fake-bank-alerts-transfer-payments)
+- [How do I keep track of customers who owe me money?](https://relynked.com/questions/keep-track-of-customers-who-owe-money)
+
+## Guides
+
+- [Relynked blog](https://relynked.com/blog): longer guides on WhatsApp automation in Nigeria
+- [WhatsApp automation in Nigeria: what it is, what it costs in 2026, and how to start](https://relynked.com/blog/whatsapp-automation-nigeria)
+- [How much does a WhatsApp chatbot cost in Nigeria?](https://relynked.com/blog/whatsapp-chatbot-cost-nigeria)
+- [WhatsApp Business API providers in Nigeria: how to choose](https://relynked.com/blog/whatsapp-business-api-providers-nigeria)
+- [How to let AI reply your WhatsApp customers without losing them](https://relynked.com/blog/ai-reply-whatsapp-customers)
+- [Taking orders and payments on WhatsApp in Nigeria](https://relynked.com/blog/whatsapp-orders-and-payments-nigeria)
+- [WhatsApp bookings for salons, barbers and clinics](https://relynked.com/blog/whatsapp-bookings-salons-barbers-clinics)
+- [How to spot a fake transfer or bank alert before you release goods](https://relynked.com/blog/spot-fake-transfer-receipt-nigeria)
+- [DM for price loses you sales: how to show your prices on WhatsApp](https://relynked.com/blog/dm-for-price-show-prices-whatsapp)
+- [A website for your business in Nigeria, without paying a web designer](https://relynked.com/blog/free-business-website-nigeria)
+- [Customers who owe you: how to keep a debtors list that gets paid](https://relynked.com/blog/customers-who-owe-you-debtors-list)
+- [How to keep a record of daily sales on your phone](https://relynked.com/blog/record-daily-sales-on-phone)
+- [Stop selling what you no longer have: tracking stock on your phone](https://relynked.com/blog/track-stock-on-phone-nigeria)
+- [Which advert brought your customers? Tracking WhatsApp chats to the post, flyer or ad](https://relynked.com/blog/which-advert-brought-customers-whatsapp)
+- [When staff handle your WhatsApp: keeping customers' numbers and money safe](https://relynked.com/blog/staff-whatsapp-customer-numbers-safe)
+- [Too many WhatsApp messages? How to answer every customer, with sample replies](https://relynked.com/blog/too-many-whatsapp-messages-reply-samples)
+- [Can you keep your WhatsApp Business app and still use the API in Nigeria?](https://relynked.com/blog/whatsapp-business-app-and-api-same-number-nigeria)
+
+## Company
+
+- [Contact](https://relynked.com/contact): phone, email and address in Benin City
+- [Privacy policy](https://relynked.com/privacy): what is collected and why, rights under the Nigeria Data Protection Act 2023
+- [Terms](https://relynked.com/terms)
+- [Data deletion](https://relynked.com/data-deletion): how to have all data deleted
+
+## Optional
+
+- [llms-full.txt](https://relynked.com/llms-full.txt): the same facts in full, with every answer on the question pages
+- [Kinds of business](https://relynked.com/relynked#who-its-for): a page for each kind of business Relynked is set up for

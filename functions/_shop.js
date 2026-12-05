@@ -6,6 +6,13 @@
  *   relynked.com/<handle>/report          the report page (GET) and a report (POST)
  *   relynked.com/<handle>/order           the cart the page posts for the Ref in its WhatsApp message (POST)
  *   relynked.com/s/<code>                 the permanent short link
+ *   relynked.com/<handle>?r=CODE, ?utm_source=tiktok...   a TikTok link or ad: its counted ref on the page (refFor)
+ *   relynked.com/sitemap-index.xml        the site's sitemap, then one per shop whose owner let search read it
+ *   relynked.com/sitemap-shop-<handle>.xml  that shop's page and the photos search may show
+ *
+ * The sitemaps sit at the top of the site on purpose: a sitemap may only list addresses under its own folder, and a
+ * shop's address is relynked.com/<handle>. While shop pages are off (or the API cannot answer) the index still answers,
+ * with the site's own sitemap only, so robots.txt never points at something broken.
  *
  * WHY HERE AND NOT A REDIRECT. The address customers share and print is
  * relynked.com/<handle>; a redirect would show the API's own domain, break the
@@ -30,13 +37,27 @@
  * Cloudflare. Nothing else of the visitor's is passed on: no cookies, no
  * referrer.
  *
- * <handle>.relynked.com (the Worker in the backend repo, deploy/shop-subdomains-worker)
+ * <handle>.relynked.com (the Worker in this repo, workers/shop-subdomain)
  * asks this same function for relynked.com/<handle>. That request comes from
  * Cloudflare, so the Worker names the visitor in x-relynked-visitor and proves
  * it is the Worker with x-relynked-worker (SHOP_WORKER_SECRET, 32 characters
  * or more, the same on the Worker and on this Pages project). Without a match
  * the header is ignored and the request's own address counts.
+ *
+ * relynked.com/<handle> MOVES TO <handle>.relynked.com (founder, Dec 2026), with
+ * a 301 so every printed QR code and shared link keeps working. The API decides
+ * the address: a page whose canonical address (its Link header) is exactly
+ * https://<handle>.relynked.com, which it is only while the API's
+ * SHOP_SUBDOMAINS_ENABLED is "true", is sent there with its query, for GET and
+ * HEAD of the page itself. Never for a request from the Worker (that would
+ * loop), never for a photo, a report or a cart (old pages still draw those
+ * links here, and they keep working), never for a Relynked host word, and
+ * never while this project lacks SHOP_WORKER_SECRET (no Worker, no subdomain)
+ * or has SHOP_SUBDOMAIN_REDIRECT=off (the quick way back: pages answer here
+ * again, with no deploy of the API).
  */
+
+import { isRelynkedHost, RESERVED_HOSTS } from "./_hosts.js";
 
 /** Constant time comparison of two strings. */
 function same(a, b) {
@@ -46,13 +67,42 @@ function same(a, b) {
   return diff === 0;
 }
 
+/** Whether this request came from the shop subdomain Worker: it carries the Worker's secret. */
+export function fromWorker(request, env) {
+  const secret = env.SHOP_WORKER_SECRET || "";
+  return secret.length >= 32 && same(request.headers.get("x-relynked-worker"), secret);
+}
+
 /** The visitor's address: the Worker's word for it when the Worker proves itself, else Cloudflare's. */
 export function visitorOf(request, env) {
-  const secret = env.SHOP_WORKER_SECRET || "";
-  if (secret.length >= 32 && same(request.headers.get("x-relynked-worker"), secret)) {
-    return request.headers.get("x-relynked-visitor") || "";
-  }
+  if (fromWorker(request, env)) return request.headers.get("x-relynked-visitor") || "";
   return request.headers.get("cf-connecting-ip") || "";
+}
+
+/** Whether relynked.com/<handle> may be sent on to <handle>.relynked.com at all: the Worker is set up and the way back is not on. */
+export function subdomainRedirectOn(env) {
+  return (env.SHOP_WORKER_SECRET || "").length >= 32 && env.SHOP_SUBDOMAIN_REDIRECT !== "off";
+}
+
+/**
+ * Where relynked.com/<handle> goes when the page's own canonical address is its subdomain, or null. Only the exact
+ * https://<handle>.<this host> the API names, so nothing else can ever be redirected to. Pure.
+ */
+export function subdomainTarget(page, handle, requestUrl) {
+  if (!page || page.status !== 200 || !isHandle(handle) || isRelynkedHost(handle)) return null;
+  // Only a handle the API says may have its own subdomain (today's full handle rules: never a brand name).
+  if (page.headers.get(SUBDOMAIN_HEADER) !== "ok") return null;
+  const url = new URL(requestUrl);
+  const want = `https://${handle}.${url.hostname}`;
+  const link = page.headers.get("link") || "";
+  const m = /^<([^>]+)>;\s*rel="?canonical"?$/.exec(link.trim());
+  const canonical = m ? m[1].replace(/\/$/, "") : "";
+  return canonical === want ? `${want}/${url.search}` : null;
+}
+
+/** The 301 to the page's own host. Kept 5 minutes by browsers and the edge, so turning it off is felt within minutes. */
+export function movedTo(location) {
+  return new Response(null, { status: 301, headers: { location, "cache-control": "public, max-age=300", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
 }
 
 // Names that are never a shop page: the site's own pages and folders, Relynked's own paths and host words
@@ -64,6 +114,7 @@ export const NOT_A_PAGE = new Set([
   "api", "assets", "functions", "industries", "o", "s", "reference", "scripts", "app", "staff", "www", "admin", "login",
   "support", "help", "pricing", "product", "careers", "contact", "press", "privacy", "terms", "refund-policy",
   "data-deletion", "how-it-works", "dashboard", "index", "robots", "sitemap", "favicon", "furjejkwnfuh737-x3-shift26",
+  "faq", "console", "options", "questions", "for-ai-assistants", "llms", "llms-full", "articles", "learn",
   // Relynked's apps, services and host words.
   "mail", "email", "status", "cdn", "static", "floor", "kitchen", "bar", "pos", "waiter", "till", "store", "storekeeper",
   "cashier", "bartender", "docs", "git", "next", "pages", "remy", "relynked", "vettar", "qubydata", "auth", "oauth",
@@ -77,7 +128,9 @@ export const NOT_A_PAGE = new Set([
   "app-store", "play-store",
   // The names a mail or web host uses, and test words.
   "ftp", "smtp", "imap", "pop", "pop3", "webmail", "vpn", "autodiscover", "autoconfig", "ns1", "ns2", "mx",
-  "staging", "dev", "beta", "preview", "stage", "test", "demo", "example", "simple",
+  "staging", "dev", "beta", "preview", "stage", "test", "demo", "example", "simple", "waitlist",
+  // Every one of Relynked's own host words (functions/_hosts.js, the API's reserved-hosts.ts), so the two never drift.
+  ...RESERVED_HOSTS,
 ]);
 
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
@@ -92,7 +145,10 @@ export function shopsOn(env) {
   return env.SHOP_PAGES_ENABLED === "true" && /^https:\/\/[a-z0-9.-]+$/.test(env.SHOP_PAGES_API || "") && (env.SHOP_PAGES_PROXY_SECRET || "").length >= 32;
 }
 
-const PASS_BACK = ["content-type", "cache-control", "content-security-policy", "x-robots-tag", "location", "link", "retry-after", "referrer-policy", "x-content-type-options", "x-frame-options", "permissions-policy"];
+/** The API's word on whether a handle may be served on its own subdomain ("ok" or "no"); the Worker reads it. */
+export const SUBDOMAIN_HEADER = "x-relynked-subdomain";
+
+const PASS_BACK = ["content-type", "cache-control", "content-security-policy", "x-robots-tag", "location", "link", "retry-after", "referrer-policy", "x-content-type-options", "x-frame-options", "permissions-policy", SUBDOMAIN_HEADER];
 
 /** The longest a page is served past its freshness while the edge asks the API again (seconds). */
 export const MAX_STALE_S = 5;
@@ -122,6 +178,9 @@ function visitorHeaders(upstream) {
   out.set("strict-transport-security", "max-age=31536000");
   return out;
 }
+
+/** Headers taken from the API's 304, not from the kept page. */
+const FRESH_ON_304 = [SUBDOMAIN_HEADER, "link"];
 
 const INTERNAL = ["x-shop-cc", "x-shop-fresh-until", "x-shop-stale-until", "x-shop-etag"];
 
@@ -175,7 +234,7 @@ async function post(context, apiPath) {
  * (a page: fresh for 2 seconds, then served up to 3 more while the API is asked again, cheaply, with the page's ETag:
  * a 304 sends no body; a photo: for good). `context.next()` when the feature is off or not configured.
  */
-export async function toApi(context, apiPath) {
+export async function toApi(context, apiPath, query = "") {
   const { request, env } = context;
   if (!shopsOn(env)) return context.next();
   const method = request.method;
@@ -183,7 +242,8 @@ export async function toApi(context, apiPath) {
   if (method === "POST") return post(context, apiPath);
   const url = new URL(request.url);
   const cache = caches.default;
-  const cacheKey = new Request(url.origin + url.pathname, { method: "GET" });
+  // A banner's colours ride in its query (already reduced to known keys by the caller), so they are part of what is kept.
+  const cacheKey = new Request(url.origin + url.pathname + query, { method: "GET" });
   const key = cacheKey.url;
   const answer = (status, headers, buf) => new Response(method === "HEAD" ? null : buf, { status, headers });
 
@@ -194,11 +254,19 @@ export async function toApi(context, apiPath) {
       pending = (async () => {
         const h = { "x-relynked-proxy": env.SHOP_PAGES_PROXY_SECRET, "x-relynked-client-ip": visitorOf(request, env), accept: request.headers.get("accept") || "*/*" };
         if (validator) h["if-none-match"] = validator;
-        const upstream = await fetch(env.SHOP_PAGES_API + apiPath, { method: "GET", headers: h, redirect: "manual" });
+        const upstream = await fetch(env.SHOP_PAGES_API + apiPath + query, { method: "GET", headers: h, redirect: "manual" });
         const rule = edgeRule(upstream.headers.get("cache-control") || "");
         if (upstream.status === 304 && hit) {
           // Unchanged: the page we hold is the page, fresh again; no body came.
           const visitor = unkeep(hit.headers);
+          // The API's own word on the page goes with every answer, 304 included: its canonical address and whether it
+          // may have a subdomain change without the body changing (the switch, a rule). Absent means absent: never kept
+          // stale (independent review S2, 5 Dec 2026).
+          for (const h of FRESH_ON_304) {
+            const v = upstream.headers.get(h);
+            if (v) visitor.set(h, v);
+            else visitor.delete(h);
+          }
           const buf = await hit.arrayBuffer();
           if (rule) await keep(cache, cacheKey, hit.status, visitor, buf, validator, rule);
           return { status: hit.status, headers: visitor, buf };
@@ -247,8 +315,139 @@ export async function toApi(context, apiPath) {
  */
 export async function servePage(context) {
   const raw = String(context.params.handle || "");
+  if (raw === SITEMAP_INDEX || raw.startsWith("sitemap-shop-")) return (await serveSitemap(context, raw)) || context.next();
   const handle = raw.toLowerCase();
   if (!shopsOn(context.env) || !isHandle(handle)) return context.next();
-  if (raw !== handle) return Response.redirect(new URL(`/${handle}`, context.request.url).toString(), 301);
-  return toApi(context, `/shop-pages/${handle}`);
+  if (raw !== handle) return Response.redirect(new URL(`/${handle}` + new URL(context.request.url).search, context.request.url).toString(), 301);
+  const { request, env } = context;
+  // relynked.com/<handle> to <handle>.relynked.com: the page is asked for first (kept at the edge, so this is cheap), and
+  // only a page whose canonical address is its subdomain moves. A TikTok ref is then read there, on the subdomain.
+  // Never for a request that carries the Worker's header at all, right secret or not: with a mismatched secret the
+  // Worker would otherwise be sent to its own host, for ever (independent review S1, 5 Dec 2026).
+  if (!request.headers.has("x-relynked-worker") && subdomainRedirectOn(env) && (request.method === "GET" || request.method === "HEAD")) {
+    const page = await toApi(context, `/shop-pages/${handle}`);
+    const to = subdomainTarget(page, handle, request.url);
+    if (to) return movedTo(to);
+    const ref = request.method === "GET" ? await refFor(context, handle) : null;
+    return ref ? withRef(page, ref) : page;
+  }
+  // A TikTok link or ad (API 0614): its ref, read here on the server, asked for while the page itself is fetched.
+  const [ref, page] = await Promise.all([context.request.method === "GET" ? refFor(context, handle) : Promise.resolve(null), toApi(context, `/shop-pages/${handle}`)]);
+  return ref ? withRef(page, ref) : page;
+}
+
+/*
+ * TIKTOK, READ ON THE SERVER (API 0614, server/api/src/came-from/tiktok.ts). No pixel, no script of TikTok's, nothing
+ * kept here.
+ *
+ *   relynked.com/<handle>?r=K7Q4M   a counted TikTok link (bio or video): the code goes on the page as it is.
+ *   relynked.com/<handle>?utm_source=tiktok&utm_campaign=...&ttclid=...   a TikTok ad: only the values below are
+ *                                   posted to the API (server to server, with the proxy secret), which keeps the tap
+ *                                   and answers its 8 character token; the campaign's counted link is made only when
+ *                                   a customer's first WhatsApp message claims it.
+ *
+ * The page itself is the same kept page for everyone; the ref is written onto its <body> as data-cf for this one
+ * answer (HTMLRewriter), which is then never kept anywhere. The page's script ends the WhatsApp first line with
+ * "(ref CODE)". With no answer in time, or any refusal, the page is served exactly as before.
+ */
+const REF_SET = "A-HJKMNP-Z2-9";
+const LINK_CODE = new RegExp(`^[${REF_SET}]{5}$`);
+const TAP_TOKEN = new RegExp(`^[${REF_SET}]{8}$`);
+/** The query values TikTok's ads carry that the API reads. Nothing else of the address leaves here. */
+export const TIKTOK_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_id", "campaign_id", "aid", "adgroup_id", "cid", "creative_id", "ttclid"];
+const MAX_VALUE = 1000;
+const ARRIVAL_WAIT_MS = 1500;
+
+/** A ref the page may carry: a counted link's code, or a TikTok ad tap's 8 character token. Pure. */
+export function isPageRef(v) {
+  return typeof v === "string" && (LINK_CODE.test(v) || TAP_TOKEN.test(v)) && /[A-Z]/.test(v);
+}
+
+/** The TikTok values in a page address, or null when it is not from a TikTok ad. Pure. */
+export function tiktokQuery(url) {
+  const q = new URL(url).searchParams;
+  const source = (q.get("utm_source") || "").trim().toLowerCase();
+  if (source !== "tiktok" && !q.get("ttclid")) return null;
+  const out = {};
+  for (const k of TIKTOK_KEYS) {
+    const v = q.get(k);
+    if (typeof v === "string" && v.length > 0 && v.length <= MAX_VALUE) out[k] = v;
+  }
+  return out;
+}
+
+/** The ref for this visit: ?r= for a TikTok link, else the API's answer for a TikTok ad, else null. */
+export async function refFor(context, handle) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const r = (url.searchParams.get("r") || "").trim().toUpperCase();
+  if (LINK_CODE.test(r) && /[A-Z]/.test(r)) return r;
+  const q = tiktokQuery(request.url);
+  if (!q) return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ARRIVAL_WAIT_MS);
+  try {
+    const res = await fetch(`${env.SHOP_PAGES_API}/shop-pages/${handle}/arrival`, {
+      method: "POST",
+      headers: { "x-relynked-proxy": env.SHOP_PAGES_PROXY_SECRET, "x-relynked-client-ip": visitorOf(request, env), "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ q }),
+      redirect: "manual",
+      signal: ctl.signal,
+    });
+    if (!res.ok) return null;
+    const j = await res.json();
+    return j && isPageRef(j.ref) ? j.ref : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The page with data-cf="<ref>" on its <body>, for this answer only: never kept by the edge or the browser. */
+export function withRef(page, ref) {
+  if (page.status !== 200 || !/text\/html/.test(page.headers.get("content-type") || "") || !isPageRef(ref)) return page;
+  const headers = new Headers(page.headers);
+  headers.set("cache-control", "private, no-store");
+  const out = new Response(page.body, { status: page.status, headers });
+  return new HTMLRewriter().on("body", { element(el) { el.setAttribute("data-cf", ref); } }).transform(out);
+}
+
+/** The sitemap index's own name, at the top of the site (robots.txt names it). */
+export const SITEMAP_INDEX = "sitemap-index.xml";
+const SHOP_SITEMAP = /^sitemap-shop-([a-z0-9][a-z0-9-]{1,28}[a-z0-9])\.xml$/;
+
+/** The index with the site's own sitemap only: what /sitemap-index.xml says while shop pages are off or the API cannot answer. Pure. */
+export function siteOnlyIndex(origin) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<sitemap><loc>${origin}/sitemap.xml</loc></sitemap>\n</sitemapindex>\n`;
+}
+
+const xmlAnswer = (body, cacheControl, method) =>
+  new Response(method === "HEAD" ? null : body, {
+    status: 200,
+    headers: { "content-type": "application/xml; charset=utf-8", "cache-control": cacheControl, "x-robots-tag": "noindex", "x-content-type-options": "nosniff", "strict-transport-security": "max-age=31536000" },
+  });
+
+/**
+ * relynked.com/sitemap-index.xml and relynked.com/sitemap-shop-<handle>.xml, from the API (kept at the edge ten
+ * minutes, as the API says). The index always answers: with shop pages off, or the API down or saying no, it lists
+ * the site's own sitemap only. A shop's sitemap answers only while shop pages are on; null means "not a sitemap".
+ */
+export async function serveSitemap(context, seg) {
+  const { request, env } = context;
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+  const origin = new URL(request.url).origin;
+  if (seg === SITEMAP_INDEX) {
+    if (!shopsOn(env)) return xmlAnswer(siteOnlyIndex(origin), "public, max-age=3600", request.method);
+    try {
+      const r = await toApi(context, "/shop-pages/sitemap-index.xml");
+      if (r.status === 200 && /xml/.test(r.headers.get("content-type") || "")) return r;
+    } catch {
+      // The API is not answering: the site's own sitemap is still worth reading.
+    }
+    return xmlAnswer(siteOnlyIndex(origin), "public, max-age=300", request.method);
+  }
+  const m = SHOP_SITEMAP.exec(seg);
+  if (!m || !shopsOn(env) || !isHandle(m[1])) return null;
+  return toApi(context, `/shop-pages/${m[1]}/sitemap.xml`);
 }

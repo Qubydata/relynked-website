@@ -12,8 +12,9 @@
  * this again, or that page's script stops running on the live site.
  *
  * WHAT THE SITE LOADS, and so what the policy allows:
- *   - Google Fonts
- *   - the Google map on Contact (a frame from www.google.com)
+ *   - fonts from this site only (assets/fonts, 2026-11-30: no Google Fonts,
+ *     so no visitor's address goes to Google for a letter)
+ *   - no frames from anywhere (the Google map on Contact became a plain link, 30 Nov 2026)
  *   - the dashboard's status reading from the Relynked API
  *   - the forms and metrics under /api (Pages Functions, same site)
  *   - data: for the small inline SVG icons
@@ -57,11 +58,11 @@ for (const file of htmlFiles(decodeURIComponent(ROOT))) {
 const csp = [
   "default-src 'self'",
   `script-src 'self' ${[...hashes].sort().join(" ")}`.trim(),
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data:",
   `connect-src 'self' ${API}`,
-  "frame-src https://www.google.com",
+  "frame-src 'none'",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

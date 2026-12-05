@@ -15,7 +15,8 @@
 //   PLAYWRIGHT_CORE=/path/to/node_modules/playwright-core node scripts/build-og.mjs
 //
 // Chrome is found in the usual places on Windows, macOS and Linux; set CHROME to
-// use another. Fonts come from Google Fonts, so it needs the internet.
+// use another. The fonts are the site's own (assets/fonts), put into each card as
+// data, so it needs no internet and asks Google for nothing.
 // After changing a card's words, run it again and commit the pictures.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -61,9 +62,14 @@ const industries = readdirSync(join(ROOT, 'industries')).filter(f => f.endsWith(
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const size = s => (s.length > 70 ? 66 : s.length > 48 ? 76 : 88);
 
+// The card is set with page.setContent (no address), so it cannot fetch
+// /assets/fonts; the two latin files go in as data instead.
+const face = (family, file, weight) => `@font-face{font-family:"${family}";font-weight:${weight};font-display:block;src:url(data:font/woff2;base64,${readFileSync(join(ROOT, 'assets', 'fonts', file)).toString('base64')}) format("woff2")}`;
+const FACES = face('Archivo', 'archivo-latin.woff2', '100 900') + face('Manrope', 'manrope-latin.woff2', '200 800');
+
 const card = ([, before, hl, url]) => `<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
 <style>
+${FACES}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;background:#0C3E35;color:#fff;font-family:"Archivo",system-ui,sans-serif;position:relative;overflow:hidden}
 .logo{position:absolute;left:84px;top:84px;display:flex;align-items:center;gap:28px}
