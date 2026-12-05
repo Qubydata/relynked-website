@@ -132,7 +132,7 @@ ok(!/<script(?![^>]*\ssrc=)[^>]*>/i.test(html), "the page has no inline script (
 // The account check (Your business online) builds https links from what a person typed, only to check them: it calls
 // nothing. Outside it the script holds no address, and every fetch goes to this site's /api/.
 const jsNoAccountCheck = js.replace(/function httpsUrl\(t, allowHttp\) \{[\s\S]*?\n    \}\n/, "");
-ok(!/https?:\/\/(?!relynked\.com|www\.instagram\.com)/.test(html.replace(/xmlns="[^"]+"/g, "")) && !/https?:\/\//.test(jsNoAccountCheck) && jsNoAccountCheck !== js
+ok(!/https?:\/\/(?!relynked\.com|beta\.relynked\.com|www\.instagram\.com)/.test(html.replace(/xmlns="[^"]+"/g, "")) && !/https?:\/\//.test(jsNoAccountCheck) && jsNoAccountCheck !== js
   && [...js.matchAll(/fetch\(([^,)]+)/g)].every((m) => /^"\/api\//.test(m[1].trim())), "no third party script or call");
 ok(!/[–—]/.test(html + js + css), "no em or en dash in the page, its script or its styles");
 // Onboarding only (founder, 17 Nov 2026): the testing partner recruits, trains and pays the testers. No quiz, no
@@ -190,7 +190,7 @@ ok(!/^Disallow:\s*\/beta\b/im.test(robotsTxt), "robots.txt does not disallow /be
 ok(readFileSync(join(root, "sitemap.xml"), "utf8").includes("<loc>https://relynked.com/beta</loc>"), "/beta is in the sitemap");
 ok(html.includes('<link rel="canonical" href="https://relynked.com/beta">') && html.includes('<meta property="og:url" content="https://relynked.com/beta">'), "canonical and og:url are exactly https://relynked.com/beta");
 ok((html.match(/rel="canonical"[^>]*>/g) || []).every((t) => !/[?#]/.test(t)) && (html.match(/og:url"[^>]*>/g) || []).every((t) => !/[?#]/.test(t)) && !/rel=.?canonical|og:url|setAttribute\("href"/.test(js), "no query (so no tester word) in a canonical or og:url, and the script never changes them");
-ok(/<title>Try Relynked for your business · Relynked<\/title>/.test(html) && /<meta name="description" content="Apply to try Relynked[^"]{40,}">/.test(html), "a title and description for businesses");
+ok(/<title>Try Relynked for your business · Relynked<\/title>/.test(html) && /<meta name="description" content="Try Relynked[^"]{40,}">/.test(html), "a title and description for businesses");
 for (const m of ["og:type", "og:site_name", "og:title", "og:description", "og:image", "og:image:width", "og:image:height", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"]) ok(html.includes(`"${m}"`), `${m}, like the site's other pages`);
 ok(/if \(invite \|\| params\.get\("demo"\) !== null\)[\s\S]{0,200}robots\.content = "noindex"/.test(js), "a tester link (?k=) or a demo (?demo=1) says noindex");
 
@@ -237,7 +237,15 @@ ok((bizForm.match(/class="req"/g) || []).length === 9, "9 stars: the note, 5 lab
   ok(/<label for="bz-link">Your Instagram, TikTok or website link <span class="opt">\(optional\)<\/span><\/label>/.test(bizForm) && !/id="bz-link"[^>]*\b(required|aria-required)\b/.test(bizForm) && /id="bz-link"[^>]*maxlength="120"/.test(bizForm), "the link: one optional box, at most 120");
   ok(/link: valueOf\("link"\)/.test(bizBodyLiteral) && serverFields.link === "link" && html.includes('id="bz-link-err"'), "the link is sent as link, and the API's link error lands on it");
   ok(/We email you here when you are accepted\./.test(bizForm), "the email says why: it is how we tell them they are accepted");
-  ok(html.includes("<span>Answer a few questions, about a minute</span>") && !html.includes("<span>Answer a few questions</span>"), "the first step says it takes about a minute");
+  // The open beta (founder, 5 Dec 2026): Start now leads, to beta.relynked.com, with the one line; the form is the
+  // folded fallback (opened by #business, where the app's Apply first sends people while the open beta is off).
+  const door = html.slice(html.indexOf('<div id="business-door">'), html.indexOf('<div id="tester-door"'));
+  ok(/<a class="btn lime ob-send bz-start" id="bz-start" href="https:\/\/beta\.relynked\.com">Start now<\/a>/.test(door) && door.indexOf('id="bz-start"') < door.indexOf('<form id="biz-form"'), "Start now is the main call to action, to https://beta.relynked.com, before the form");
+  ok(door.includes('<p class="bz-start-line" id="bz-start-line">It takes about a minute: sign in with your WhatsApp number and tell us about your business</p>'), "the line under Start now");
+  ok(/<details class="bz-fallback" id="bz-fallback">\s*<summary>[^<]+<\/summary>\s*<section class="ob-card" id="business"/.test(door) && !/<details[^>]*\sopen/.test(door) && /<\/section>\s*<\/details>/.test(door), "the short form is a folded fallback, closed by default");
+  ok(/fallback\.open = true/.test(js) && js.indexOf("fallback.open = true") > js.indexOf("if (wantsBusiness)"), "#business opens the fallback");
+  ok(!/fetch\([^)]*settings/.test(js.slice(js.indexOf("function business()"), js.indexOf("function tester()"))), "the business door reads nothing from the server to decide");
+  ok((html.match(/https:\/\/beta\.relynked\.com/g) || []).length === 1, "one link to the beta app");
   ok(/agreementVersion: "2026-12"/.test(bizBodyLiteral) && /agree: true/.test(bizBodyLiteral), "the agreement and its version are still sent");
   ok(!/follower/i.test(html + js), "no follower question anywhere (dropped by the founder)");
   // The page's own rule, the same as the API's (beta/business-application.ts cleanLink).
@@ -278,7 +286,8 @@ else {
     const page = await browser.newPage();
     const posts = [];
     await page.route("**/api/**", (r) => { posts.push(r.request().postDataJSON?.() ?? null); r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }); });
-    await page.goto(`http://localhost:${server.address().port}/beta.html`);
+    await page.goto(`http://localhost:${server.address().port}/beta.html#business`);
+    ok(await page.evaluate(() => document.getElementById("bz-fallback").open), "browser: #business opens the folded form");
     const state = () => page.evaluate(() => [document.getElementById("bz-biz-send").getAttribute("aria-disabled"), document.getElementById("bz-send-hint").hidden, document.getElementById("bz-biz-send").disabled]);
     let st = await state();
     ok(st[0] === "true" && st[1] === false && st[2] === false, "browser: an empty form shows a grey, focusable Send and the line", JSON.stringify(st));
@@ -317,7 +326,7 @@ else {
     const posts2 = [];
     let answer = { status: 400, body: '{"ok":false,"error":"invalid","field":"link"}' };
     await page2.route("**/api/**", (r) => { posts2.push(r.request().postDataJSON?.() ?? null); r.fulfill({ status: answer.status, contentType: "application/json", body: answer.body }); });
-    await page2.goto(`http://localhost:${server.address().port}/beta.html`);
+    await page2.goto(`http://localhost:${server.address().port}/beta.html#business`);
     await page2.fill("#bz-name", "Ada Obi"); await page2.fill("#bz-whatsapp", "0803 123 4567"); await page2.fill("#bz-email", "ada@example.com");
     await page2.fill("#bz-businessName", "Ada Kitchen"); await page2.check('input[name=businessType][value="food"]'); await page2.check('input[name=messagesPerDay][value="100plus"]');
     await page2.fill("#bz-link", "@adakitchen"); await page2.check("#bz-agree");

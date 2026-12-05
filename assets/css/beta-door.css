@@ -53,3 +53,12 @@ html{background:#f6f7f7}
 .bz-req-note{font-size:.86rem;color:rgba(15,20,18,.62);margin:-8px 0 -4px}
 .beta .ob-send[aria-disabled=true]{background:#e6e9e9;color:rgba(15,20,18,.45);box-shadow:none;cursor:default}
 .bz-send-hint{font-size:.84rem;color:rgba(15,20,18,.6);margin-top:-12px}
+
+/* The open beta (founder, 5 Dec 2026): Start now leads (beta.relynked.com); the form is a folded fallback. */
+.bz-start-wrap{margin:22px 0 8px}
+.beta .bz-start{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:360px;text-decoration:none}
+.bz-start-line{font-size:.95rem;color:rgba(15,20,18,.7);margin:0 0 18px}
+.bz-fallback{margin-top:8px}
+.bz-fallback > summary{cursor:pointer;font-weight:700;color:var(--forest);padding:12px 0;list-style-position:inside}
+.bz-fallback > summary:focus-visible{outline:2px solid var(--forest);outline-offset:3px;border-radius:6px}
+.bz-fallback[open] > summary{margin-bottom:12px}
