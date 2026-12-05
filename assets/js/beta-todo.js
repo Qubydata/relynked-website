@@ -434,7 +434,8 @@
     words.appendChild(el("p", "", v.done === v.total ? "You did every task. Thank you for testing Relynked." : "Each task ticks itself when you do it."));
     var today = el("div", "today");
     v.items.filter(function (i) { return i.daily; }).forEach(function (i) {
-      today.appendChild(el("span", i.done ? "ok" : "", (i.key === "ask_remy" ? "Ask Remy " : "Check-in ") + i.today.n + " of " + i.today.of + " today"));
+      // of 0: no check-in tasks today (before the start, after the tester's own last day): nothing to send.
+      today.appendChild(el("span", i.done ? "ok" : "", i.today.of === 0 ? "No check-in today" : (i.key === "ask_remy" ? "Ask Remy " : "Check-in ") + i.today.n + " of " + i.today.of + " today"));
     });
     words.appendChild(today);
     head.appendChild(words);
@@ -544,7 +545,7 @@
     top.appendChild(ti);
     li.appendChild(top);
     var chips = el("div", "chips");
-    if (it.daily && it.today) chips.appendChild(el("span", "chip day" + (it.done ? " ok" : ""), "Today: " + it.today.n + " of " + it.today.of));
+    if (it.daily && it.today) chips.appendChild(el("span", "chip day" + (it.done ? " ok" : ""), it.today.of === 0 ? "Nothing to check in today" : "Today: " + it.today.n + " of " + it.today.of));
     if (it.parts && it.parts.length && !it.done) it.parts.forEach(function (p) { chips.appendChild(el("span", "chip" + (p.n >= p.of ? " ok" : ""), (p.n >= p.of ? "\u2713 " : "") + partText(p))); });
     if (chips.childNodes.length) li.appendChild(chips);
     if (!it.done && it.checks) li.appendChild(el("p", "chk", it.checks));
