@@ -40,6 +40,7 @@ globalThis.caches = {
 // The API: one page whose words we can change, a photo, a 404.
 let html = "<html>shop v1</html>";
 let version = 1;
+const marked = { mark: "ok", link: '<https://marked.relynked.com>; rel="canonical"' };
 const calls = { page: 0, page304: 0, photo: 0, gone: 0, post: 0 };
 const SAFE = {
   "x-content-type-options": "nosniff",
@@ -62,6 +63,15 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname.endsWith("/nope")) {
     calls.gone++;
     return new Response("gone", { status: 404, headers: { ...SAFE, "content-type": "text/html", "cache-control": "public, max-age=0, s-maxage=5" } });
+  }
+  if (u.pathname.endsWith("/marked")) {
+    // The API's word on a page (its canonical address, whether it may have a subdomain) can change while its body does
+    // not: the switch, a rule. A 304 carries the new word (or, from an older API, none).
+    const head = { ...SAFE, "cache-control": "public, max-age=0, s-maxage=2, stale-while-revalidate=3", etag: '"m1"' };
+    if (marked.mark) head["x-relynked-subdomain"] = marked.mark;
+    if (marked.link) head.link = marked.link;
+    if (h.get("if-none-match") === '"m1"') return new Response(null, { status: 304, headers: head });
+    return new Response("<html>marked</html>", { status: 200, headers: { ...head, "content-type": "text/html; charset=utf-8" } });
   }
   calls.page++;
   const etag = `"v${version}"`;
@@ -144,6 +154,24 @@ now += (2 + MAX_STALE_S + 1) * 1000;
 const again = await go("/mama");
 await settle();
 ok(again.text === "<html>shop v3</html>" && calls.page304 === 2, "unchanged after a long quiet spell: asked with the ETag, 304, no body", JSON.stringify(calls));
+
+console.log("\nThe API's word on a page is never kept stale (independent review S2)");
+const m1 = await go("/marked");
+ok(m1.res.headers.get("x-relynked-subdomain") === "ok" && /marked\.relynked\.com/.test(m1.res.headers.get("link") || ""), "first answer: the API's mark and canonical address");
+marked.mark = "no";
+marked.link = '<https://relynked.com/marked>; rel="canonical"';
+now += 2500;
+await go("/marked");
+await settle();
+const m2 = await go("/marked");
+ok(m2.text === "<html>marked</html>" && m2.res.headers.get("x-relynked-subdomain") === "no" && m2.res.headers.get("link") === '<https://relynked.com/marked>; rel="canonical"', "after a 304, the kept page carries the 304's mark and canonical address, not the old ones", `${m2.res.headers.get("x-relynked-subdomain")} ${m2.res.headers.get("link")}`);
+marked.mark = "";
+marked.link = "";
+now += 2500;
+await go("/marked");
+await settle();
+const m3 = await go("/marked");
+ok(m3.text === "<html>marked</html>" && !m3.res.headers.has("x-relynked-subdomain") && !m3.res.headers.has("link"), "a 304 without them: the kept ones are dropped, never kept (so nothing is moved or served on a subdomain on old word)");
 
 console.log("\nPhotos, a missing page and carts");
 await go("/mama/photo/p.jpg");

@@ -30,21 +30,29 @@ export const RESERVED_HOSTS = Object.freeze([
   // Relynked subdomains that exist in DNS today or are planned (DNS listing, 5 Dec 2026): the test app, the tiles
   // preview, the simple demo, the mail sending name, and the owner and manager apps that were talked about.
   "nana", "tiles", "simple", "send", "owners", "manage",
-  // Too short to be a handle; kept so the Worker passes them through.
-  "o", "s", "ns",
+  // Planned or risky host words, reserved before any DNS record exists (independent review, 5 Dec 2026): the chef app,
+  // live app updates, the client view, an owner app, build and file hosts, and the names browsers and single sign on
+  // look for (wpad is fetched by some browsers on their own).
+  "chef", "updates", "client", "owner", "build", "images", "files", "video", "app2", "api2", "sso", "wpad",
+  // Too short to be a handle; kept so the Worker passes them through (my: the planned client view, my.relynked.com).
+  "o", "s", "ns", "my",
 ]);
 
 const SET = new Set(RESERVED_HOSTS);
 
-/** Relynked's own brand words: a host with one in it is Relynked's (vettar-api, vettar-build), never a shop. */
-const BRAND = /relynked|vettar|qubydata|tevavid|relinked/;
+/**
+ * Relynked's own brand words, exactly the API's (shop-pages/handles.ts BRAND_WORDS; scripts/shop-subdomain-check.mjs
+ * compares them): a host with one in it, hyphens or not, is Relynked's (vettar-api, vettar-build), never a shop.
+ */
+export const BRAND_WORDS = Object.freeze(["relynked", "vettar", "qubydata", "tevavid", "relinked"]);
 /** The API's rule for "remy" in a handle (shop-pages/handles.ts remyBlocked, database 0154). */
 const REMY = /^remy|(^|-)(remy|askremy|heyremy|remyai)(-|$)/;
 
 /** Whether <label>.relynked.com is one of Relynked's own hosts: listed, or carrying a brand word. Pure. */
 export function isRelynkedHost(label) {
   const l = String(label || "").toLowerCase();
-  return SET.has(l) || BRAND.test(l) || REMY.test(l);
+  const flat = l.replace(/-/g, "");
+  return SET.has(l) || BRAND_WORDS.some((w) => flat.includes(w)) || REMY.test(l);
 }
 
 /**

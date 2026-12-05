@@ -15,8 +15,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import worker, { labelOf, notFoundPage, pageQuery, RESERVED_HOSTS, rewriteLocation, robotsTxt, routeFor } from "../workers/shop-subdomain/index.mjs";
-import { handleShaped, isRelynkedHost } from "../functions/_hosts.js";
+import worker, { bodyUpTo, labelOf, MAX_POST_BYTES, notFoundPage, pageQuery, RESERVED_HOSTS, rewriteLocation, robotsTxt, routeFor } from "../workers/shop-subdomain/index.mjs";
+import { BRAND_WORDS, handleShaped, isRelynkedHost } from "../functions/_hosts.js";
+import { NOT_A_PAGE } from "../functions/_shop.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 let failed = 0;
@@ -156,7 +157,9 @@ const renamed = await hit("https://old-name.relynked.com/");
 ok(renamed.res.status === 301 && renamed.res.headers.get("location") === "https://new-name.relynked.com/", "a kept old name leads to the new name's own host");
 for (const [loc, want] of [
   ["https://new-name.relynked.com", "https://new-name.relynked.com/"],
-  ["https://relynked.com/new-name", "https://new-name.relynked.com/"],
+  ["https://relynked.com/new-name", "https://relynked.com/new-name"],
+  ["https://relynked.com/app", null],
+  ["https://relynked.com/s/abc", null],
   ["https://evil.example/", null],
   ["//evil.example", null],
   ["/app", null],
@@ -173,11 +176,37 @@ const down = await hit("https://mama-put.relynked.com/");
 ok(down.res.status === 503 && down.res.headers.get("cache-control") === "no-store", "relynked.com not answering: busy, try again, never kept");
 upstream = null;
 
+// The API's full address on the site: a new name that may never have a subdomain (a brand, a bank name) stays there.
+upstream = () => new Response(null, { status: 301, headers: { location: "https://relynked.com/peakmilk", "cache-control": "public, max-age=300" } });
+const toSite = await hit("https://old-name.relynked.com/");
+ok(toSite.res.status === 301 && toSite.res.headers.get("location") === "https://relynked.com/peakmilk", "a kept old name whose new name may not have a subdomain leads to https://relynked.com/<new name>");
+// A secret that differs between this Worker and the site: the site would send the Worker to its own host (S1).
+upstream = () => new Response(null, { status: 301, headers: { location: "https://mama-put.relynked.com/", "cache-control": "public, max-age=3600" } });
+const loop = await hit("https://mama-put.relynked.com/");
+ok(loop.res.status === 503 && loop.res.headers.get("cache-control") === "no-store" && !loop.res.headers.has("location"), "a redirect back to this same host is refused (503, never kept), never a loop");
+upstream = () => new Response(null, { status: 301, headers: { location: "/mama-put" } });
+ok((await hit("https://mama-put.relynked.com/")).res.status === 503, "the same with a relative address");
+upstream = null;
+const slash = await hit("https://mama-put.relynked.com/mama-put?r=K7Q4M");
+ok(slash.res.status === 301 && /max-age=300\b/.test(slash.res.headers.get("cache-control") || ""), "the Worker's own 301 (/<handle> to /) is kept 5 minutes, so a rollback is quick");
+
+console.log("\nA cart or a report is never larger than the API takes");
+const big = await hit("https://mama-put.relynked.com/mama-put/order", { method: "POST", headers: { "content-type": "application/json" }, body: "x".repeat(MAX_POST_BYTES + 1) });
+ok(big.res.status === 413 && big.calls.length === 0, `over ${MAX_POST_BYTES} bytes: 413, relynked.com never asked`);
+const fits = await hit("https://mama-put.relynked.com/mama-put/order", { method: "POST", headers: { "content-type": "application/json" }, body: "x".repeat(MAX_POST_BYTES) });
+ok(fits.calls.length === 1 && fits.calls[0].body.length === MAX_POST_BYTES, "exactly the limit: passed on whole");
+const lying = new Request("https://mama-put.relynked.com/mama-put/report", { method: "POST", body: new ReadableStream({ start(c) { for (let i = 0; i < 10; i++) c.enqueue(new Uint8Array(1000)); c.close(); } }), duplex: "half" });
+ok((await bodyUpTo(lying)) === null, "a body with no length that runs past the limit is cut off while it is read");
+
 console.log("\nOff without its secret");
 const off = await hit("https://mama-put.relynked.com/", { env: { SHOP_WORKER_SECRET: "short" } });
 ok(off.res.status === 503 && off.calls.length === 0 && off.res.headers.get("cache-control") === "no-store", "a shop host: not available right now (503, never kept), relynked.com not asked");
 
 console.log("\nHandles and hosts agree");
+for (const h of ["chef", "updates", "client", "owner", "build", "images", "files", "video", "app2", "api2", "sso", "wpad", "my"]) ok(routeFor(`${h}.relynked.com`, "/").kind === "pass", `${h}.relynked.com (planned or risky) is Relynked's, never a shop`);
+ok(["rel-ynked", "vet-tar-api", "qubydata-x", "my-tevavid", "relinked"].every((h) => isRelynkedHost(h)), "Relynked's brand words count with hyphens in them too, as the API counts them");
+const missingHere = RESERVED_HOSTS.filter((h) => !NOT_A_PAGE.has(h));
+ok(missingHere.length === 0, "every reserved host word is also never a page on relynked.com/<word> (NOT_A_PAGE)", missingHere.join(", "));
 ok(handleShaped("mama-put") && handleShaped("abc") && handleShaped("sport4me") && !handleShaped("ab") && !handleShaped("a".repeat(31)) && !handleShaped("-ab") && !handleShaped("ab-") && !handleShaped("a--b") && !handleShaped("12345"), "a handle's shape is the database's (3 to 30, single inner hyphens, a letter), always a valid DNS label");
 ok(labelOf("Mama-Put.relynked.com.") === "mama-put" && labelOf("relynked.com") === null && labelOf("a.b.relynked.com") === null, "labelOf");
 const toml = readFileSync(join(root, "workers/shop-subdomain/wrangler.toml"), "utf8");
@@ -193,6 +222,10 @@ if (backend) {
   const mine = new Set(RESERVED_HOSTS);
   ok(api.size > 0 && [...api].every((h) => mine.has(h)), `every host word the API refuses is passed through here (${backend})`, [...api].filter((h) => !mine.has(h)).join(", "));
   ok([...mine].every((h) => api.has(h)), "and the API refuses every word passed through here", [...mine].filter((h) => !api.has(h)).join(", "));
+  const handlesTs = backend.replace(/reserved-hosts\.ts$/, "handles.ts");
+  const brand = /BRAND_WORDS: readonly string\[\] = \[([^\]]*)\]/.exec(readFileSync(handlesTs, "utf8"))?.[1] ?? "";
+  const apiBrand = [...brand.matchAll(/"([a-z0-9]+)"/g)].map((m) => m[1]);
+  ok(apiBrand.length > 0 && apiBrand.join(",") === BRAND_WORDS.join(","), "the Worker's brand words are exactly the API's (handles.ts BRAND_WORDS)", apiBrand.join(","));
 } else {
   console.log("  note  the backend checkout is not next to this one (set RELYNKED_BACKEND): the API's list was not compared");
 }

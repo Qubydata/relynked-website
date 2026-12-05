@@ -57,7 +57,7 @@
  * again, with no deploy of the API).
  */
 
-import { isRelynkedHost } from "./_hosts.js";
+import { isRelynkedHost, RESERVED_HOSTS } from "./_hosts.js";
 
 /** Constant time comparison of two strings. */
 function same(a, b) {
@@ -100,9 +100,9 @@ export function subdomainTarget(page, handle, requestUrl) {
   return canonical === want ? `${want}/${url.search}` : null;
 }
 
-/** The 301 to the page's own host. Kept an hour by browsers and the edge, so turning it off is felt within the hour. */
+/** The 301 to the page's own host. Kept 5 minutes by browsers and the edge, so turning it off is felt within minutes. */
 export function movedTo(location) {
-  return new Response(null, { status: 301, headers: { location, "cache-control": "public, max-age=3600", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
+  return new Response(null, { status: 301, headers: { location, "cache-control": "public, max-age=300", "strict-transport-security": "max-age=31536000", "x-content-type-options": "nosniff" } });
 }
 
 // Names that are never a shop page: the site's own pages and folders, Relynked's own paths and host words
@@ -129,6 +129,8 @@ export const NOT_A_PAGE = new Set([
   // The names a mail or web host uses, and test words.
   "ftp", "smtp", "imap", "pop", "pop3", "webmail", "vpn", "autodiscover", "autoconfig", "ns1", "ns2", "mx",
   "staging", "dev", "beta", "preview", "stage", "test", "demo", "example", "simple", "waitlist",
+  // Every one of Relynked's own host words (functions/_hosts.js, the API's reserved-hosts.ts), so the two never drift.
+  ...RESERVED_HOSTS,
 ]);
 
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
@@ -176,6 +178,9 @@ function visitorHeaders(upstream) {
   out.set("strict-transport-security", "max-age=31536000");
   return out;
 }
+
+/** Headers taken from the API's 304, not from the kept page. */
+const FRESH_ON_304 = [SUBDOMAIN_HEADER, "link"];
 
 const INTERNAL = ["x-shop-cc", "x-shop-fresh-until", "x-shop-stale-until", "x-shop-etag"];
 
@@ -254,6 +259,14 @@ export async function toApi(context, apiPath, query = "") {
         if (upstream.status === 304 && hit) {
           // Unchanged: the page we hold is the page, fresh again; no body came.
           const visitor = unkeep(hit.headers);
+          // The API's own word on the page goes with every answer, 304 included: its canonical address and whether it
+          // may have a subdomain change without the body changing (the switch, a rule). Absent means absent: never kept
+          // stale (independent review S2, 5 Dec 2026).
+          for (const h of FRESH_ON_304) {
+            const v = upstream.headers.get(h);
+            if (v) visitor.set(h, v);
+            else visitor.delete(h);
+          }
           const buf = await hit.arrayBuffer();
           if (rule) await keep(cache, cacheKey, hit.status, visitor, buf, validator, rule);
           return { status: hit.status, headers: visitor, buf };
@@ -309,7 +322,9 @@ export async function servePage(context) {
   const { request, env } = context;
   // relynked.com/<handle> to <handle>.relynked.com: the page is asked for first (kept at the edge, so this is cheap), and
   // only a page whose canonical address is its subdomain moves. A TikTok ref is then read there, on the subdomain.
-  if (!fromWorker(request, env) && subdomainRedirectOn(env) && (request.method === "GET" || request.method === "HEAD")) {
+  // Never for a request that carries the Worker's header at all, right secret or not: with a mismatched secret the
+  // Worker would otherwise be sent to its own host, for ever (independent review S1, 5 Dec 2026).
+  if (!request.headers.has("x-relynked-worker") && subdomainRedirectOn(env) && (request.method === "GET" || request.method === "HEAD")) {
     const page = await toApi(context, `/shop-pages/${handle}`);
     const to = subdomainTarget(page, handle, request.url);
     if (to) return movedTo(to);

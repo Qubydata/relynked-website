@@ -117,12 +117,44 @@ export function routeFor(hostname, pathname, search = "", zone = ZONE) {
 export function rewriteLocation(location, zone = ZONE) {
   if (!location) return null;
   const esc = zone.replace(/\./g, "\\.");
-  const m =
-    /^\/([a-z0-9-]+)\/?$/.exec(location) ??
-    new RegExp(`^https://${esc}/([a-z0-9-]+)/?$`).exec(location) ??
-    new RegExp(`^https://([a-z0-9-]+)\\.${esc}/?$`).exec(location);
+  // The site's own path in full: the API's word that this name may never have a subdomain (a brand, a bank name, a
+  // name only an older rule let through). Kept on the site, never made a subdomain.
+  const site = new RegExp(`^https://${esc}/([a-z0-9-]+)/?$`).exec(location)?.[1];
+  if (site) return handleShaped(site) && !isRelynkedHost(site) ? `https://${zone}/${site}` : null;
+  const m = /^\/([a-z0-9-]+)\/?$/.exec(location) ?? new RegExp(`^https://([a-z0-9-]+)\\.${esc}/?$`).exec(location);
   const h = m?.[1];
-  return h && handleShaped(h) && !isRelynkedHost(h) ? `https://${h}.${zone}/` : null;
+  if (!h || !handleShaped(h)) return null;
+  return isRelynkedHost(h) ? null : `https://${h}.${zone}/`;
+}
+
+/** The most a cart or a report may carry (the API's own limit for both, bodyLimit 4096). */
+export const MAX_POST_BYTES = 4096;
+
+/** A request's body as text, or null when it is larger than max bytes (read no further than that). */
+export async function bodyUpTo(request, max = MAX_POST_BYTES) {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > max) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) {
+    all.set(p, at);
+    at += p.byteLength;
+  }
+  return new TextDecoder().decode(all);
 }
 
 /** This host's robots.txt: the page may be read (the page itself says noindex when its owner said no), never the forms. */
@@ -171,6 +203,13 @@ function notReady() {
   });
 }
 
+function selfLoop() {
+  return new Response("This shop page is not available right now. Please try again later.", {
+    status: 503,
+    headers: ownHeaders({ "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "retry-after": "60", "x-robots-tag": "noindex" }),
+  });
+}
+
 export default {
   async fetch(request, env = {}) {
     const zone = env.SHOP_ZONE || ZONE;
@@ -182,7 +221,7 @@ export default {
     if (route.kind === "not_found") return notFound(route.handle, zone, method);
     if ((env.SHOP_WORKER_SECRET || "").length < 32) return notReady();
     if (method !== "GET" && method !== "HEAD" && method !== "POST") return new Response("Method not allowed", { status: 405, headers: ownHeaders({ allow: "GET, HEAD, POST" }) });
-    if (route.kind === "redirect") return new Response(null, { status: 301, headers: ownHeaders({ location: route.location, "cache-control": "public, max-age=3600" }) });
+    if (route.kind === "redirect") return new Response(null, { status: 301, headers: ownHeaders({ location: route.location, "cache-control": "public, max-age=300" }) });
     if (route.kind === "robots") {
       // Only a real shop has a robots.txt naming a sitemap: the page is asked for (kept at the edge, so this is cheap).
       let page;
@@ -204,12 +243,17 @@ export default {
     });
     const type = request.headers.get("content-type");
     if (method === "POST" && type) headers.set("content-type", type);
+    let body;
+    if (method === "POST") {
+      body = await bodyUpTo(request);
+      if (body === null) return new Response("Too large", { status: 413, headers: ownHeaders({ "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }) });
+    }
     let upstream;
     try {
       upstream = await fetch(`https://${zone}${route.path}${route.query}`, {
         method: method === "HEAD" ? "GET" : method,
         headers,
-        body: method === "POST" ? await request.text() : undefined,
+        body,
         redirect: "manual",
       });
     } catch {
@@ -237,6 +281,9 @@ export default {
       // A page's kept old name: the new name's own host. Anything else is not followed.
       const next = /\/video\//.test(route.path) ? (/^https:\/\//.test(loc) ? loc : null) : rewriteLocation(loc, zone);
       if (!next) return notFound(route.handle, zone, method);
+      // Never back to this same host: that is a loop (a secret that differs between this Worker and the site makes the
+      // site answer every request as a visitor's, with a 301 here). Not kept anywhere (independent review S1).
+      if (new URL(next).host === url.host) return selfLoop();
       out.set("location", next);
     }
     out.set("strict-transport-security", HSTS);

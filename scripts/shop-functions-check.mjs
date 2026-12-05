@@ -304,7 +304,7 @@ console.log("\nrelynked.com/<handle> moves to <handle>.relynked.com (301) only w
   ok(subdomainRedirectOn(ON) && !subdomainRedirectOn({ ...ON, SHOP_WORKER_SECRET: "" }) && !subdomainRedirectOn({ ...ON, SHOP_SUBDOMAIN_REDIRECT: "off" }), "the move needs the Worker's secret here, and SHOP_SUBDOMAIN_REDIRECT=off stops it");
   const moved = await asPage("/mama-put");
   ok(moved.res.status === 301 && moved.res.headers.get("location") === "https://mama-put.relynked.com/", "a page whose canonical address is its subdomain: 301 there", `${moved.res.status} ${moved.res.headers.get("location")}`);
-  ok(/max-age=3600/.test(moved.res.headers.get("cache-control") || "") && moved.text === "", "kept an hour (so turning it off is felt within the hour), no body");
+  ok(/max-age=300\b/.test(moved.res.headers.get("cache-control") || "") && moved.text === "", "kept 5 minutes (so turning it off is felt within minutes), no body");
   const withQ = await asPage("/mama-put?r=K7Q4M&utm_source=tiktok&ttclid=abc");
   ok(withQ.res.headers.get("location") === "https://mama-put.relynked.com/?r=K7Q4M&utm_source=tiktok&ttclid=abc" && arrivals === 0, "the query goes with it (printed TikTok links keep their ref) and no arrival is counted here: it is counted once, on the subdomain");
   ok((await asPage("/mama-put", { method: "HEAD" })).res.status === 301, "HEAD moves too");
@@ -315,7 +315,8 @@ console.log("\nrelynked.com/<handle> moves to <handle>.relynked.com (301) only w
   const viaWorker = await asPage("/mama-put", { headers: { "x-relynked-worker": "w".repeat(40), "x-relynked-visitor": "198.51.100.4" } });
   ok(viaWorker.res.status === 200 && viaWorker.text.includes("page"), "the Worker's own request is served, never sent back to the subdomain (no loop)");
   const fakeWorker = await asPage("/mama-put", { headers: { "x-relynked-worker": "x".repeat(40) } });
-  ok(fakeWorker.res.status === 301, "a request that only claims to be the Worker is moved like any other");
+  ok(fakeWorker.res.status === 200, "a request with the Worker's header but the wrong secret is never moved (a mismatched secret must not send the Worker to its own host)");
+  ok(!fakeWorker.res.headers.has("location"), "and it carries no redirect at all");
   ok((await asPage("/mama-put", { env: { ...ON, SHOP_SUBDOMAIN_REDIRECT: "off" } })).res.status === 200, "SHOP_SUBDOMAIN_REDIRECT=off: the page answers here again");
   ok((await asPage("/mama-put", { env: { ...ON, SHOP_WORKER_SECRET: undefined } })).res.status === 200, "no Worker secret on this project: never moved");
   ok((await asPage("/nobody-here")).res.status === 404, "a name with no page is not moved (the API's 404)");
